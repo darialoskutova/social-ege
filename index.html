@@ -11541,7 +11541,8 @@
                     <button class="nav-button is-active" type="button" data-page="dashboard"><span class="nav-number">01</span><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20h-5v-6H9v6H4z"/></svg></span><span class="nav-label">Главная</span></button>
                     <button class="nav-button" type="button" data-page="subjects"><span class="nav-number">02</span><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h6.5c1.2 0 1.5.6 1.5 1.5v13c0-1.2-.7-2-2-2H4zM20 5.5h-6.5c-1.2 0-1.5.6-1.5 1.5v13c0-1.2.7-2 2-2h6z"/></svg></span><span class="nav-label">Все темы</span></button>
                     <button class="nav-button" type="button" data-page="works"><span class="nav-number">03</span><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h9l3 3V21H6zM15 3.5v4h4M9 12h6M9 16h6"/></svg></span><span class="nav-label">Мои работы <span class="conversation-nav-count" data-conversation-unread-count hidden>0</span></span></button>
-                    <button class="nav-button" type="button" data-page="practice"><span class="nav-number">04</span><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.3 4.7 5.2.8-3.8 3.7.9 5.3-4.6-2.5L7.4 17l.9-5.3-3.8-3.7 5.2-.8z"/></svg></span><span class="nav-label">Доп. практика</span></button>
+                    <button class="nav-button" type="button" data-page="knowledge"><span class="nav-number">04</span><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h6.5c1.2 0 1.5.6 1.5 1.5v12c0-1.2-.7-2-2-2H4zM12 7c0-.9.3-1.5 1.5-1.5H20V17h-6c-1.3 0-2 .8-2 2zM8 9h1M15 9h2M15 12h2"/></svg></span><span class="nav-label">Спросить по конспектам</span></button>
+                    <button class="nav-button" type="button" data-page="practice"><span class="nav-number">05</span><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.3 4.7 5.2.8-3.8 3.7.9 5.3-4.6-2.5L7.4 17l.9-5.3-3.8-3.7 5.2-.8z"/></svg></span><span class="nav-label">Доп. практика</span></button>
                 </nav>
 
                 <button class="theme-toggle" type="button" data-theme-toggle aria-label="Включить тёмную тему" title="Включить тёмную тему">
@@ -11836,6 +11837,35 @@
                             </form>
                         </section>
                         <div class="student-message-list" id="studentMessageList"></div>
+                    </section>
+
+                    <section class="page app-page knowledge-page" id="knowledgePage" hidden>
+                        <header class="knowledge-heading">
+                            <div>
+                                <p class="eyebrow">Повторение курса</p>
+                                <h1>Спросить по конспектам</h1>
+                                <p>Введите вопрос по изученному материалу. Если ответ уже есть в базе, он появится сразу.</p>
+                            </div>
+                            <svg class="knowledge-heading-art" viewBox="0 0 160 120" aria-hidden="true"><path d="M24 20h78v82H24z"/><path d="M36 37h52M36 51h42M36 65h47M36 79h34"/><path d="m106 24 30 30-51 51-31 7 7-31zM110 50l-19-19"/></svg>
+                        </header>
+                        <form class="knowledge-search" id="knowledgeSearchForm">
+                            <label for="knowledgeQuery">Вопрос по материалам курса</label>
+                            <div class="knowledge-search-row">
+                                <input id="knowledgeQuery" name="q" type="search" minlength="3" maxlength="300" autocomplete="off" placeholder="Например: какие существуют типы семьи?" required>
+                                <button class="button" id="knowledgeSubmit" type="submit">Найти ответ</button>
+                            </div>
+                            <p class="knowledge-search-status" id="knowledgeStatus" role="status" aria-live="polite"></p>
+                        </form>
+                        <section class="knowledge-initial" id="knowledgeInitial" aria-labelledby="knowledgeExamplesTitle">
+                            <h2 id="knowledgeExamplesTitle">С чего начать</h2>
+                            <div class="knowledge-examples">
+                                <button type="button" data-knowledge-example="Какие бывают типы семьи?">Какие бывают типы семьи?</button>
+                                <button type="button" data-knowledge-example="Какие полномочия у Президента РФ?">Какие полномочия у Президента РФ?</button>
+                                <button type="button" data-knowledge-example="Какие виды безработицы существуют?">Какие виды безработицы существуют?</button>
+                                <button type="button" data-knowledge-example="Чем прямые налоги отличаются от косвенных?">Чем прямые налоги отличаются от косвенных?</button>
+                            </div>
+                        </section>
+                        <div class="knowledge-results" id="knowledgeResults" aria-live="polite"></div>
                     </section>
 
                     <section class="page app-page" id="practicePage" hidden>
@@ -12532,6 +12562,7 @@
         let sessionRequest = null;
         let currentThematicMock = null;
         let activeConversation = null;
+        let knowledgeChoices = [];
         let learningState = createEmptyLearningState();
 
         function createEmptyLearningState() {
@@ -13989,6 +14020,107 @@
             if (!response.ok) throw new Error("learning_api_unavailable");
             return response.status === 204 ? null : response.json();
         }
+
+        function knowledgeSourceMarkup(answer) {
+            const pages = Array.isArray(answer.source?.pages) ? answer.source.pages : [];
+            const pageLabel = pages.length === 1
+                ? ` · страница ${pages[0]}`
+                : pages.length > 1 ? ` · страницы ${pages.join(", ")}` : "";
+            return `<div class="knowledge-source">
+                <span>Тема «${escapeHtml(answer.topic?.title || "Конспект") }»${escapeHtml(pageLabel)}</span>
+                <a class="button button--small button--light" href="${escapeHtml(answer.source?.downloadUrl || "#")}" target="_blank" rel="noopener noreferrer">Открыть конспект <span aria-hidden="true">→</span></a>
+            </div>`;
+        }
+
+        function knowledgeAnswerMarkup(answer) {
+            const points = Array.isArray(answer.shortAnswer) ? answer.shortAnswer : [];
+            return `<article class="knowledge-answer">
+                <p class="eyebrow">Короткий ответ</p>
+                <h2 tabindex="-1">${escapeHtml(answer.question || "Ответ по конспекту")}</h2>
+                <ul>${points.map((point) => `<li>${escapeHtml(point)}</li>`).join("")}</ul>
+                ${answer.explanation ? `<p class="knowledge-explanation">${escapeHtml(answer.explanation)}</p>` : ""}
+                ${knowledgeSourceMarkup(answer)}
+            </article>`;
+        }
+
+        function renderKnowledgeResult(payload) {
+            const container = document.getElementById("knowledgeResults");
+            document.getElementById("knowledgeInitial").hidden = true;
+            knowledgeChoices = [];
+            if (payload.mode === "answer" && payload.answer) {
+                container.innerHTML = knowledgeAnswerMarkup(payload.answer);
+                return;
+            }
+            if (payload.mode === "choices" && Array.isArray(payload.choices)) {
+                knowledgeChoices = payload.choices;
+                container.innerHTML = `<section class="knowledge-choices">
+                    <h2>Возможно, вы имеете в виду:</h2>
+                    <div>${payload.choices.map((choice, index) => `<button type="button" data-knowledge-choice="${index}"><span>${escapeHtml(choice.question)}</span><b aria-hidden="true">→</b></button>`).join("")}</div>
+                </section>`;
+                return;
+            }
+            if (payload.mode === "fragments" && Array.isArray(payload.fragments)) {
+                container.innerHTML = `<section class="knowledge-fragments">
+                    <h2>Точного ответа в базе повторения пока нет</h2>
+                    <p>Я нашла похожие материалы в конспектах.</p>
+                    <div>${payload.fragments.map((fragment) => `<article>
+                        <h3>${escapeHtml(fragment.topic?.title || "Материал курса")}</h3>
+                        <p>${escapeHtml(fragment.snippet || "")}</p>
+                        <footer><span>Тема ${escapeHtml(fragment.topic?.lesson || "")}${fragment.source?.page ? ` · страница ${escapeHtml(fragment.source.page)}` : ""}</span><a href="${escapeHtml(fragment.source?.downloadUrl || "#")}" target="_blank" rel="noopener noreferrer">Открыть конспект →</a></footer>
+                    </article>`).join("")}</div>
+                </section>`;
+                return;
+            }
+            container.innerHTML = `<section class="knowledge-empty"><h2>В конспектах ничего подходящего не найдено.</h2><p>Попробуйте сформулировать вопрос короче или другими словами.</p></section>`;
+        }
+
+        async function submitKnowledgeQuestion(question) {
+            const input = document.getElementById("knowledgeQuery");
+            const status = document.getElementById("knowledgeStatus");
+            const submit = document.getElementById("knowledgeSubmit");
+            const query = String(question ?? input.value).trim();
+            input.value = query;
+            if (query.length < 3) {
+                status.textContent = "Введите вопрос длиной не менее трёх символов.";
+                input.focus();
+                return;
+            }
+            submit.disabled = true;
+            submit.textContent = "Ищу…";
+            status.textContent = "Ищу ответ в материалах курса…";
+            try {
+                const payload = await learningRequest(`/knowledge/search?q=${encodeURIComponent(query)}`);
+                renderKnowledgeResult(payload);
+                status.textContent = payload.mode === "answer"
+                    ? "Ответ найден."
+                    : payload.mode === "choices" ? "Выберите подходящий вопрос." : "Поиск завершён.";
+            } catch (error) {
+                if (error.message === "learning_session_required") return;
+                status.textContent = "Поиск временно недоступен. Попробуйте ещё раз.";
+            } finally {
+                submit.disabled = false;
+                submit.textContent = "Найти ответ";
+            }
+        }
+
+        document.getElementById("knowledgeSearchForm").addEventListener("submit", (event) => {
+            event.preventDefault();
+            void submitKnowledgeQuestion();
+        });
+
+        document.querySelectorAll("[data-knowledge-example]").forEach((button) => {
+            button.addEventListener("click", () => void submitKnowledgeQuestion(button.dataset.knowledgeExample));
+        });
+
+        document.getElementById("knowledgeResults").addEventListener("click", (event) => {
+            const button = event.target.closest("[data-knowledge-choice]");
+            if (!button) return;
+            const answer = knowledgeChoices[Number(button.dataset.knowledgeChoice)];
+            if (!answer) return;
+            document.getElementById("knowledgeResults").innerHTML = knowledgeAnswerMarkup(answer);
+            document.getElementById("knowledgeStatus").textContent = "Ответ выбран.";
+            document.querySelector("#knowledgeResults .knowledge-answer h2")?.focus?.();
+        });
 
         function applyLearningPayloads(payloads) {
             const [testsPayload, progressPayload, attemptsPayload, draftsPayload, homeworkPayload, mockPayload, messagesPayload, studyPlanPayload, materialsPayload, unreadPayload] = payloads;

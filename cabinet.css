@@ -2575,6 +2575,339 @@ html[data-theme="dark"] .feedback-markdown th,
 html[data-theme="dark"] .feedback-markdown td { border-color: #496180; }
 html[data-theme="dark"] .feedback-markdown th { background: #20395e; }
 
+/* Questions by notes: a focused study tool within the existing cabinet style. */
+#appView #knowledgePage {
+    width: min(100%, 1120px);
+    margin-inline: auto;
+}
+
+#appView .knowledge-heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 150px;
+    align-items: center;
+    gap: 34px;
+    margin-bottom: 30px;
+    padding: 12px 0 28px;
+    border-bottom: 2px solid color-mix(in srgb, var(--blue) 26%, var(--line));
+}
+
+#appView .knowledge-heading h1 {
+    max-width: 760px;
+    margin: 5px 0 12px;
+    font-size: clamp(38px, 5vw, 62px);
+    line-height: 1;
+}
+
+#appView .knowledge-heading p:last-child {
+    max-width: 670px;
+    margin: 0;
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1.55;
+}
+
+#appView .knowledge-heading-art {
+    width: 150px;
+    color: var(--wine);
+    fill: color-mix(in srgb, var(--blue) 8%, white);
+    stroke: currentColor;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transform: rotate(2deg);
+}
+
+#appView .knowledge-search {
+    padding: 0 0 28px;
+}
+
+#appView .knowledge-search > label {
+    display: block;
+    margin-bottom: 9px;
+    color: var(--blue-dark);
+    font-size: 15px;
+    font-weight: 800;
+}
+
+#appView .knowledge-search-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px;
+}
+
+#appView .knowledge-search-row input {
+    min-width: 0;
+    min-height: 54px;
+    padding: 13px 16px;
+    border: 1px solid #aebdd5;
+    border-radius: 10px;
+    background: var(--surface, #fff);
+    color: var(--ink);
+    font: inherit;
+    font-size: 16px;
+}
+
+#appView .knowledge-search-row input:focus-visible,
+#appView .knowledge-examples button:focus-visible,
+#appView .knowledge-choices button:focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--blue) 28%, transparent);
+    outline-offset: 2px;
+}
+
+#appView .knowledge-search-row .button {
+    min-width: 150px;
+    min-height: 54px;
+}
+
+#appView .knowledge-search-status {
+    min-height: 22px;
+    margin: 8px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+#appView .knowledge-initial {
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+}
+
+#appView .knowledge-initial h2,
+#appView .knowledge-choices h2,
+#appView .knowledge-fragments > h2,
+#appView .knowledge-empty h2 {
+    margin: 0 0 16px;
+    font-size: clamp(24px, 3vw, 31px);
+    line-height: 1.2;
+}
+
+#appView .knowledge-examples {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-top: 1px solid var(--line);
+}
+
+#appView .knowledge-examples button,
+#appView .knowledge-choices button {
+    min-width: 0;
+    min-height: 62px;
+    padding: 15px 4px;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    background: transparent;
+    color: var(--blue-dark);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 750;
+    line-height: 1.4;
+    text-align: left;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+
+#appView .knowledge-examples button:nth-child(odd) {
+    padding-right: 22px;
+    border-right: 1px solid var(--line);
+}
+
+#appView .knowledge-examples button:nth-child(even) {
+    padding-left: 22px;
+}
+
+#appView .knowledge-examples button:hover,
+#appView .knowledge-choices button:hover {
+    color: var(--wine);
+}
+
+#appView .knowledge-results {
+    min-width: 0;
+}
+
+#appView .knowledge-answer {
+    padding: 26px 28px;
+    overflow: hidden;
+    border: 1px solid #b8c6df;
+    border-left: 5px solid var(--wine);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--blue) 4%, white);
+}
+
+#appView .knowledge-answer h2 {
+    margin: 5px 0 20px;
+    color: var(--blue-dark);
+    font-size: clamp(26px, 3.3vw, 38px);
+    line-height: 1.18;
+    overflow-wrap: anywhere;
+}
+
+#appView .knowledge-answer ul {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding-left: 24px;
+}
+
+#appView .knowledge-answer li,
+#appView .knowledge-explanation,
+#appView .knowledge-fragments article p {
+    font-size: 16px;
+    line-height: 1.62;
+    overflow-wrap: anywhere;
+}
+
+#appView .knowledge-explanation {
+    margin: 22px 0 0;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+}
+
+#appView .knowledge-source {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin-top: 24px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+}
+
+#appView .knowledge-source > span {
+    min-width: 0;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+#appView .knowledge-source .button {
+    flex: 0 0 auto;
+}
+
+#appView .knowledge-choices > div {
+    border-top: 1px solid var(--line);
+}
+
+#appView .knowledge-choices button {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    padding-inline: 3px;
+}
+
+#appView .knowledge-choices button b {
+    color: var(--wine);
+    font-size: 20px;
+}
+
+#appView .knowledge-fragments > p,
+#appView .knowledge-empty p {
+    margin: -6px 0 24px;
+    color: var(--muted);
+    font-size: 15px;
+}
+
+#appView .knowledge-fragments article {
+    padding: 23px 0;
+    border-top: 1px solid var(--line);
+}
+
+#appView .knowledge-fragments article h3 {
+    margin: 0 0 8px;
+    font-size: 21px;
+    line-height: 1.3;
+}
+
+#appView .knowledge-fragments article p {
+    margin: 0;
+}
+
+#appView .knowledge-fragments article footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 18px;
+    margin-top: 14px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+#appView .knowledge-fragments article a {
+    color: var(--wine);
+    font-weight: 800;
+}
+
+#appView .knowledge-empty {
+    padding: 26px 0;
+    border-top: 2px solid var(--wine);
+}
+
+html[data-theme="dark"] #appView .knowledge-heading-art {
+    fill: #182945;
+}
+
+html[data-theme="dark"] #appView .knowledge-search-row input,
+html[data-theme="dark"] #appView .knowledge-answer {
+    border-color: #496180;
+    background: #111f35;
+}
+
+html[data-theme="dark"] #appView .knowledge-search > label,
+html[data-theme="dark"] #appView .knowledge-examples button,
+html[data-theme="dark"] #appView .knowledge-choices button,
+html[data-theme="dark"] #appView .knowledge-answer h2 {
+    color: #edf3ff;
+}
+
+@media (max-width: 768px) {
+    #appView .knowledge-heading {
+        grid-template-columns: minmax(0, 1fr) 100px;
+        gap: 18px;
+    }
+
+    #appView .knowledge-heading-art {
+        width: 100px;
+    }
+
+    #appView .knowledge-answer {
+        padding: 22px 20px;
+    }
+}
+
+@media (max-width: 560px) {
+    #appView .knowledge-heading {
+        display: block;
+        padding-top: 0;
+    }
+
+    #appView .knowledge-heading-art {
+        display: none;
+    }
+
+    #appView .knowledge-search-row {
+        grid-template-columns: 1fr;
+    }
+
+    #appView .knowledge-search-row .button {
+        width: 100%;
+    }
+
+    #appView .knowledge-examples {
+        grid-template-columns: 1fr;
+    }
+
+    #appView .knowledge-examples button:nth-child(n) {
+        padding-inline: 3px;
+        border-right: 0;
+    }
+
+    #appView .knowledge-source,
+    #appView .knowledge-fragments article footer {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
 .conversation-message .feedback-markdown p {
     margin: 0 0 10px;
     white-space: normal;

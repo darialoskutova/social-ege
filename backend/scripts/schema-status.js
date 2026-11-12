@@ -13,6 +13,8 @@ const expectedTables = [
   "account_tokens",
   "homework_submissions",
   "materials",
+  "knowledge_note_chunks",
+  "knowledge_questions",
   "mock_submissions",
   "schema_migrations",
   "student_study_plans",

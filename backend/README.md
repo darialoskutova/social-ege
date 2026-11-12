@@ -207,6 +207,7 @@ the authenticated session and rejects unexpected fields such as `user_id`.
 - `GET /api/learning/mock-submissions`
 - `POST /api/learning/mock-submissions/file` — versioned thematic mock upload
 - `GET /api/learning/mock-submissions/:id/file` — owner-only download
+- `GET /api/learning/knowledge/search?q=...` — checked Q&A first, note fragments as fallback
 
 File upload requests send the file as the raw request body. Context is passed
 through URL-encoded `X-File-Name`, `X-Topic-Id` or `X-Mock-Id` / `X-Mock-Version`,
@@ -222,6 +223,28 @@ Runtime settings:
 With the hardened systemd unit, create the private directory with mode `0700`
 for the service user and install `deploy/systemd/social-ege-uploads.conf` as
 `/etc/systemd/system/social-ege.service.d/uploads.conf` before restart.
+
+## Questions by notes
+
+Migration `014_knowledge_search.sql` adds two isolated index tables. Checked
+answers are imported from `knowledge/data/review-checklist.json`; OCR text from
+the 42 main topic notes is stored as bounded chunks in
+`knowledge/data/notes-index.json`. PostgreSQL Russian full-text search and its
+GIN index are used only when deterministic question matching cannot select a
+checked answer.
+
+After applying migrations, rebuild the index with:
+
+```sh
+npm run knowledge:index
+```
+
+The command uses stable question/chunk IDs and upserts in one transaction, so
+it is safe to repeat. It resolves every entry through the existing `materials`
+catalog and stops if a topic note is missing. Student search joins only
+published `notes` materials; source files are opened through the existing
+authenticated material endpoint. Queries are not stored. No AI service,
+embedding model, API key or new environment variable is used.
 
 ## Teacher-managed materials
 

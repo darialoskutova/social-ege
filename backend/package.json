@@ -11,6 +11,7 @@
     "start": "node server.js",
     "migrate": "node scripts/migrate.js",
     "schema:status": "node scripts/schema-status.js",
+    "knowledge:index": "node scripts/knowledge-index.js",
     "create-user": "node scripts/create-user.js",
     "test": "node --test"
   },
