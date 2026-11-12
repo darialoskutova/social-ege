@@ -23,6 +23,7 @@ const { findTopic } = require("../study-plan/course-catalog");
 const defaultMaterialService = require("../materials/service");
 const { readMaterialConfig } = require("../materials/service");
 const defaultKnowledgeService = require("../knowledge/service");
+const defaultReferenceService = require("../reference/service");
 const conversationService = require("../conversations/service");
 const {
   optionalMessageText,
@@ -92,6 +93,9 @@ const conversationMessageSchema = z.object({
   body: z.string().trim().min(1).max(6000),
 }).strict();
 const knowledgeQuery = z.string().trim().min(3).max(300);
+const referenceQuery = z.string().trim().min(2).max(120);
+const referenceMode = z.enum(["terms", "plans"]);
+const referenceId = z.string().regex(/^(?:term|plan)-[a-f0-9]{16}$/);
 
 function parse(schema, value) {
   const result = schema.safeParse(value);
@@ -293,6 +297,7 @@ function createLearningRouter(
   materialConfig = readMaterialConfig(),
   conversationAttachmentConfig = readConversationAttachmentConfig(),
   knowledgeService = defaultKnowledgeService,
+  referenceService = defaultReferenceService,
 ) {
   const router = express.Router();
   router.use(requireSecureTransport(config));
@@ -324,6 +329,24 @@ function createLearningRouter(
     const query = parse(knowledgeQuery, req.query.q);
     const result = await knowledgeService.search(pool, query, req.auth.user);
     res.json(result);
+  }));
+
+  router.get("/reference/search", asyncHandler(async (req, res) => {
+    const mode = parse(referenceMode, req.query.mode);
+    const query = parse(referenceQuery, req.query.q);
+    res.json(referenceService.search(mode, query, 8));
+  }));
+
+  router.get("/reference/terms/:entryId", asyncHandler(async (req, res) => {
+    const entry = referenceService.getTerm(parse(referenceId, req.params.entryId));
+    if (!entry) throw new HttpError(404, "reference_not_found", "Материал не найден");
+    res.json({ entry });
+  }));
+
+  router.get("/reference/plans/:entryId", asyncHandler(async (req, res) => {
+    const entry = referenceService.getPlan(parse(referenceId, req.params.entryId));
+    if (!entry) throw new HttpError(404, "reference_not_found", "Материал не найден");
+    res.json({ entry });
   }));
 
   router.get("/tests", asyncHandler(async (req, res) => {

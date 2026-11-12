@@ -12,6 +12,7 @@
     "migrate": "node scripts/migrate.js",
     "schema:status": "node scripts/schema-status.js",
     "knowledge:index": "node scripts/knowledge-index.js",
+    "reference:build": "python3 ../tools/build-reference-data.py",
     "create-user": "node scripts/create-user.js",
     "test": "node --test"
   },

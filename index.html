@@ -11541,7 +11541,7 @@
                     <button class="nav-button is-active" type="button" data-page="dashboard"><span class="nav-number">01</span><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20h-5v-6H9v6H4z"/></svg></span><span class="nav-label">Главная</span></button>
                     <button class="nav-button" type="button" data-page="subjects"><span class="nav-number">02</span><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h6.5c1.2 0 1.5.6 1.5 1.5v13c0-1.2-.7-2-2-2H4zM20 5.5h-6.5c-1.2 0-1.5.6-1.5 1.5v13c0-1.2.7-2 2-2h6z"/></svg></span><span class="nav-label">Все темы</span></button>
                     <button class="nav-button" type="button" data-page="works"><span class="nav-number">03</span><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h9l3 3V21H6zM15 3.5v4h4M9 12h6M9 16h6"/></svg></span><span class="nav-label">Мои работы <span class="conversation-nav-count" data-conversation-unread-count hidden>0</span></span></button>
-                    <button class="nav-button" type="button" data-page="knowledge"><span class="nav-number">04</span><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h6.5c1.2 0 1.5.6 1.5 1.5v12c0-1.2-.7-2-2-2H4zM12 7c0-.9.3-1.5 1.5-1.5H20V17h-6c-1.3 0-2 .8-2 2zM8 9h1M15 9h2M15 12h2"/></svg></span><span class="nav-label">Спросить по конспектам</span></button>
+                    <button class="nav-button" type="button" data-page="knowledge"><span class="nav-number">04</span><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h6.5c1.2 0 1.5.6 1.5 1.5v12c0-1.2-.7-2-2-2H4zM12 7c0-.9.3-1.5 1.5-1.5H20V17h-6c-1.3 0-2 .8-2 2zM8 9h1M15 9h2M15 12h2"/></svg></span><span class="nav-label">Признаки и планы</span></button>
                     <button class="nav-button" type="button" data-page="practice"><span class="nav-number">05</span><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.3 4.7 5.2.8-3.8 3.7.9 5.3-4.6-2.5L7.4 17l.9-5.3-3.8-3.7 5.2-.8z"/></svg></span><span class="nav-label">Доп. практика</span></button>
                 </nav>
 
@@ -11839,33 +11839,42 @@
                         <div class="student-message-list" id="studentMessageList"></div>
                     </section>
 
-                    <section class="page app-page knowledge-page" id="knowledgePage" hidden>
-                        <header class="knowledge-heading">
+                    <section class="page app-page reference-page" id="knowledgePage" hidden>
+                        <header class="reference-heading">
                             <div>
                                 <p class="eyebrow">Повторение курса</p>
-                                <h1>Спросить по конспектам</h1>
-                                <p>Введите вопрос по изученному материалу. Если ответ уже есть в базе, он появится сразу.</p>
+                                <h1>Признаки и планы</h1>
+                                <p>Краткий справочник для повторения признаков терминов и планов к заданию 24.</p>
                             </div>
-                            <svg class="knowledge-heading-art" viewBox="0 0 160 120" aria-hidden="true"><path d="M24 20h78v82H24z"/><path d="M36 37h52M36 51h42M36 65h47M36 79h34"/><path d="m106 24 30 30-51 51-31 7 7-31zM110 50l-19-19"/></svg>
+                            <svg class="reference-heading-art" viewBox="0 0 160 120" aria-hidden="true"><path d="M24 20h78v82H24z"/><path d="M36 37h52M36 51h42M36 65h47M36 79h34"/><path d="m106 24 30 30-51 51-31 7 7-31zM110 50l-19-19"/></svg>
                         </header>
-                        <form class="knowledge-search" id="knowledgeSearchForm">
-                            <label for="knowledgeQuery">Вопрос по материалам курса</label>
-                            <div class="knowledge-search-row">
-                                <input id="knowledgeQuery" name="q" type="search" minlength="3" maxlength="300" autocomplete="off" placeholder="Например: какие существуют типы семьи?" required>
-                                <button class="button" id="knowledgeSubmit" type="submit">Найти ответ</button>
-                            </div>
-                            <p class="knowledge-search-status" id="knowledgeStatus" role="status" aria-live="polite"></p>
-                        </form>
-                        <section class="knowledge-initial" id="knowledgeInitial" aria-labelledby="knowledgeExamplesTitle">
-                            <h2 id="knowledgeExamplesTitle">С чего начать</h2>
-                            <div class="knowledge-examples">
-                                <button type="button" data-knowledge-example="Какие бывают типы семьи?">Какие бывают типы семьи?</button>
-                                <button type="button" data-knowledge-example="Какие полномочия у Президента РФ?">Какие полномочия у Президента РФ?</button>
-                                <button type="button" data-knowledge-example="Какие виды безработицы существуют?">Какие виды безработицы существуют?</button>
-                                <button type="button" data-knowledge-example="Чем прямые налоги отличаются от косвенных?">Чем прямые налоги отличаются от косвенных?</button>
-                            </div>
-                        </section>
-                        <div class="knowledge-results" id="knowledgeResults" aria-live="polite"></div>
+                        <div class="reference-tabs" role="tablist" aria-label="Режим справочника">
+                            <button class="is-active" id="referenceTermsTab" type="button" role="tab" aria-selected="true" aria-controls="referenceWorkspace" data-reference-mode="terms">Признаки</button>
+                            <button id="referencePlansTab" type="button" role="tab" aria-selected="false" aria-controls="referenceWorkspace" data-reference-mode="plans">Планы</button>
+                        </div>
+                        <div id="referenceWorkspace" role="tabpanel" aria-labelledby="referenceTermsTab">
+                            <form class="reference-search" id="referenceSearchForm">
+                                <label for="referenceQuery" id="referenceSearchLabel">Найти термин</label>
+                                <div class="reference-search-row">
+                                    <div class="reference-query-wrap">
+                                        <input id="referenceQuery" name="q" type="search" minlength="2" maxlength="120" autocomplete="off" aria-autocomplete="list" aria-controls="referenceSuggestions" aria-expanded="false" placeholder="Например: личность" required>
+                                        <div class="reference-suggestions" id="referenceSuggestions" role="listbox" hidden></div>
+                                    </div>
+                                    <button class="button" id="referenceSubmit" type="submit">Найти</button>
+                                </div>
+                                <p class="reference-search-status" id="referenceStatus" role="status" aria-live="polite"></p>
+                            </form>
+                            <section class="reference-initial" id="referenceInitial" aria-labelledby="referenceExamplesTitle">
+                                <h2 id="referenceExamplesTitle">Попробуйте найти</h2>
+                                <div class="reference-examples" id="referenceExamples">
+                                    <button type="button" data-reference-example="личность">Личность</button>
+                                    <button type="button" data-reference-example="семья">Семья</button>
+                                    <button type="button" data-reference-example="центральный банк">Центральный банк</button>
+                                    <button type="button" data-reference-example="рыночная экономика">Рыночная экономика</button>
+                                </div>
+                            </section>
+                            <div class="reference-results" id="referenceResults" aria-live="polite"></div>
+                        </div>
                     </section>
 
                     <section class="page app-page" id="practicePage" hidden>
@@ -12562,7 +12571,10 @@
         let sessionRequest = null;
         let currentThematicMock = null;
         let activeConversation = null;
-        let knowledgeChoices = [];
+        let referenceMode = "terms";
+        let referenceSearchResults = [];
+        let currentReferenceEntry = null;
+        let referenceSuggestTimer = null;
         let learningState = createEmptyLearningState();
 
         function createEmptyLearningState() {
@@ -14021,105 +14033,219 @@
             return response.status === 204 ? null : response.json();
         }
 
-        function knowledgeSourceMarkup(answer) {
-            const pages = Array.isArray(answer.source?.pages) ? answer.source.pages : [];
-            const pageLabel = pages.length === 1
-                ? ` · страница ${pages[0]}`
-                : pages.length > 1 ? ` · страницы ${pages.join(", ")}` : "";
-            return `<div class="knowledge-source">
-                <span>Тема «${escapeHtml(answer.topic?.title || "Конспект") }»${escapeHtml(pageLabel)}</span>
-                <a class="button button--small button--light" href="${escapeHtml(answer.source?.downloadUrl || "#")}" target="_blank" rel="noopener noreferrer">Открыть конспект <span aria-hidden="true">→</span></a>
-            </div>`;
+        function referenceBadgesMarkup(codes = []) {
+            return codes.length
+                ? `<span class="reference-source-codes">${codes.map((code) => `<span>${escapeHtml(code)}</span>`).join("")}</span>`
+                : "";
         }
 
-        function knowledgeAnswerMarkup(answer) {
-            const points = Array.isArray(answer.shortAnswer) ? answer.shortAnswer : [];
-            return `<article class="knowledge-answer">
-                <p class="eyebrow">Короткий ответ</p>
-                <h2 tabindex="-1">${escapeHtml(answer.question || "Ответ по конспекту")}</h2>
-                <ul>${points.map((point) => `<li>${escapeHtml(point)}</li>`).join("")}</ul>
-                ${answer.explanation ? `<p class="knowledge-explanation">${escapeHtml(answer.explanation)}</p>` : ""}
-                ${knowledgeSourceMarkup(answer)}
+        function referenceContextMarkup(entry) {
+            const topic = entry.topic || {};
+            return `<p class="reference-context"><span>${escapeHtml(topic.section || "")}</span><span>Тема ${escapeHtml(topic.number || "")} · ${escapeHtml(topic.title || "")}</span></p>`;
+        }
+
+        function referenceEntryMarkup(entry) {
+            const isPlan = Array.isArray(entry.points);
+            const body = isPlan
+                ? `<ol class="reference-plan">${entry.points.map((point) => `<li value="${escapeHtml(point.number)}">
+                    <div class="reference-item-line"><span>${escapeHtml(point.text)}</span>${point.required ? `<span class="reference-required">Обязательный пункт</span>` : ""}${referenceBadgesMarkup(point.sourceCodes)}</div>
+                    ${point.subpoints.length ? `<ol class="reference-subpoints">${point.subpoints.map((subpoint) => `<li><span class="reference-subpoint-letter">${escapeHtml(subpoint.letter)})</span><div class="reference-item-line"><span>${escapeHtml(subpoint.text)}</span>${referenceBadgesMarkup(subpoint.sourceCodes)}</div></li>`).join("")}</ol>` : ""}
+                </li>`).join("")}</ol>`
+                : `<ul class="reference-terms">${entry.items.map((item) => `<li><div class="reference-item-line"><span>${escapeHtml(item.text)}</span>${referenceBadgesMarkup(item.sourceCodes)}</div></li>`).join("")}</ul>`;
+            const aliases = isPlan && entry.aliases?.length
+                ? `<p class="reference-aliases">Также в источнике: ${entry.aliases.map(escapeHtml).join(" · ")}</p>`
+                : "";
+            return `<article class="reference-entry">
+                <header class="reference-entry-head">
+                    <div><p class="eyebrow">${escapeHtml(entry.priority || "Справочник")}</p><h2 tabindex="-1">${escapeHtml(entry.title)}</h2>${aliases}${entry.metadata ? `<p class="reference-metadata">${escapeHtml(entry.metadata)}</p>` : ""}</div>
+                    <button class="button button--small button--light" type="button" data-reference-copy>${isPlan ? "Скопировать план" : "Скопировать"}</button>
+                </header>
+                ${referenceContextMarkup(entry)}
+                ${body}
             </article>`;
         }
 
-        function renderKnowledgeResult(payload) {
-            const container = document.getElementById("knowledgeResults");
-            document.getElementById("knowledgeInitial").hidden = true;
-            knowledgeChoices = [];
-            if (payload.mode === "answer" && payload.answer) {
-                container.innerHTML = knowledgeAnswerMarkup(payload.answer);
-                return;
-            }
-            if (payload.mode === "choices" && Array.isArray(payload.choices)) {
-                knowledgeChoices = payload.choices;
-                container.innerHTML = `<section class="knowledge-choices">
-                    <h2>Возможно, вы имеете в виду:</h2>
-                    <div>${payload.choices.map((choice, index) => `<button type="button" data-knowledge-choice="${index}"><span>${escapeHtml(choice.question)}</span><b aria-hidden="true">→</b></button>`).join("")}</div>
-                </section>`;
-                return;
-            }
-            if (payload.mode === "fragments" && Array.isArray(payload.fragments)) {
-                container.innerHTML = `<section class="knowledge-fragments">
-                    <h2>Точного ответа в базе повторения пока нет</h2>
-                    <p>Я нашла похожие материалы в конспектах.</p>
-                    <div>${payload.fragments.map((fragment) => `<article>
-                        <h3>${escapeHtml(fragment.topic?.title || "Материал курса")}</h3>
-                        <p>${escapeHtml(fragment.snippet || "")}</p>
-                        <footer><span>Тема ${escapeHtml(fragment.topic?.lesson || "")}${fragment.source?.page ? ` · страница ${escapeHtml(fragment.source.page)}` : ""}</span><a href="${escapeHtml(fragment.source?.downloadUrl || "#")}" target="_blank" rel="noopener noreferrer">Открыть конспект →</a></footer>
-                    </article>`).join("")}</div>
-                </section>`;
-                return;
-            }
-            container.innerHTML = `<section class="knowledge-empty"><h2>В конспектах ничего подходящего не найдено.</h2><p>Попробуйте сформулировать вопрос короче или другими словами.</p></section>`;
+        function referenceChoicesMarkup(results, heading) {
+            return `<section class="reference-choices"><h2>${escapeHtml(heading)}</h2><div>${results.map((result) => `<button type="button" data-reference-id="${escapeHtml(result.id)}"><span><strong>${escapeHtml(result.title)}</strong><small>Тема ${escapeHtml(result.topic?.number || "")} · ${escapeHtml(result.topic?.title || "")}</small></span><b aria-hidden="true">→</b></button>`).join("")}</div></section>`;
         }
 
-        async function submitKnowledgeQuestion(question) {
-            const input = document.getElementById("knowledgeQuery");
-            const status = document.getElementById("knowledgeStatus");
-            const submit = document.getElementById("knowledgeSubmit");
-            const query = String(question ?? input.value).trim();
-            input.value = query;
-            if (query.length < 3) {
-                status.textContent = "Введите вопрос длиной не менее трёх символов.";
-                input.focus();
-                return;
+        function formatReferenceForCopy(entry) {
+            const topic = entry.topic || {};
+            const header = [entry.title, `Тема ${topic.number || ""}. ${topic.title || ""}`];
+            if (Array.isArray(entry.items)) {
+                return [...header, "", ...entry.items.map((item) => `- ${item.rawText}`)].join("\n");
             }
-            submit.disabled = true;
-            submit.textContent = "Ищу…";
-            status.textContent = "Ищу ответ в материалах курса…";
+            const lines = [...header, ""];
+            entry.points.forEach((point) => {
+                lines.push(`${point.number}. ${point.rawText}`);
+                point.subpoints.forEach((subpoint) => lines.push(`${subpoint.letter}) ${subpoint.rawText}`));
+            });
+            return lines.join("\n");
+        }
+
+        async function copyReferenceEntry() {
+            if (!currentReferenceEntry) return;
+            const text = formatReferenceForCopy(currentReferenceEntry);
             try {
-                const payload = await learningRequest(`/knowledge/search?q=${encodeURIComponent(query)}`);
-                renderKnowledgeResult(payload);
-                status.textContent = payload.mode === "answer"
-                    ? "Ответ найден."
-                    : payload.mode === "choices" ? "Выберите подходящий вопрос." : "Поиск завершён.";
+                await navigator.clipboard.writeText(text);
+            } catch {
+                const helper = document.createElement("textarea");
+                helper.value = text;
+                helper.style.position = "fixed";
+                helper.style.opacity = "0";
+                document.body.appendChild(helper);
+                helper.select();
+                document.execCommand("copy");
+                helper.remove();
+            }
+            document.getElementById("referenceStatus").textContent = "Скопировано.";
+        }
+
+        async function loadReferenceEntry(id, related = []) {
+            const results = document.getElementById("referenceResults");
+            const status = document.getElementById("referenceStatus");
+            status.textContent = "Открываю материал…";
+            try {
+                const payload = await learningRequest(`/reference/${referenceMode}/${encodeURIComponent(id)}`);
+                currentReferenceEntry = payload.entry;
+                results.innerHTML = referenceEntryMarkup(payload.entry)
+                    + (related.length ? referenceChoicesMarkup(related, "Также найдено") : "");
+                results.querySelector(".reference-entry h2")?.focus();
+                status.textContent = "Найдено в справочнике.";
             } catch (error) {
                 if (error.message === "learning_session_required") return;
-                status.textContent = "Поиск временно недоступен. Попробуйте ещё раз.";
-            } finally {
-                submit.disabled = false;
-                submit.textContent = "Найти ответ";
+                status.textContent = "Справочник временно недоступен. Попробуйте позже.";
             }
         }
 
-        document.getElementById("knowledgeSearchForm").addEventListener("submit", (event) => {
+        function hideReferenceSuggestions() {
+            const list = document.getElementById("referenceSuggestions");
+            list.hidden = true;
+            list.innerHTML = "";
+            document.getElementById("referenceQuery").setAttribute("aria-expanded", "false");
+        }
+
+        function renderReferenceSuggestions(results) {
+            const list = document.getElementById("referenceSuggestions");
+            if (!results.length) {
+                hideReferenceSuggestions();
+                return;
+            }
+            list.innerHTML = results.slice(0, 8).map((result) => `<button type="button" role="option" data-reference-id="${escapeHtml(result.id)}"><strong>${escapeHtml(result.title)}</strong><small>Тема ${escapeHtml(result.topic?.number || "")}</small></button>`).join("");
+            list.hidden = false;
+            document.getElementById("referenceQuery").setAttribute("aria-expanded", "true");
+        }
+
+        async function searchReference(queryValue, { suggestionsOnly = false } = {}) {
+            const input = document.getElementById("referenceQuery");
+            const status = document.getElementById("referenceStatus");
+            const submit = document.getElementById("referenceSubmit");
+            const results = document.getElementById("referenceResults");
+            const query = String(queryValue ?? input.value).trim();
+            if (!suggestionsOnly) input.value = query;
+            if (query.length < 2) {
+                if (!suggestionsOnly) {
+                    status.textContent = "Введите не менее двух символов.";
+                    input.focus();
+                }
+                hideReferenceSuggestions();
+                return;
+            }
+            if (!suggestionsOnly) {
+                submit.disabled = true;
+                submit.textContent = "Ищу…";
+                status.textContent = "Ищу в справочнике…";
+                hideReferenceSuggestions();
+            }
+            try {
+                const payload = await learningRequest(`/reference/search?mode=${referenceMode}&q=${encodeURIComponent(query)}`);
+                referenceSearchResults = payload.results || [];
+                if (suggestionsOnly) {
+                    if (input.value.trim() === query) renderReferenceSuggestions(referenceSearchResults);
+                    return;
+                }
+                document.getElementById("referenceInitial").hidden = true;
+                if (!referenceSearchResults.length) {
+                    currentReferenceEntry = null;
+                    results.innerHTML = `<section class="reference-empty"><h2>Ничего не найдено</h2><p>В справочнике этого нет. Проверьте формулировку.</p></section>`;
+                    status.textContent = "Поиск завершён.";
+                } else if (payload.directId || referenceSearchResults.length === 1) {
+                    const selectedId = payload.directId || referenceSearchResults[0].id;
+                    await loadReferenceEntry(selectedId, referenceSearchResults.filter((item) => item.id !== selectedId));
+                } else {
+                    currentReferenceEntry = null;
+                    results.innerHTML = referenceChoicesMarkup(referenceSearchResults, "Выберите нужный вариант");
+                    status.textContent = "Найдено несколько вариантов.";
+                }
+            } catch (error) {
+                if (error.message === "learning_session_required") return;
+                if (!suggestionsOnly) status.textContent = "Справочник временно недоступен. Попробуйте позже.";
+            } finally {
+                if (!suggestionsOnly) {
+                    submit.disabled = false;
+                    submit.textContent = "Найти";
+                }
+            }
+        }
+
+        function setReferenceMode(mode) {
+            if (!['terms', 'plans'].includes(mode)) return;
+            referenceMode = mode;
+            currentReferenceEntry = null;
+            referenceSearchResults = [];
+            const isTerms = mode === "terms";
+            document.querySelectorAll("[data-reference-mode]").forEach((button) => {
+                const active = button.dataset.referenceMode === mode;
+                button.classList.toggle("is-active", active);
+                button.setAttribute("aria-selected", String(active));
+            });
+            const activeTab = document.querySelector(`[data-reference-mode="${mode}"]`);
+            document.getElementById("referenceWorkspace").setAttribute("aria-labelledby", activeTab.id);
+            document.getElementById("referenceSearchLabel").textContent = isTerms ? "Найти термин" : "Найти план";
+            const input = document.getElementById("referenceQuery");
+            input.value = "";
+            input.placeholder = isTerms ? "Например: личность" : "Например: биосоциальная природа человека";
+            document.getElementById("referenceExamples").innerHTML = (isTerms
+                ? [["личность", "Личность"], ["семья", "Семья"], ["центральный банк", "Центральный банк"], ["рыночная экономика", "Рыночная экономика"]]
+                : [["биосоциальная природа человека", "Биосоциальная природа человека"], ["социализация личности", "Социализация личности"], ["типы семей", "Типы семей"], ["семья", "Семья"]])
+                .map(([value, label]) => `<button type="button" data-reference-example="${value}">${label}</button>`).join("");
+            document.getElementById("referenceInitial").hidden = false;
+            document.getElementById("referenceResults").innerHTML = "";
+            document.getElementById("referenceStatus").textContent = "";
+            hideReferenceSuggestions();
+        }
+
+        document.getElementById("referenceSearchForm").addEventListener("submit", (event) => {
             event.preventDefault();
-            void submitKnowledgeQuestion();
+            void searchReference();
         });
-
-        document.querySelectorAll("[data-knowledge-example]").forEach((button) => {
-            button.addEventListener("click", () => void submitKnowledgeQuestion(button.dataset.knowledgeExample));
+        document.getElementById("referenceQuery").addEventListener("input", (event) => {
+            clearTimeout(referenceSuggestTimer);
+            const query = event.target.value.trim();
+            if (query.length < 2) {
+                hideReferenceSuggestions();
+                return;
+            }
+            referenceSuggestTimer = setTimeout(() => void searchReference(query, { suggestionsOnly: true }), 180);
         });
-
-        document.getElementById("knowledgeResults").addEventListener("click", (event) => {
-            const button = event.target.closest("[data-knowledge-choice]");
-            if (!button) return;
-            const answer = knowledgeChoices[Number(button.dataset.knowledgeChoice)];
-            if (!answer) return;
-            document.getElementById("knowledgeResults").innerHTML = knowledgeAnswerMarkup(answer);
-            document.getElementById("knowledgeStatus").textContent = "Ответ выбран.";
-            document.querySelector("#knowledgeResults .knowledge-answer h2")?.focus?.();
+        document.querySelectorAll("[data-reference-mode]").forEach((button) => {
+            button.addEventListener("click", () => setReferenceMode(button.dataset.referenceMode));
+        });
+        document.getElementById("referenceExamples").addEventListener("click", (event) => {
+            const button = event.target.closest("[data-reference-example]");
+            if (button) void searchReference(button.dataset.referenceExample);
+        });
+        document.getElementById("knowledgePage").addEventListener("click", (event) => {
+            const option = event.target.closest("[data-reference-id]");
+            if (option) {
+                hideReferenceSuggestions();
+                void loadReferenceEntry(option.dataset.referenceId);
+                return;
+            }
+            if (event.target.closest("[data-reference-copy]")) void copyReferenceEntry();
+        });
+        document.addEventListener("click", (event) => {
+            if (!event.target.closest(".reference-query-wrap")) hideReferenceSuggestions();
         });
 
         function applyLearningPayloads(payloads) {
