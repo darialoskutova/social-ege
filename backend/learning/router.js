@@ -22,7 +22,6 @@ const defaultTestService = require("../tests/service");
 const { findTopic } = require("../study-plan/course-catalog");
 const defaultMaterialService = require("../materials/service");
 const { readMaterialConfig } = require("../materials/service");
-const defaultKnowledgeService = require("../knowledge/service");
 const defaultReferenceService = require("../reference/service");
 const conversationService = require("../conversations/service");
 const {
@@ -92,7 +91,6 @@ const conversationSubjectId = z.string().regex(/^[1-9]\d{0,18}$/);
 const conversationMessageSchema = z.object({
   body: z.string().trim().min(1).max(6000),
 }).strict();
-const knowledgeQuery = z.string().trim().min(3).max(300);
 const referenceQuery = z.string().trim().min(2).max(120);
 const referenceMode = z.enum(["terms", "plans"]);
 const referenceId = z.string().regex(/^(?:term|plan)-[a-f0-9]{16}$/);
@@ -296,7 +294,6 @@ function createLearningRouter(
   materialService = defaultMaterialService,
   materialConfig = readMaterialConfig(),
   conversationAttachmentConfig = readConversationAttachmentConfig(),
-  knowledgeService = defaultKnowledgeService,
   referenceService = defaultReferenceService,
 ) {
   const router = express.Router();
@@ -323,12 +320,6 @@ function createLearningRouter(
     if (!parsed.success) throw new HttpError(404, "material_not_found", "Материал не найден");
     const material = await materialService.findFile(pool, parsed.data, { publishedOnly: true });
     await materialService.sendFile(res, materialConfig, material);
-  }));
-
-  router.get("/knowledge/search", asyncHandler(async (req, res) => {
-    const query = parse(knowledgeQuery, req.query.q);
-    const result = await knowledgeService.search(pool, query, req.auth.user);
-    res.json(result);
   }));
 
   router.get("/reference/search", asyncHandler(async (req, res) => {
