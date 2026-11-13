@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "method": "Deterministic extraction of the embedded PDF text layer with pdfplumber; no OCR, network, AI, or external content sources.",
+  "privateSourceDirectory": "outside the repository and web root (configured at build time)",
+  "sourcePdfsPublished": false,
+  "sources": {
+    "terms": {
+      "filename": "Признаки терминов (по темам).pdf",
+      "sha256": "3f64358feebc186cd877cf58be135f05e7afb589cd6d05b71a16ec3b190c570f",
+      "pages": 38
+    },
+    "plans": {
+      "filename": "Планы (по темам)-2.pdf",
+      "sha256": "8abf5f3c62814f003e236424682e938895c30dd40f236a30085131d84c792bb7",
+      "pages": 101
+    }
+  },
+  "statistics": {
+    "terms": 262,
+    "termItems": 1081,
+    "plans": 206,
+    "planPoints": 1048,
+    "planSubpoints": 3081,
+    "sections": 5,
+    "topics": 58,
+    "manualReviewIssues": 11
+  },
+  "manualReview": [
+    {
+      "type": "mixed_alphabet_in_source",
+      "dataset": "term",
+      "entryId": "term-fc4a04d54a0a7c3a",
+      "title": "Глобализация",
+      "text": "усиление взаимнойd зависимости государств и народов в планетарном масштабе (Е20)"
+    },
+    {
+      "type": "mixed_alphabet_in_source",
+      "dataset": "term",
+      "entryId": "term-5ece6578a1d8af86",
+      "title": "Рыночная экономика (экономическая система)",
+      "text": "cвободное ценообразование (БГ8/169; БГН8/80)"
+    },
+    {
+      "type": "mixed_alphabet_in_source",
+      "dataset": "term",
+      "entryId": "term-d5baef545e2b4c62",
+      "title": "Облигация",
+      "text": "дает право получить её номинальную стоимость деньгами или имуществом в установленныйd срок (БГН8/156)"
+    },
+    {
+      "type": "mixed_alphabet_in_source",
+      "dataset": "term",
+      "entryId": "term-d0eac4dcb7bc9249",
+      "title": "ВВП (валовойm внутреннийm продукт)",
+      "text": "ВВП (валовойm внутреннийm продукт) / МР 2023, ЕГЭ 2023-2025"
+    },
+    {
+      "type": "mixed_alphabet_in_source",
+      "dataset": "term",
+      "entryId": "term-f4d892a78d47ba0f",
+      "title": "ВНП (валовойm национальный продукт)",
+      "text": "ВНП (валовойm национальный продукт)"
+    },
+    {
+      "type": "mixed_alphabet_in_source",
+      "dataset": "term",
+      "entryId": "term-2f3693ee7eb5b0da",
+      "title": "Экономическийm рост",
+      "text": "Экономическийm рост"
+    },
+    {
+      "type": "mixed_alphabet_in_source",
+      "dataset": "term",
+      "entryId": "term-a610406193cad97e",
+      "title": "Правосознание",
+      "text": "cкладывается из знания права, правовой идеологии, правовой психологии и т.д."
+    },
+    {
+      "type": "mixed_alphabet_in_source",
+      "dataset": "plan",
+      "entryId": "plan-5680c27dec69e9a1",
+      "title": "Мировоззрение",
+      "text": "обыденно-практическийc;"
+    },
+    {
+      "type": "mixed_alphabet_in_source",
+      "dataset": "plan",
+      "entryId": "plan-5680c27dec69e9a1",
+      "title": "Мировоззрение",
+      "text": "теоретическийc уровень."
+    },
+    {
+      "type": "blank_source_pages",
+      "dataset": "plan",
+      "pages": [
+        101
+      ]
+    },
+    {
+      "type": "unclosed_quote_in_source",
+      "dataset": "plan",
+      "entryId": "plan-3f5301bb2246406d",
+      "title": "Влияние массовой культуры на духовную жизнь общества",
+      "rawHeading": "План «Влияние массовой культуры на духовную жизнь общества"
+    }
+  ]
+}

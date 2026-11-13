@@ -223,6 +223,35 @@ With the hardened systemd unit, create the private directory with mode `0700`
 for the service user and install `deploy/systemd/social-ege-uploads.conf` as
 `/etc/systemd/system/social-ege.service.d/uploads.conf` before restart.
 
+## Signs and plans reference
+
+The student cabinet uses a deterministic static reference built only from the
+two private source PDFs. The PDFs must remain outside both this repository and
+the public web root. With the approved files present in the adjacent
+`private-reference` directory, rebuild the server-only datasets with:
+
+From the repository root:
+
+```sh
+python3 tools/build-reference-data.py
+```
+
+The builder reads the embedded PDF text layer and writes `terms.json`,
+`plans.json` and `import-report.json` to `reference/data`. It makes no network,
+AI, OCR or database calls. Production needs only the generated JSON files, not
+the source PDFs. No migration or environment variable is required.
+
+Every reference route requires the existing server session and responds with
+`Cache-Control: no-store` through the learning router:
+
+- `GET /api/learning/reference/search?mode=terms|plans&q=...` — at most eight
+  title/alias summaries;
+- `GET /api/learning/reference/terms/:entryId` — one selected term;
+- `GET /api/learning/reference/plans/:entryId` — one selected plan.
+
+There is deliberately no endpoint that returns the complete dataset and no
+route to either source PDF.
+
 ## Teacher-managed materials
 
 Migration `008_materials_cms.sql` adds the `materials` catalog. Existing notes,

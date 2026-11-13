@@ -5,7 +5,7 @@
   if (typeof module === "object" && module.exports) module.exports = api;
   if (root) root.EGE_FRONTEND_STATE = api;
 }(typeof globalThis === "object" ? globalThis : this, () => {
-  const CABINET_PAGES = new Set(["dashboard", "subjects", "works", "practice", "admin"]);
+  const CABINET_PAGES = new Set(["dashboard", "subjects", "works", "knowledge", "practice", "admin"]);
   const LESSON_PANELS = new Set(["materials", "test", "homework"]);
 
   function safeDecode(value) {

@@ -2372,13 +2372,20 @@ html {
 
 #appView .nav-button {
     min-height: 50px;
+    grid-template-columns: 26px max-content;
+    gap: 6px;
     padding: 7px 13px;
     font-size: 16px;
 }
 
 #appView .nav-icon {
-    width: 32px;
-    height: 32px;
+    width: 26px;
+    height: 26px;
+}
+
+#appView .nav-icon svg {
+    width: 14px;
+    height: 14px;
 }
 
 #appView .theme-toggle {
@@ -2575,6 +2582,489 @@ html[data-theme="dark"] .feedback-markdown th,
 html[data-theme="dark"] .feedback-markdown td { border-color: #496180; }
 html[data-theme="dark"] .feedback-markdown th { background: #20395e; }
 
+/* Signs and plans: a compact, source-based reference within the cabinet. */
+#appView #knowledgePage {
+    width: min(calc(100% - 56px), 1120px);
+    margin-inline: auto;
+}
+
+#appView .reference-heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 150px;
+    align-items: center;
+    gap: 34px;
+    margin-bottom: 30px;
+    padding: 12px 0 28px;
+    border-bottom: 2px solid color-mix(in srgb, var(--blue) 26%, var(--line));
+}
+
+#appView .reference-heading h1 {
+    max-width: 760px;
+    margin: 5px 0 12px;
+    font-size: clamp(38px, 5vw, 62px);
+    line-height: 1;
+}
+
+#appView .reference-heading p:last-child {
+    max-width: 670px;
+    margin: 0;
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1.55;
+}
+
+#appView .reference-heading-art {
+    width: 150px;
+    color: var(--wine);
+    fill: color-mix(in srgb, var(--blue) 8%, white);
+    stroke: currentColor;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transform: rotate(2deg);
+}
+
+#appView .reference-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 500px;
+    margin-bottom: 28px;
+    border-bottom: 1px solid var(--line);
+}
+
+#appView .reference-tabs button {
+    min-height: 50px;
+    padding: 10px 18px;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 17px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+#appView .reference-tabs button.is-active {
+    border-bottom-color: var(--wine);
+    color: var(--blue-dark);
+}
+
+#appView .reference-search {
+    padding-bottom: 28px;
+}
+
+#appView .reference-search > label {
+    display: block;
+    margin-bottom: 9px;
+    color: var(--blue-dark);
+    font-size: 15px;
+    font-weight: 800;
+}
+
+#appView .reference-search-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px;
+}
+
+#appView .reference-query-wrap {
+    position: relative;
+    min-width: 0;
+}
+
+#appView .reference-search-row input {
+    width: 100%;
+    min-width: 0;
+    min-height: 56px;
+    padding: 14px 17px;
+    border: 1px solid #aebdd5;
+    border-radius: 10px;
+    background: var(--surface, #fff);
+    color: var(--ink);
+    font: inherit;
+    font-size: 16px;
+}
+
+#appView .reference-search-row input:focus-visible,
+#appView .reference-tabs button:focus-visible,
+#appView .reference-examples button:focus-visible,
+#appView .reference-choices button:focus-visible,
+#appView .reference-suggestions button:focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--blue) 28%, transparent);
+    outline-offset: 2px;
+}
+
+#appView .reference-search-row .button {
+    min-width: 150px;
+    min-height: 56px;
+}
+
+#appView .reference-search-status {
+    min-height: 22px;
+    margin: 8px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+#appView .reference-suggestions {
+    position: absolute;
+    z-index: 8;
+    top: calc(100% + 6px);
+    right: 0;
+    left: 0;
+    overflow: hidden;
+    border: 1px solid #aebdd5;
+    border-radius: 10px;
+    background: var(--surface, #fff);
+    box-shadow: 0 14px 32px rgba(25, 48, 82, .16);
+}
+
+#appView .reference-suggestions button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    width: 100%;
+    min-height: 48px;
+    padding: 10px 14px;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+#appView .reference-suggestions button:last-child { border-bottom: 0; }
+#appView .reference-suggestions button:hover { background: color-mix(in srgb, var(--blue) 6%, white); }
+#appView .reference-suggestions strong { overflow-wrap: anywhere; }
+#appView .reference-suggestions small { flex: 0 0 auto; color: var(--muted); }
+
+#appView .reference-initial {
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+}
+
+#appView .reference-initial h2,
+#appView .reference-choices h2,
+#appView .reference-empty h2 {
+    margin: 0 0 16px;
+    font-size: clamp(24px, 3vw, 31px);
+    line-height: 1.2;
+}
+
+#appView .reference-examples {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-top: 1px solid var(--line);
+}
+
+#appView .reference-examples button,
+#appView .reference-choices button {
+    min-width: 0;
+    min-height: 62px;
+    padding: 15px 4px;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    background: transparent;
+    color: var(--blue-dark);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 750;
+    line-height: 1.4;
+    text-align: left;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+
+#appView .reference-examples button:nth-child(odd) {
+    padding-right: 22px;
+    border-right: 1px solid var(--line);
+}
+
+#appView .reference-examples button:nth-child(even) {
+    padding-left: 22px;
+}
+
+#appView .reference-examples button:hover,
+#appView .reference-choices button:hover {
+    color: var(--wine);
+}
+
+#appView .reference-results {
+    min-width: 0;
+}
+
+#appView .reference-entry {
+    padding: 28px 30px;
+    overflow: hidden;
+    border: 1px solid #b8c6df;
+    border-left: 5px solid var(--wine);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--blue) 4%, white);
+}
+
+#appView .reference-entry-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px;
+}
+
+#appView .reference-entry-head > div { min-width: 0; }
+
+#appView .reference-entry h2 {
+    margin: 5px 0 20px;
+    color: var(--blue-dark);
+    font-size: clamp(26px, 3.3vw, 38px);
+    line-height: 1.18;
+    overflow-wrap: anywhere;
+}
+
+#appView .reference-aliases,
+#appView .reference-metadata {
+    margin: -11px 0 14px;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+#appView .reference-context {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px 18px;
+    margin: 0 0 22px;
+    padding: 12px 0;
+    border-block: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+#appView .reference-context span:first-child {
+    color: var(--blue-dark);
+    font-weight: 850;
+}
+
+#appView .reference-item-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 7px 10px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+#appView .reference-terms,
+#appView .reference-plan {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+    padding-left: 25px;
+}
+
+#appView .reference-terms > li,
+#appView .reference-plan > li {
+    padding-left: 4px;
+    font-size: 16px;
+    line-height: 1.58;
+}
+
+#appView .reference-plan > li::marker {
+    color: var(--wine);
+    font-weight: 900;
+}
+
+#appView .reference-subpoints {
+    display: grid;
+    gap: 6px;
+    margin: 8px 0 3px;
+    padding: 0;
+    list-style: none;
+}
+
+#appView .reference-subpoints li {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr);
+    gap: 5px;
+}
+
+#appView .reference-subpoint-letter {
+    color: var(--wine);
+    font-weight: 850;
+}
+
+#appView .reference-source-codes {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+#appView .reference-source-codes > span,
+#appView .reference-required {
+    display: inline-flex;
+    align-items: center;
+    min-height: 25px;
+    padding: 2px 8px;
+    border: 1px solid color-mix(in srgb, var(--blue) 25%, var(--line));
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--blue) 7%, white);
+    color: var(--blue-dark);
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+#appView .reference-required {
+    border-color: color-mix(in srgb, var(--wine) 32%, var(--line));
+    background: color-mix(in srgb, var(--wine) 7%, white);
+    color: var(--wine);
+}
+
+#appView .reference-choices {
+    margin-top: 30px;
+}
+
+#appView .reference-choices > div {
+    border-top: 1px solid var(--line);
+}
+
+#appView .reference-choices button {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    padding-inline: 3px;
+}
+
+#appView .reference-choices button span {
+    display: grid;
+    gap: 3px;
+}
+
+#appView .reference-choices button small {
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+#appView .reference-choices button b {
+    color: var(--wine);
+    font-size: 20px;
+}
+
+#appView .reference-empty {
+    padding: 26px 0;
+    border-top: 2px solid var(--wine);
+}
+
+#appView .reference-empty p {
+    margin: -6px 0 0;
+    color: var(--muted);
+    font-size: 15px;
+}
+
+html[data-theme="dark"] #appView .reference-heading-art {
+    fill: #182945;
+}
+
+html[data-theme="dark"] #appView .reference-search-row input,
+html[data-theme="dark"] #appView .reference-entry,
+html[data-theme="dark"] #appView .reference-suggestions {
+    border-color: #496180;
+    background: #111f35;
+}
+
+html[data-theme="dark"] #appView .reference-search > label,
+html[data-theme="dark"] #appView .reference-tabs button.is-active,
+html[data-theme="dark"] #appView .reference-examples button,
+html[data-theme="dark"] #appView .reference-choices button,
+html[data-theme="dark"] #appView .reference-entry h2,
+html[data-theme="dark"] #appView .reference-context span:first-child,
+html[data-theme="dark"] #appView .reference-suggestions button {
+    color: #edf3ff;
+}
+
+html[data-theme="dark"] #appView .reference-source-codes > span {
+    border-color: #496180;
+    background: #20395e;
+    color: #edf3ff;
+}
+
+html[data-theme="dark"] #appView .reference-required {
+    border-color: #a86676;
+    background: #46242f;
+    color: #ffdbe4;
+}
+
+html[data-theme="dark"] #appView .reference-suggestions button:hover { background: #172a47; }
+
+@media (max-width: 768px) {
+    #appView #knowledgePage {
+        width: min(calc(100% - 40px), 1120px);
+    }
+
+    #appView .reference-heading {
+        grid-template-columns: minmax(0, 1fr) 100px;
+        gap: 18px;
+    }
+
+    #appView .reference-heading-art {
+        width: 100px;
+    }
+
+    #appView .reference-entry {
+        padding: 22px 20px;
+    }
+}
+
+@media (max-width: 560px) {
+    #appView #knowledgePage {
+        width: min(calc(100% - 24px), 1120px);
+    }
+
+    #appView .reference-heading {
+        display: block;
+        padding-top: 0;
+    }
+
+    #appView .reference-heading-art {
+        display: none;
+    }
+
+    #appView .reference-search-row {
+        grid-template-columns: 1fr;
+    }
+
+    #appView .reference-search-row .button {
+        width: 100%;
+    }
+
+    #appView .reference-examples {
+        grid-template-columns: 1fr;
+    }
+
+    #appView .reference-examples button:nth-child(n) {
+        padding-inline: 3px;
+        border-right: 0;
+    }
+
+    #appView .reference-entry-head {
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    #appView .reference-entry-head .button {
+        width: 100%;
+    }
+}
+
 .conversation-message .feedback-markdown p {
     margin: 0 0 10px;
     white-space: normal;
@@ -2767,15 +3257,20 @@ html[data-theme="dark"] .feedback-markdown th { background: #20395e; }
     #appView .nav-button {
         min-width: max-content;
         min-height: 44px;
-        grid-template-columns: 28px max-content;
-        gap: 7px;
+        grid-template-columns: 22px max-content;
+        gap: 6px;
         padding: 6px 10px;
         font-size: 13px;
     }
 
     #appView .nav-icon {
-        width: 28px;
-        height: 28px;
+        width: 22px;
+        height: 22px;
+    }
+
+    #appView .nav-icon svg {
+        width: 12px;
+        height: 12px;
     }
 
     #appView .page {
