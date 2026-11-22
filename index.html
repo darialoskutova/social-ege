@@ -995,6 +995,39 @@
             font-size: 12px;
         }
 
+        .selected-homework-files {
+            display: grid;
+            gap: 7px;
+            margin: 12px 0 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .selected-homework-files[hidden] {
+            display: none;
+        }
+
+        .selected-homework-files li {
+            display: flex;
+            min-width: 0;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 8px 10px;
+            border-bottom: 1px solid var(--line);
+            font-size: 13px;
+        }
+
+        .selected-homework-files span {
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .selected-homework-files small {
+            flex: 0 0 auto;
+            color: var(--muted);
+        }
+
         .upload-form .field {
             margin-top: 16px;
         }
@@ -1032,6 +1065,7 @@
         .work-meta {
             color: var(--muted);
             font-size: 13px;
+            overflow-wrap: anywhere;
         }
 
         .status {
@@ -11800,12 +11834,13 @@
                             </div>
                             <form class="upload-form" id="uploadForm">
                                 <label class="file-drop">
-                                    <input id="answerFile" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" required>
+                                    <input id="answerFile" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" multiple required>
                                     <span>
-                                        <strong id="fileLabel">Выбрать выполненную работу</strong>
-                                        <span>PDF, JPG или PNG · до 15 МБ</span>
+                                        <strong id="fileLabel">Выбрать файлы с выполненной работой</strong>
+                                        <span>До 10 файлов · PDF, JPG или PNG · каждый до 15 МБ</span>
                                     </span>
                                 </label>
+                                <ul class="selected-homework-files" id="answerFileList" aria-live="polite" hidden></ul>
                                 <label class="field">
                                     <span>Комментарий к работе — необязательно</span>
                                     <textarea id="studentComment" placeholder="Например: не уверена в пункте 3"></textarea>
@@ -13288,7 +13323,9 @@
                 renderEmbeddedTest(null);
             }
             document.getElementById("answerFile").value = "";
-            document.getElementById("fileLabel").textContent = "Выбрать выполненную работу";
+            document.getElementById("fileLabel").textContent = "Выбрать файлы с выполненной работой";
+            document.getElementById("answerFileList").replaceChildren();
+            document.getElementById("answerFileList").hidden = true;
             document.getElementById("studentComment").value = "";
             renderTopicProgress();
             showLessonPanel("materials");
@@ -14480,6 +14517,23 @@
             return `${(bytes / (1024 * 1024)).toFixed(1).replace(".", ",")} МБ`;
         }
 
+        function homeworkFiles(work) {
+            if (Array.isArray(work.files) && work.files.length) return work.files;
+            if (!work.fileName) return [];
+            return [{
+                fileName: work.fileName,
+                mimeType: work.mimeType || null,
+                sizeBytes: work.sizeBytes ?? null,
+                downloadUrl: work.downloadUrl || null
+            }];
+        }
+
+        function homeworkFileNames(work) {
+            const files = homeworkFiles(work);
+            if (!files.length) return "Файл не прикреплён";
+            return files.map((file) => feedbackRenderer.displayFilename(file.fileName)).join(", ");
+        }
+
         function conversationAttachmentMarkup(attachment) {
             return `<div class="conversation-attachment">
                 <span><strong>${escapeHtml(feedbackRenderer.displayFilename(attachment.originalFilename))}</strong><small>${formatConversationFileSize(attachment.sizeBytes)}</small></span>
@@ -14618,7 +14672,7 @@
                 <article class="work-card">
                     <div>
                         <h3>${escapeHtml(work.topicTitle)}</h3>
-                        <div class="work-meta">${escapeHtml(feedbackRenderer.displayFilename(work.fileName))} · ${formatDate(work.createdAt)}</div>
+                        <div class="work-meta">${escapeHtml(homeworkFileNames(work))} · ${formatDate(work.createdAt)}</div>
                     </div>
                     <span class="status ${work.status === "Проверено" ? "status--checked" : ""}">${escapeHtml(work.status)}</span>
                     ${work.teacherComment ? `<div class="teacher-comment"><strong class="feedback-heading">Комментарий Дарьи:</strong><div class="feedback-markdown">${feedbackRenderer.formatFeedbackMarkdown(work.teacherComment)}</div></div>` : ""}
@@ -14671,7 +14725,7 @@
                     <div>
                         <p class="eyebrow">${escapeHtml(work.studentName)}</p>
                         <h3>${escapeHtml(work.topicTitle)}</h3>
-                        <div class="work-meta">Файл: ${escapeHtml(feedbackRenderer.displayFilename(work.fileName))}<br>Отправлено: ${formatDate(work.createdAt)}</div>
+                        <div class="work-meta">Файлы: ${escapeHtml(homeworkFileNames(work))}<br>Отправлено: ${formatDate(work.createdAt)}</div>
                         ${work.studentComment ? `<p><strong>Сообщение ученика:</strong> ${escapeHtml(work.studentComment)}</p>` : ""}
                     </div>
                     <div class="admin-controls">
@@ -15105,8 +15159,13 @@
         });
 
         document.getElementById("answerFile").addEventListener("change", (event) => {
-            const file = event.target.files[0];
-            document.getElementById("fileLabel").textContent = file ? file.name : "Выбрать выполненную работу";
+            const files = [...event.target.files];
+            const list = document.getElementById("answerFileList");
+            document.getElementById("fileLabel").textContent = files.length
+                ? `Выбрано файлов: ${files.length}`
+                : "Выбрать файлы с выполненной работой";
+            list.innerHTML = files.map((file) => `<li><span>${escapeHtml(file.name)}</span><small>${formatConversationFileSize(file.size)}</small></li>`).join("");
+            list.hidden = !files.length;
         });
 
         document.getElementById("mockAnswerFile").addEventListener("change", (event) => {
@@ -15251,43 +15310,94 @@
         document.getElementById("uploadForm").addEventListener("submit", async (event) => {
             event.preventDefault();
             const form = event.currentTarget;
-            const file = document.getElementById("answerFile").files[0];
-            if (!file) {
-                showToast("Сначала выбери файл с выполненной работой.");
+            const files = [...document.getElementById("answerFile").files];
+            if (!files.length) {
+                showToast("Сначала выбери файлы с выполненной работой.");
+                return;
+            }
+            if (files.length > 10) {
+                showToast("Можно прикрепить не больше 10 файлов за одну отправку.");
+                return;
+            }
+            const allowedExtensions = /\.(?:pdf|jpe?g|png)$/i;
+            const allowedTypes = new Set(["application/pdf", "image/jpeg", "image/png", ""]);
+            const invalidFile = files.find((file) => !allowedTypes.has(file.type) || !allowedExtensions.test(file.name));
+            if (invalidFile) {
+                showToast(`Файл «${invalidFile.name}» должен быть в формате PDF, JPG или PNG.`);
+                return;
+            }
+            const oversizedFile = files.find((file) => file.size > 15 * 1024 * 1024);
+            if (oversizedFile) {
+                showToast(`Файл «${oversizedFile.name}» больше 15 МБ.`);
                 return;
             }
 
             const submitButton = form.querySelector('button[type="submit"]');
+            const defaultButtonText = submitButton.textContent;
             submitButton.disabled = true;
+            let uploadedCount = 0;
+            let latestSubmission = null;
+            let progress = null;
             try {
-                const response = await fetch("/api/learning/homework-submissions/file", {
-                    method: "POST",
-                    credentials: "same-origin",
-                    headers: {
+                for (const [index, file] of files.entries()) {
+                    submitButton.textContent = `Загружаем ${index + 1} из ${files.length}…`;
+                    const firstFile = index === 0;
+                    const endpoint = firstFile
+                        ? "/api/learning/homework-submissions/file"
+                        : `/api/learning/homework-submissions/${encodeURIComponent(latestSubmission.id)}/files`;
+                    const headers = {
                         accept: "application/json",
                         "content-type": file.type || "application/octet-stream",
-                        "x-file-name": encodeURIComponent(file.name),
-                        "x-topic-id": encodeURIComponent(currentTopic.id),
-                        "x-student-comment": encodeURIComponent(document.getElementById("studentComment").value.trim())
-                    },
-                    body: file
-                });
-                const payload = await response.json().catch(() => ({}));
-                if (!response.ok) throw new Error(payload.error?.message || "Не удалось отправить ДЗ");
+                        "x-file-name": encodeURIComponent(file.name)
+                    };
+                    if (firstFile) {
+                        headers["x-topic-id"] = encodeURIComponent(currentTopic.id);
+                        headers["x-student-comment"] = encodeURIComponent(document.getElementById("studentComment").value.trim());
+                    } else {
+                        headers["x-file-revision"] = String(latestSubmission.fileRevision);
+                    }
+                    const response = await fetch(endpoint, {
+                        method: "POST",
+                        credentials: "same-origin",
+                        headers,
+                        body: file
+                    });
+                    const payload = await response.json().catch(() => ({}));
+                    if (!response.ok) throw new Error(payload.error?.message || `Не удалось загрузить файл «${file.name}»`);
+                    latestSubmission = payload.submission;
+                    if (payload.progress) progress = payload.progress;
+                    uploadedCount += 1;
+                }
                 learningState.works = learningState.works.filter((work) => work.topicId !== currentTopic.id);
-                learningState.works.unshift({ ...payload.submission, topicTitle: currentTopic.title });
-                learningState.progress[currentTopic.id] = payload.progress;
+                learningState.works.unshift({ ...latestSubmission, topicTitle: currentTopic.title });
+                if (progress) learningState.progress[currentTopic.id] = progress;
                 form.reset();
-                document.getElementById("fileLabel").textContent = "Выбрать выполненную работу";
+                document.getElementById("fileLabel").textContent = "Выбрать файлы с выполненной работой";
+                document.getElementById("answerFileList").replaceChildren();
+                document.getElementById("answerFileList").hidden = true;
                 renderTopicProgress();
                 renderTopics(currentSubject);
                 renderDashboardProgress();
                 renderStudentWorks();
-                showToast("ДЗ отправлено преподавателю.");
+                showToast(files.length === 1
+                    ? "ДЗ отправлено преподавателю."
+                    : `Все файлы отправлены преподавателю: ${files.length}.`);
             } catch (error) {
-                showToast(error.message || "Не удалось отправить ДЗ. Попробуй ещё раз.");
+                if (latestSubmission) {
+                    learningState.works = learningState.works.filter((work) => work.topicId !== currentTopic.id);
+                    learningState.works.unshift({ ...latestSubmission, topicTitle: currentTopic.title });
+                    if (progress) learningState.progress[currentTopic.id] = progress;
+                    renderTopicProgress();
+                    renderTopics(currentSubject);
+                    renderDashboardProgress();
+                    renderStudentWorks();
+                }
+                showToast(uploadedCount
+                    ? `Загружено ${uploadedCount} из ${files.length}. ${error.message || "Проверь соединение и повтори отправку."}`
+                    : (error.message || "Не удалось отправить ДЗ. Попробуй ещё раз."));
             } finally {
                 submitButton.disabled = false;
+                submitButton.textContent = defaultButtonText;
             }
         });
 

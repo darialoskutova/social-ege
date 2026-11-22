@@ -12,6 +12,7 @@ const expectedTables = [
   "editable_tests",
   "account_tokens",
   "homework_submissions",
+  "homework_submission_files",
   "materials",
   "mock_submissions",
   "schema_migrations",

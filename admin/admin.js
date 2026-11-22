@@ -103,6 +103,22 @@
     return `${(bytes / (1024 * 1024)).toFixed(1).replace(".", ",")} МБ`;
   }
 
+  function submissionFiles(item) {
+    if (item.type === "homework" && Array.isArray(item.files) && item.files.length) return item.files;
+    if (!item.fileName) return [];
+    return [{
+      fileName: item.fileName,
+      sizeBytes: item.sizeBytes,
+      downloadUrl: item.downloadUrl,
+    }];
+  }
+
+  function submissionFilesMarkup(item) {
+    const files = submissionFiles(item);
+    if (!files.length) return '<span class="secondary-copy">Файл не загружен</span>';
+    return `<div class="submission-files">${files.map((file, index) => `<div class="submission-file"><div><strong>${escapeHtml(feedbackRenderer.displayFilename(file.fileName))}</strong><span class="secondary-copy">${file.sizeBytes === null || file.sizeBytes === undefined ? "Размер не указан" : formatBytes(file.sizeBytes)}${files.length > 1 ? ` · файл ${index + 1} из ${files.length}` : ""}</span></div>${file.downloadUrl ? `<a class="action-button" href="${escapeHtml(file.downloadUrl)}">Скачать</a>` : ""}</div>`).join("")}</div>`;
+  }
+
   function conversationFileMime(file) {
     const extension = file.name.split(".").pop()?.toLowerCase();
     return ({
@@ -243,7 +259,7 @@
           <p class="submission-meta">${escapeHtml(kind)} · ${escapeHtml(title)}<br>${dateTime(activity.occurredAt)} · версия ${item.fileRevision}</p>
         </div>
         <div>
-          <div class="submission-file"><div><strong>${escapeHtml(feedbackRenderer.displayFilename(item.fileName))}</strong><span class="secondary-copy">${item.sizeBytes === null ? "Размер не указан" : formatBytes(item.sizeBytes)} · редакция ${item.fileRevision}</span></div>${item.downloadUrl ? `<a class="action-button" href="${escapeHtml(item.downloadUrl)}">Скачать</a>` : `<span class="secondary-copy">Файл не загружен</span>`}</div>
+          ${submissionFilesMarkup(item)}
           <p class="submission-note"><strong>Комментарий ученика:</strong> ${escapeHtml(item.studentComment || "Без комментария")}</p>
           <div class="submission-conversation-actions"><button class="action-button" type="button" data-open-work-conversation="${item.type}:${item.id}">Открыть переписку</button></div>
         </div>
@@ -402,7 +418,11 @@
     const submission = submissions.find((item) => item.type === type && item.id === String(id));
     if (!submission) return `<strong>${escapeHtml(conversationKind(type))}</strong>`;
     const title = type === "mock" ? (submission.mock?.title || submission.mockId) : topicName(submission.topicId);
-    return `<strong>${escapeHtml(submission.studentName)} · ${escapeHtml(title)}</strong><br>${escapeHtml(feedbackRenderer.displayFilename(submission.fileName || "Файл не загружен"))} · ${submissionStatusNames[submission.status] || escapeHtml(submission.status)}`;
+    const files = submissionFiles(submission);
+    const fileLabel = files.length > 1
+      ? `Файлов: ${files.length}`
+      : feedbackRenderer.displayFilename(files[0]?.fileName || "Файл не загружен");
+    return `<strong>${escapeHtml(submission.studentName)} · ${escapeHtml(title)}</strong><br>${escapeHtml(fileLabel)} · ${submissionStatusNames[submission.status] || escapeHtml(submission.status)}`;
   }
 
   async function reloadInbox() {

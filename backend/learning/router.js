@@ -94,6 +94,8 @@ const conversationMessageSchema = z.object({
 const referenceQuery = z.string().trim().min(2).max(120);
 const referenceMode = z.enum(["terms", "plans"]);
 const referenceId = z.string().regex(/^(?:term|plan)-[a-f0-9]{16}$/);
+const homeworkFileRevision = z.string().regex(/^[1-9]\d{0,8}$/).transform(Number);
+const MAX_HOMEWORK_FILES = 10;
 
 function parse(schema, value) {
   const result = schema.safeParse(value);
@@ -172,13 +174,50 @@ function serializeDraft(row) {
   };
 }
 
-function serializeHomework(row, user) {
+function serializeHomeworkFile(row, submissionId, { admin = false } = {}) {
+  return {
+    id: row.id === null || row.id === undefined ? null : String(row.id),
+    fileName: row.original_filename,
+    mimeType: row.mime_type || null,
+    sizeBytes: row.size_bytes === null ? null : Number(row.size_bytes),
+    downloadUrl: row.id === null || row.id === undefined
+      ? `/api/${admin ? "admin" : "learning"}/homework-submissions/${submissionId}/file`
+      : `/api/${admin ? "admin" : "learning"}/homework-submissions/${submissionId}/files/${row.id}`,
+  };
+}
+
+async function loadHomeworkFiles(queryable, submissionIds) {
+  if (!submissionIds.length) return new Map();
+  const { rows } = await queryable.query(
+    `SELECT id, submission_id, original_filename, mime_type, size_bytes
+       FROM homework_submission_files
+      WHERE submission_id = ANY($1::BIGINT[])
+      ORDER BY submission_id, position, id`,
+    [submissionIds],
+  );
+  const result = new Map();
+  rows.forEach((row) => {
+    const key = String(row.submission_id);
+    if (!result.has(key)) result.set(key, []);
+    result.get(key).push(row);
+  });
+  return result;
+}
+
+function serializeHomework(row, user, fileRows = []) {
   const statuses = {
     submitted: "Отправлено",
     in_review: "На проверке",
     needs_revision: "Нужно исправить",
     accepted: "Проверено",
   };
+  const fallbackRows = !fileRows.length && row.object_key ? [{
+    id: null,
+    original_filename: row.original_filename,
+    mime_type: row.mime_type,
+    size_bytes: row.size_bytes,
+  }] : fileRows;
+  const files = fallbackRows.map((file) => serializeHomeworkFile(file, row.id));
   return {
     id: String(row.id),
     topicId: row.topic_key,
@@ -190,6 +229,8 @@ function serializeHomework(row, user) {
     fileRevision: Number(row.file_revision || 1),
     hasFile: Boolean(row.object_key),
     downloadUrl: row.object_key ? `/api/learning/homework-submissions/${row.id}/file` : null,
+    fileCount: files.length,
+    files,
     studentComment: row.student_comment,
     teacherComment: row.teacher_comment,
     status: statuses[row.status] || "Отправлено",
@@ -270,6 +311,12 @@ async function cleanupReplacedUpload(config, objectKey) {
     // The database already points to the new file. A failed cleanup must not
     // delete that current file or turn a successful replacement into data loss.
     console.error("Replaced upload cleanup failed", { name: error?.name, code: error?.code });
+  }
+}
+
+async function cleanupReplacedUploads(config, objectKeys) {
+  for (const objectKey of new Set(objectKeys.filter(Boolean))) {
+    await cleanupReplacedUpload(config, objectKey);
   }
 }
 
@@ -512,20 +559,37 @@ function createLearningRouter(
   router.get("/homework-submissions", asyncHandler(async (req, res) => {
     const { rows } = await pool.query(
       `SELECT id, topic_key, object_key, original_filename, mime_type, size_bytes,
-              file_revision, student_comment, status, teacher_comment, submitted_at, updated_at
+              file_revision, student_comment, status, teacher_comment, submitted_at, updated_at,
+              COALESCE((
+                SELECT JSON_AGG(JSON_BUILD_OBJECT(
+                  'id', f.id::TEXT,
+                  'original_filename', f.original_filename,
+                  'mime_type', f.mime_type,
+                  'size_bytes', f.size_bytes
+                ) ORDER BY f.position, f.id)
+                  FROM homework_submission_files AS f
+                 WHERE f.submission_id = homework_submissions.id
+                   AND f.file_revision = homework_submissions.file_revision
+              ), '[]'::JSON) AS homework_files
          FROM homework_submissions
         WHERE user_id = $1
         ORDER BY submitted_at DESC, id DESC`,
       [req.auth.user.id],
     );
-    res.json({ submissions: rows.map((row) => serializeHomework(row, req.auth.user)) });
+    res.json({
+      submissions: rows.map((row) => serializeHomework(
+        row,
+        req.auth.user,
+        row.homework_files || [],
+      )),
+    });
   }));
 
   router.post("/homework-submissions/file", asyncHandler(async (req, res) => {
     const topic = parse(topicKey, decodeHeader(req, "x-topic-id", 100));
     const studentComment = parse(uploadComment, optionalEncodedHeader(req, "x-student-comment", 4000));
     const uploaded = await receiveUpload(req, suppliedUploadConfig);
-    let replacedObjectKey = null;
+    const replacedObjectKeys = [];
     let result;
     try {
       result = await transaction(pool, async (client) => {
@@ -545,7 +609,14 @@ function createLearningRouter(
             throw new HttpError(409, "submission_locked", "Работа уже принята на проверку");
           }
           await preserveReviewHistory(client, req.auth.user.id, "homework", previous);
-          replacedObjectKey = previous.object_key;
+          replacedObjectKeys.push(previous.object_key);
+          const previousFiles = await client.query(
+            `SELECT object_key
+               FROM homework_submission_files
+              WHERE submission_id = $1`,
+            [previous.id],
+          );
+          replacedObjectKeys.push(...previousFiles.rows.map((file) => file.object_key));
           const updated = await client.query(
             `UPDATE homework_submissions
                 SET object_key = $3, original_filename = $4, mime_type = $5,
@@ -561,6 +632,10 @@ function createLearningRouter(
               uploaded.mimeType, uploaded.sizeBytes, studentComment],
           );
           row = updated.rows[0];
+          await client.query(
+            "DELETE FROM homework_submission_files WHERE submission_id = $1",
+            [row.id],
+          );
         } else {
           const inserted = await client.query(
             `INSERT INTO homework_submissions (
@@ -575,18 +650,82 @@ function createLearningRouter(
           );
           row = inserted.rows[0];
         }
+        const insertedFile = await client.query(
+          `INSERT INTO homework_submission_files (
+             submission_id, file_revision, position, object_key,
+             original_filename, mime_type, size_bytes
+           ) VALUES ($1, $2, 0, $3, $4, $5, $6)
+           RETURNING id, submission_id, original_filename, mime_type, size_bytes`,
+          [row.id, row.file_revision, uploaded.objectKey, uploaded.originalFilename,
+            uploaded.mimeType, uploaded.sizeBytes],
+        );
         await conversationService.appendKnownStudentMessage(
           client, req.auth.user.id, "homework", row.id, studentComment,
         );
         const progress = await markProgress(client, req.auth.user.id, topic, { homeworkSubmitted: true });
-        return { submission: serializeHomework(row, req.auth.user), progress };
+        return {
+          submission: serializeHomework(row, req.auth.user, insertedFile.rows),
+          progress,
+        };
       });
     } catch (error) {
       await removeStoredFile(suppliedUploadConfig, uploaded.objectKey);
       throw error;
     }
-    await cleanupReplacedUpload(suppliedUploadConfig, replacedObjectKey);
+    await cleanupReplacedUploads(suppliedUploadConfig, replacedObjectKeys);
     res.status(201).json(result);
+  }));
+
+  router.post("/homework-submissions/:submissionId/files", asyncHandler(async (req, res) => {
+    const id = parse(z.string().regex(/^[1-9]\d{0,18}$/), req.params.submissionId);
+    const expectedRevision = parse(homeworkFileRevision, decodeHeader(req, "x-file-revision", 9));
+    const uploaded = await receiveUpload(req, suppliedUploadConfig);
+    let submission;
+    try {
+      submission = await transaction(pool, async (client) => {
+        const currentResult = await client.query(
+          `SELECT id, topic_key, object_key, original_filename, mime_type, size_bytes,
+                  file_revision, student_comment, status, teacher_comment,
+                  submitted_at, updated_at
+             FROM homework_submissions
+            WHERE id = $1 AND user_id = $2
+            FOR UPDATE`,
+          [id, req.auth.user.id],
+        );
+        const row = currentResult.rows[0];
+        if (!row) throw new HttpError(404, "submission_not_found", "Работа не найдена");
+        if (row.status !== "submitted") {
+          throw new HttpError(409, "submission_locked", "Работа уже принята на проверку");
+        }
+        if (Number(row.file_revision) !== expectedRevision) {
+          throw new HttpError(409, "submission_revision_changed", "Редакция работы уже изменилась");
+        }
+        const countResult = await client.query(
+          `SELECT COUNT(*)::INTEGER AS count
+             FROM homework_submission_files
+            WHERE submission_id = $1 AND file_revision = $2`,
+          [id, expectedRevision],
+        );
+        const position = Number(countResult.rows[0]?.count || 0);
+        if (position >= MAX_HOMEWORK_FILES) {
+          throw new HttpError(409, "too_many_files", `Можно прикрепить не больше ${MAX_HOMEWORK_FILES} файлов`);
+        }
+        await client.query(
+          `INSERT INTO homework_submission_files (
+             submission_id, file_revision, position, object_key,
+             original_filename, mime_type, size_bytes
+           ) VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+          [id, expectedRevision, position, uploaded.objectKey, uploaded.originalFilename,
+            uploaded.mimeType, uploaded.sizeBytes],
+        );
+        const files = await loadHomeworkFiles(client, [id]);
+        return serializeHomework(row, req.auth.user, files.get(String(id)) || []);
+      });
+    } catch (error) {
+      await removeStoredFile(suppliedUploadConfig, uploaded.objectKey);
+      throw error;
+    }
+    res.status(201).json({ submission });
   }));
 
   router.get("/homework-submissions/:submissionId/file", asyncHandler(async (req, res) => {
@@ -598,6 +737,20 @@ function createLearningRouter(
       [id, req.auth.user.id],
     );
     if (!rows[0]) throw new HttpError(404, "submission_not_found", "Работа не найдена");
+    await sendStoredFile(res, suppliedUploadConfig, rows[0]);
+  }));
+
+  router.get("/homework-submissions/:submissionId/files/:fileId", asyncHandler(async (req, res) => {
+    const submissionId = parse(z.string().regex(/^[1-9]\d{0,18}$/), req.params.submissionId);
+    const fileId = parse(z.string().regex(/^[1-9]\d{0,18}$/), req.params.fileId);
+    const { rows } = await pool.query(
+      `SELECT f.object_key, f.original_filename, f.mime_type, f.size_bytes
+         FROM homework_submission_files AS f
+         JOIN homework_submissions AS s ON s.id = f.submission_id
+        WHERE f.id = $1 AND f.submission_id = $2 AND s.user_id = $3`,
+      [fileId, submissionId, req.auth.user.id],
+    );
+    if (!rows[0]) throw new HttpError(404, "submission_not_found", "Файл не найден");
     await sendStoredFile(res, suppliedUploadConfig, rows[0]);
   }));
 

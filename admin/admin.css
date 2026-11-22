@@ -47,6 +47,8 @@ button, select, textarea, input { font: inherit; }
 .submission-meta, .submission-note { margin: 7px 0 0; color: var(--muted); font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
 .submission-file { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .submission-file strong { display: block; overflow-wrap: anywhere; }
+.submission-files { display: grid; gap: 10px; }
+.submission-files .submission-file + .submission-file { padding-top: 10px; border-top: 1px solid var(--line); }
 .submission-review { display: grid; gap: 8px; }
 .submission-review label { display: grid; gap: 5px; color: var(--muted); font-size: 13px; font-weight: 750; }
 .submission-review select, .submission-review textarea { width: 100%; padding: 9px 11px; color: var(--ink); border: 1px solid #9daabd; border-radius: 8px; background: var(--paper); }

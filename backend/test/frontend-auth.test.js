@@ -41,7 +41,10 @@ test("B/C/E: startup waits for the server session and restores the cabinet witho
 
 test("learning records use protected APIs instead of browser storage", () => {
   assert.match(frontend, /learningRequest\("\/test-attempts", \{/);
-  assert.match(frontend, /fetch\("\/api\/learning\/homework-submissions\/file"/);
+  assert.match(frontend, /"\/api\/learning\/homework-submissions\/file"/);
+  assert.match(frontend, /\/api\/learning\/homework-submissions\/\$\{encodeURIComponent\(latestSubmission\.id\)\}\/files/);
+  assert.match(frontend, /id="answerFile"[^>]+multiple/);
+  assert.match(frontend, /files\.length > 10/);
   assert.match(frontend, /fetch\("\/api\/learning\/mock-submissions\/file"/);
   assert.match(frontend, /learningRequest\(`\/test-drafts\/\$\{encodeURIComponent\(testId\)\}`/);
   assert.doesNotMatch(frontend, /readUserJson\(storage\.(?:works|testAttempts|testDrafts|messages)/);
