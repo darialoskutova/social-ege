@@ -1,0 +1,1972 @@
+{
+  "schemaVersion": 1,
+  "questionCount": 142,
+  "topicCount": 42,
+  "sources": [
+    {
+      "sectionId": "sociology",
+      "label": "Социология",
+      "filename": "Вопросы для повторения · Социология.docx",
+      "sha256": "126f90ccbe0b4761575be92f57c7cd2ed221b8158139c6db638e2145fe2506b3",
+      "questionCount": 49
+    },
+    {
+      "sectionId": "economics",
+      "label": "Экономика",
+      "filename": "Вопросы для повторения · Экономика.docx",
+      "sha256": "77140007a3625700ad92fcea840ed3b317f47bb8d357eb7ab880a94d588cf1e8",
+      "questionCount": 48
+    },
+    {
+      "sectionId": "politics",
+      "label": "Политика",
+      "filename": "Вопросы для повторения · Политика.docx",
+      "sha256": "308de311b3f11b13c2f8d42d2b4c027621f5781d436e3192c4d18021ad6c004c",
+      "questionCount": 45
+    }
+  ],
+  "topics": [
+    {
+      "id": "sociology-01",
+      "sectionId": "sociology",
+      "sectionLabel": "Социология",
+      "lesson": 1,
+      "title": "Человек и его потребности",
+      "questionIds": [
+        "oral-soc-01-01",
+        "oral-soc-01-02",
+        "oral-soc-01-03",
+        "oral-soc-01-04"
+      ]
+    },
+    {
+      "id": "sociology-02",
+      "sectionId": "sociology",
+      "sectionLabel": "Социология",
+      "lesson": 2,
+      "title": "Мировоззрение и мышление",
+      "questionIds": [
+        "oral-soc-02-01",
+        "oral-soc-02-02",
+        "oral-soc-02-03"
+      ]
+    },
+    {
+      "id": "sociology-03",
+      "sectionId": "sociology",
+      "sectionLabel": "Социология",
+      "lesson": 3,
+      "title": "Деятельность и способности",
+      "questionIds": [
+        "oral-soc-03-01",
+        "oral-soc-03-02",
+        "oral-soc-03-03"
+      ]
+    },
+    {
+      "id": "sociology-04",
+      "sectionId": "sociology",
+      "sectionLabel": "Социология",
+      "lesson": 4,
+      "title": "Познание. Истина",
+      "questionIds": [
+        "oral-soc-04-01",
+        "oral-soc-04-02",
+        "oral-soc-04-03",
+        "oral-soc-04-04"
+      ]
+    },
+    {
+      "id": "sociology-05",
+      "sectionId": "sociology",
+      "sectionLabel": "Социология",
+      "lesson": 5,
+      "title": "Общество и его системное строение",
+      "questionIds": [
+        "oral-soc-05-01",
+        "oral-soc-05-02",
+        "oral-soc-05-03",
+        "oral-soc-05-04"
+      ]
+    },
+    {
+      "id": "sociology-06",
+      "sectionId": "sociology",
+      "sectionLabel": "Социология",
+      "lesson": 6,
+      "title": "Глобализация. Глобальные проблемы",
+      "questionIds": [
+        "oral-soc-06-01",
+        "oral-soc-06-02",
+        "oral-soc-06-03"
+      ]
+    },
+    {
+      "id": "sociology-07",
+      "sectionId": "sociology",
+      "sectionLabel": "Социология",
+      "lesson": 7,
+      "title": "Типология обществ",
+      "questionIds": [
+        "oral-soc-07-01",
+        "oral-soc-07-02",
+        "oral-soc-07-03"
+      ]
+    },
+    {
+      "id": "sociology-08",
+      "sectionId": "sociology",
+      "sectionLabel": "Социология",
+      "lesson": 8,
+      "title": "Культура. Наука и образование",
+      "questionIds": [
+        "oral-soc-08-01",
+        "oral-soc-08-02",
+        "oral-soc-08-03",
+        "oral-soc-08-04"
+      ]
+    },
+    {
+      "id": "sociology-09",
+      "sectionId": "sociology",
+      "sectionLabel": "Социология",
+      "lesson": 9,
+      "title": "Культура. Искусство, мораль, религия",
+      "questionIds": [
+        "oral-soc-09-01",
+        "oral-soc-09-02",
+        "oral-soc-09-03"
+      ]
+    },
+    {
+      "id": "sociology-10",
+      "sectionId": "sociology",
+      "sectionLabel": "Социология",
+      "lesson": 10,
+      "title": "Социальная стратификация и мобильность",
+      "questionIds": [
+        "oral-soc-10-01",
+        "oral-soc-10-02",
+        "oral-soc-10-03",
+        "oral-soc-10-04"
+      ]
+    },
+    {
+      "id": "sociology-11",
+      "sectionId": "sociology",
+      "sectionLabel": "Социология",
+      "lesson": 11,
+      "title": "Социальные группы. Этнос",
+      "questionIds": [
+        "oral-soc-11-01",
+        "oral-soc-11-02",
+        "oral-soc-11-03",
+        "oral-soc-11-04"
+      ]
+    },
+    {
+      "id": "sociology-12",
+      "sectionId": "sociology",
+      "sectionLabel": "Социология",
+      "lesson": 12,
+      "title": "Социальные ценности. Социальный конфликт",
+      "questionIds": [
+        "oral-soc-12-01",
+        "oral-soc-12-02",
+        "oral-soc-12-03"
+      ]
+    },
+    {
+      "id": "sociology-13",
+      "sectionId": "sociology",
+      "sectionLabel": "Социология",
+      "lesson": 13,
+      "title": "Социальный контроль. Отклоняющееся поведение",
+      "questionIds": [
+        "oral-soc-13-01",
+        "oral-soc-13-02",
+        "oral-soc-13-03"
+      ]
+    },
+    {
+      "id": "sociology-14",
+      "sectionId": "sociology",
+      "sectionLabel": "Социология",
+      "lesson": 14,
+      "title": "Семья и брак",
+      "questionIds": [
+        "oral-soc-14-01",
+        "oral-soc-14-02",
+        "oral-soc-14-03",
+        "oral-soc-14-04"
+      ]
+    },
+    {
+      "id": "economics-15",
+      "sectionId": "economics",
+      "sectionLabel": "Экономика",
+      "lesson": 15,
+      "title": "Экономика как наука и хозяйство",
+      "questionIds": [
+        "oral-eco-15-01",
+        "oral-eco-15-02",
+        "oral-eco-15-03",
+        "oral-eco-15-04"
+      ]
+    },
+    {
+      "id": "economics-16",
+      "sectionId": "economics",
+      "sectionLabel": "Экономика",
+      "lesson": 16,
+      "title": "Экономические системы",
+      "questionIds": [
+        "oral-eco-16-01",
+        "oral-eco-16-02",
+        "oral-eco-16-03"
+      ]
+    },
+    {
+      "id": "economics-17",
+      "sectionId": "economics",
+      "sectionLabel": "Экономика",
+      "lesson": 17,
+      "title": "Рынок. Спрос и предложение",
+      "questionIds": [
+        "oral-eco-17-01",
+        "oral-eco-17-02",
+        "oral-eco-17-03",
+        "oral-eco-17-04"
+      ]
+    },
+    {
+      "id": "economics-18",
+      "sectionId": "economics",
+      "sectionLabel": "Экономика",
+      "lesson": 18,
+      "title": "Рынок. Торговля",
+      "questionIds": [
+        "oral-eco-18-01",
+        "oral-eco-18-02",
+        "oral-eco-18-03"
+      ]
+    },
+    {
+      "id": "economics-19",
+      "sectionId": "economics",
+      "sectionLabel": "Экономика",
+      "lesson": 19,
+      "title": "Виды рынков. Конкуренция",
+      "questionIds": [
+        "oral-eco-19-01",
+        "oral-eco-19-02",
+        "oral-eco-19-03"
+      ]
+    },
+    {
+      "id": "economics-20",
+      "sectionId": "economics",
+      "sectionLabel": "Экономика",
+      "lesson": 20,
+      "title": "Государство в рыночной экономике. Мировая экономика",
+      "questionIds": [
+        "oral-eco-20-01",
+        "oral-eco-20-02",
+        "oral-eco-20-03",
+        "oral-eco-20-04"
+      ]
+    },
+    {
+      "id": "economics-21",
+      "sectionId": "economics",
+      "sectionLabel": "Экономика",
+      "lesson": 21,
+      "title": "Государственный бюджет. Собственность",
+      "questionIds": [
+        "oral-eco-21-01",
+        "oral-eco-21-02",
+        "oral-eco-21-03"
+      ]
+    },
+    {
+      "id": "economics-22",
+      "sectionId": "economics",
+      "sectionLabel": "Экономика",
+      "lesson": 22,
+      "title": "Финансовые институты. Финансовые услуги",
+      "questionIds": [
+        "oral-eco-22-01",
+        "oral-eco-22-02",
+        "oral-eco-22-03",
+        "oral-eco-22-04"
+      ]
+    },
+    {
+      "id": "economics-23",
+      "sectionId": "economics",
+      "sectionLabel": "Экономика",
+      "lesson": 23,
+      "title": "Предпринимательство",
+      "questionIds": [
+        "oral-eco-23-01",
+        "oral-eco-23-02",
+        "oral-eco-23-03",
+        "oral-eco-23-04"
+      ]
+    },
+    {
+      "id": "economics-24",
+      "sectionId": "economics",
+      "sectionLabel": "Экономика",
+      "lesson": 24,
+      "title": "Деньги. Ценные бумаги",
+      "questionIds": [
+        "oral-eco-24-01",
+        "oral-eco-24-02",
+        "oral-eco-24-03"
+      ]
+    },
+    {
+      "id": "economics-25",
+      "sectionId": "economics",
+      "sectionLabel": "Экономика",
+      "lesson": 25,
+      "title": "Инфляция. Семейный бюджет",
+      "questionIds": [
+        "oral-eco-25-01",
+        "oral-eco-25-02",
+        "oral-eco-25-03"
+      ]
+    },
+    {
+      "id": "economics-26",
+      "sectionId": "economics",
+      "sectionLabel": "Экономика",
+      "lesson": 26,
+      "title": "Рынок труда",
+      "questionIds": [
+        "oral-eco-26-01",
+        "oral-eco-26-02",
+        "oral-eco-26-03",
+        "oral-eco-26-04"
+      ]
+    },
+    {
+      "id": "economics-27",
+      "sectionId": "economics",
+      "sectionLabel": "Экономика",
+      "lesson": 27,
+      "title": "Экономический рост",
+      "questionIds": [
+        "oral-eco-27-01",
+        "oral-eco-27-02",
+        "oral-eco-27-03"
+      ]
+    },
+    {
+      "id": "economics-28",
+      "sectionId": "economics",
+      "sectionLabel": "Экономика",
+      "lesson": 28,
+      "title": "Налоги",
+      "questionIds": [
+        "oral-eco-28-01",
+        "oral-eco-28-02",
+        "oral-eco-28-03"
+      ]
+    },
+    {
+      "id": "politics-29",
+      "sectionId": "politics",
+      "sectionLabel": "Политика",
+      "lesson": 29,
+      "title": "Политика. Политическая деятельность",
+      "questionIds": [
+        "oral-pol-29-01",
+        "oral-pol-29-02",
+        "oral-pol-29-03"
+      ]
+    },
+    {
+      "id": "politics-30",
+      "sectionId": "politics",
+      "sectionLabel": "Политика",
+      "lesson": 30,
+      "title": "Политическое лидерство. Политическая элита",
+      "questionIds": [
+        "oral-pol-30-01",
+        "oral-pol-30-02",
+        "oral-pol-30-03"
+      ]
+    },
+    {
+      "id": "politics-31",
+      "sectionId": "politics",
+      "sectionLabel": "Политика",
+      "lesson": 31,
+      "title": "Политическая система и государство",
+      "questionIds": [
+        "oral-pol-31-01",
+        "oral-pol-31-02",
+        "oral-pol-31-03",
+        "oral-pol-31-04"
+      ]
+    },
+    {
+      "id": "politics-32",
+      "sectionId": "politics",
+      "sectionLabel": "Политика",
+      "lesson": 32,
+      "title": "Форма государства",
+      "questionIds": [
+        "oral-pol-32-01",
+        "oral-pol-32-02",
+        "oral-pol-32-03"
+      ]
+    },
+    {
+      "id": "politics-33",
+      "sectionId": "politics",
+      "sectionLabel": "Политика",
+      "lesson": 33,
+      "title": "Форма государственного устройства. Политический режим",
+      "questionIds": [
+        "oral-pol-33-01",
+        "oral-pol-33-02",
+        "oral-pol-33-03"
+      ]
+    },
+    {
+      "id": "politics-34",
+      "sectionId": "politics",
+      "sectionLabel": "Политика",
+      "lesson": 34,
+      "title": "Организация власти в РФ. Законодательный процесс",
+      "questionIds": [
+        "oral-pol-34-01",
+        "oral-pol-34-02",
+        "oral-pol-34-03"
+      ]
+    },
+    {
+      "id": "politics-35",
+      "sectionId": "politics",
+      "sectionLabel": "Политика",
+      "lesson": 35,
+      "title": "Полномочия высших органов власти",
+      "questionIds": [
+        "oral-pol-35-01",
+        "oral-pol-35-02",
+        "oral-pol-35-03",
+        "oral-pol-35-04"
+      ]
+    },
+    {
+      "id": "politics-36",
+      "sectionId": "politics",
+      "sectionLabel": "Политика",
+      "lesson": 36,
+      "title": "Россия — федеративное государство. Социальная политика",
+      "questionIds": [
+        "oral-pol-36-01",
+        "oral-pol-36-02",
+        "oral-pol-36-03"
+      ]
+    },
+    {
+      "id": "politics-37",
+      "sectionId": "politics",
+      "sectionLabel": "Политика",
+      "lesson": 37,
+      "title": "Демократия. Политическое участие",
+      "questionIds": [
+        "oral-pol-37-01",
+        "oral-pol-37-02",
+        "oral-pol-37-03",
+        "oral-pol-37-04"
+      ]
+    },
+    {
+      "id": "politics-38",
+      "sectionId": "politics",
+      "sectionLabel": "Политика",
+      "lesson": 38,
+      "title": "Избирательные системы",
+      "questionIds": [
+        "oral-pol-38-01",
+        "oral-pol-38-02",
+        "oral-pol-38-03"
+      ]
+    },
+    {
+      "id": "politics-39",
+      "sectionId": "politics",
+      "sectionLabel": "Политика",
+      "lesson": 39,
+      "title": "Гражданское общество. Правовое государство",
+      "questionIds": [
+        "oral-pol-39-01",
+        "oral-pol-39-02",
+        "oral-pol-39-03"
+      ]
+    },
+    {
+      "id": "politics-40",
+      "sectionId": "politics",
+      "sectionLabel": "Политика",
+      "lesson": 40,
+      "title": "Политическая идеология",
+      "questionIds": [
+        "oral-pol-40-01",
+        "oral-pol-40-02",
+        "oral-pol-40-03"
+      ]
+    },
+    {
+      "id": "politics-41",
+      "sectionId": "politics",
+      "sectionLabel": "Политика",
+      "lesson": 41,
+      "title": "Политические партии и движения",
+      "questionIds": [
+        "oral-pol-41-01",
+        "oral-pol-41-02",
+        "oral-pol-41-03"
+      ]
+    },
+    {
+      "id": "politics-42",
+      "sectionId": "politics",
+      "sectionLabel": "Политика",
+      "lesson": 42,
+      "title": "Политическая культура",
+      "questionIds": [
+        "oral-pol-42-01",
+        "oral-pol-42-02",
+        "oral-pol-42-03"
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "oral-soc-01-01",
+      "sectionId": "sociology",
+      "sectionLabel": "Социология",
+      "topicId": "sociology-01",
+      "lesson": 1,
+      "topicTitle": "Человек и его потребности",
+      "number": 1,
+      "question": "Почему человека называют биосоциальным существом?"
+    },
+    {
+      "id": "oral-soc-01-02",
+      "sectionId": "sociology",
+      "sectionLabel": "Социология",
+      "topicId": "sociology-01",
+      "lesson": 1,
+      "topicTitle": "Человек и его потребности",
+      "number": 2,
+      "question": "Какие три основные группы потребностей выделены в конспекте? Приведите по одному примеру."
+    },
+    {
+      "id": "oral-soc-01-03",
+      "sectionId": "sociology",
+      "sectionLabel": "Социология",
+      "topicId": "sociology-01",
+      "lesson": 1,
+      "topicTitle": "Человек и его потребности",
+      "number": 3,
+      "question": "Чем отличаются индивид, индивидуальность и личность?"
+    },
+    {
+      "id": "oral-soc-01-04",
+      "sectionId": "sociology",
+      "sectionLabel": "Социология",
+      "topicId": "sociology-01",
+      "lesson": 1,
+      "topicTitle": "Человек и его потребности",
+      "number": 4,
+      "question": "Что такое социализация? Назовите её виды и не менее трёх агентов."
+    },
+    {
+      "id": "oral-soc-02-01",
+      "sectionId": "sociology",
+      "sectionLabel": "Социология",
+      "topicId": "sociology-02",
+      "lesson": 2,
+      "topicTitle": "Мировоззрение и мышление",
+      "number": 1,
+      "question": "Что такое мышление и какие три основные формы мысли названы в конспекте?"
+    },
+    {
+      "id": "oral-soc-02-02",
+      "sectionId": "sociology",
+      "sectionLabel": "Социология",
+      "topicId": "sociology-02",
+      "lesson": 2,
+      "topicTitle": "Мировоззрение и мышление",
+      "number": 2,
+      "question": "Что такое мировоззрение и из каких элементов оно состоит?"
+    },
+    {
+      "id": "oral-soc-02-03",
+      "sectionId": "sociology",
+      "sectionLabel": "Социология",
+      "topicId": "sociology-02",
+      "lesson": 2,
+      "topicTitle": "Мировоззрение и мышление",
+      "number": 3,
+      "question": "Какие уровни и основные типы мировоззрения выделены в конспекте?"
+    },
+    {
+      "id": "oral-soc-03-01",
+      "sectionId": "sociology",
+      "sectionLabel": "Социология",
+      "topicId": "sociology-03",
+      "lesson": 3,
+      "topicTitle": "Деятельность и способности",
+      "number": 1,
+      "question": "Что такое деятельность? Назовите её основные черты."
+    },
+    {
+      "id": "oral-soc-03-02",
+      "sectionId": "sociology",
+      "sectionLabel": "Социология",
+      "topicId": "sociology-03",
+      "lesson": 3,
+      "topicTitle": "Деятельность и способности",
+      "number": 2,
+      "question": "Из каких элементов состоит структура деятельности?"
+    },
+    {
+      "id": "oral-soc-03-03",
+      "sectionId": "sociology",
+      "sectionLabel": "Социология",
+      "topicId": "sociology-03",
+      "lesson": 3,
+      "topicTitle": "Деятельность и способности",
+      "number": 3,
+      "question": "Что такое способности и каковы уровни их развития?"
+    },
+    {
+      "id": "oral-soc-04-01",
+      "sectionId": "sociology",
+      "sectionLabel": "Социология",
+      "topicId": "sociology-04",
+      "lesson": 4,
+      "topicTitle": "Познание. Истина",
+      "number": 1,
+      "question": "Чем чувственное познание отличается от рационального? Назовите формы каждого уровня."
+    },
+    {
+      "id": "oral-soc-04-02",
+      "sectionId": "sociology",
+      "sectionLabel": "Социология",
+      "topicId": "sociology-04",
+      "lesson": 4,
+      "topicTitle": "Познание. Истина",
+      "number": 2,
+      "question": "Какие особенности отличают научное познание? Назовите его уровни и основные методы."
+    },
+    {
+      "id": "oral-soc-04-03",
+      "sectionId": "sociology",
+      "sectionLabel": "Социология",
+      "topicId": "sociology-04",
+      "lesson": 4,
+      "topicTitle": "Познание. Истина",
+      "number": 3,
+      "question": "Что такое истина и какие критерии истины названы в конспекте?"
+    },
+    {
+      "id": "oral-soc-04-04",
+      "sectionId": "sociology",
+      "sectionLabel": "Социология",
+      "topicId": "sociology-04",
+      "lesson": 4,
+      "topicTitle": "Познание. Истина",
+      "number": 4,
+      "question": "Чем абсолютная истина отличается от относительной?"
+    },
+    {
+      "id": "oral-soc-05-01",
+      "sectionId": "sociology",
+      "sectionLabel": "Социология",
+      "topicId": "sociology-05",
+      "lesson": 5,
+      "topicTitle": "Общество и его системное строение",
+      "number": 1,
+      "question": "Что такое общество в широком и узком смыслах?"
+    },
+    {
+      "id": "oral-soc-05-02",
+      "sectionId": "sociology",
+      "sectionLabel": "Социология",
+      "topicId": "sociology-05",
+      "lesson": 5,
+      "topicTitle": "Общество и его системное строение",
+      "number": 2,
+      "question": "Какие свойства общества как системы названы в конспекте?"
+    },
+    {
+      "id": "oral-soc-05-03",
+      "sectionId": "sociology",
+      "sectionLabel": "Социология",
+      "topicId": "sociology-05",
+      "lesson": 5,
+      "topicTitle": "Общество и его системное строение",
+      "number": 3,
+      "question": "Назовите четыре сферы общественной жизни и основные потребности, с которыми они связаны."
+    },
+    {
+      "id": "oral-soc-05-04",
+      "sectionId": "sociology",
+      "sectionLabel": "Социология",
+      "topicId": "sociology-05",
+      "lesson": 5,
+      "topicTitle": "Общество и его системное строение",
+      "number": 4,
+      "question": "Чем общественный прогресс отличается от регресса и почему прогресс относителен?"
+    },
+    {
+      "id": "oral-soc-06-01",
+      "sectionId": "sociology",
+      "sectionLabel": "Социология",
+      "topicId": "sociology-06",
+      "lesson": 6,
+      "topicTitle": "Глобализация. Глобальные проблемы",
+      "number": 1,
+      "question": "Что такое глобализация и какие факторы ей способствуют?"
+    },
+    {
+      "id": "oral-soc-06-02",
+      "sectionId": "sociology",
+      "sectionLabel": "Социология",
+      "topicId": "sociology-06",
+      "lesson": 6,
+      "topicTitle": "Глобализация. Глобальные проблемы",
+      "number": 2,
+      "question": "Назовите положительные и отрицательные последствия глобализации."
+    },
+    {
+      "id": "oral-soc-06-03",
+      "sectionId": "sociology",
+      "sectionLabel": "Социология",
+      "topicId": "sociology-06",
+      "lesson": 6,
+      "topicTitle": "Глобализация. Глобальные проблемы",
+      "number": 3,
+      "question": "Что называют глобальными проблемами? Назовите их признаки и основные группы."
+    },
+    {
+      "id": "oral-soc-07-01",
+      "sectionId": "sociology",
+      "sectionLabel": "Социология",
+      "topicId": "sociology-07",
+      "lesson": 7,
+      "topicTitle": "Типология обществ",
+      "number": 1,
+      "question": "Назовите главные признаки традиционного общества."
+    },
+    {
+      "id": "oral-soc-07-02",
+      "sectionId": "sociology",
+      "sectionLabel": "Социология",
+      "topicId": "sociology-07",
+      "lesson": 7,
+      "topicTitle": "Типология обществ",
+      "number": 2,
+      "question": "Назовите главные признаки индустриального общества."
+    },
+    {
+      "id": "oral-soc-07-03",
+      "sectionId": "sociology",
+      "sectionLabel": "Социология",
+      "topicId": "sociology-07",
+      "lesson": 7,
+      "topicTitle": "Типология обществ",
+      "number": 3,
+      "question": "Назовите главные признаки постиндустриального общества."
+    },
+    {
+      "id": "oral-soc-08-01",
+      "sectionId": "sociology",
+      "sectionLabel": "Социология",
+      "topicId": "sociology-08",
+      "lesson": 8,
+      "topicTitle": "Культура. Наука и образование",
+      "number": 1,
+      "question": "Что такое культура и какие формы культуры выделены по особенностям создания и аудитории?"
+    },
+    {
+      "id": "oral-soc-08-02",
+      "sectionId": "sociology",
+      "sectionLabel": "Социология",
+      "topicId": "sociology-08",
+      "lesson": 8,
+      "topicTitle": "Культура. Наука и образование",
+      "number": 2,
+      "question": "Что такое наука? Назовите её основные признаки и функции."
+    },
+    {
+      "id": "oral-soc-08-03",
+      "sectionId": "sociology",
+      "sectionLabel": "Социология",
+      "topicId": "sociology-08",
+      "lesson": 8,
+      "topicTitle": "Культура. Наука и образование",
+      "number": 3,
+      "question": "Что такое образование и какие функции оно выполняет для человека и общества?"
+    },
+    {
+      "id": "oral-soc-08-04",
+      "sectionId": "sociology",
+      "sectionLabel": "Социология",
+      "topicId": "sociology-08",
+      "lesson": 8,
+      "topicTitle": "Культура. Наука и образование",
+      "number": 4,
+      "question": "Какие современные тенденции развития образования названы в конспекте?"
+    },
+    {
+      "id": "oral-soc-09-01",
+      "sectionId": "sociology",
+      "sectionLabel": "Социология",
+      "topicId": "sociology-09",
+      "lesson": 9,
+      "topicTitle": "Культура. Искусство, мораль, религия",
+      "number": 1,
+      "question": "Что такое мораль и какие функции она выполняет?"
+    },
+    {
+      "id": "oral-soc-09-02",
+      "sectionId": "sociology",
+      "sectionLabel": "Социология",
+      "topicId": "sociology-09",
+      "lesson": 9,
+      "topicTitle": "Культура. Искусство, мораль, религия",
+      "number": 2,
+      "question": "Что такое религия? Назовите её основные функции и мировые религии."
+    },
+    {
+      "id": "oral-soc-09-03",
+      "sectionId": "sociology",
+      "sectionLabel": "Социология",
+      "topicId": "sociology-09",
+      "lesson": 9,
+      "topicTitle": "Культура. Искусство, мораль, религия",
+      "number": 3,
+      "question": "Что такое искусство и какие его функции названы в конспекте?"
+    },
+    {
+      "id": "oral-soc-10-01",
+      "sectionId": "sociology",
+      "sectionLabel": "Социология",
+      "topicId": "sociology-10",
+      "lesson": 10,
+      "topicTitle": "Социальная стратификация и мобильность",
+      "number": 1,
+      "question": "Что такое социальная стратификация и по каким критериям выделяют страты?"
+    },
+    {
+      "id": "oral-soc-10-02",
+      "sectionId": "sociology",
+      "sectionLabel": "Социология",
+      "topicId": "sociology-10",
+      "lesson": 10,
+      "topicTitle": "Социальная стратификация и мобильность",
+      "number": 2,
+      "question": "Какие исторические типы стратификации названы в конспекте?"
+    },
+    {
+      "id": "oral-soc-10-03",
+      "sectionId": "sociology",
+      "sectionLabel": "Социология",
+      "topicId": "sociology-10",
+      "lesson": 10,
+      "topicTitle": "Социальная стратификация и мобильность",
+      "number": 3,
+      "question": "Какие виды социальной мобильности выделены в конспекте?"
+    },
+    {
+      "id": "oral-soc-10-04",
+      "sectionId": "sociology",
+      "sectionLabel": "Социология",
+      "topicId": "sociology-10",
+      "lesson": 10,
+      "topicTitle": "Социальная стратификация и мобильность",
+      "number": 4,
+      "question": "Что такое каналы социальной мобильности? Назовите не менее пяти."
+    },
+    {
+      "id": "oral-soc-11-01",
+      "sectionId": "sociology",
+      "sectionLabel": "Социология",
+      "topicId": "sociology-11",
+      "lesson": 11,
+      "topicTitle": "Социальные группы. Этнос",
+      "number": 1,
+      "question": "Что такое социальная группа и по каким основаниям группы классифицируют?"
+    },
+    {
+      "id": "oral-soc-11-02",
+      "sectionId": "sociology",
+      "sectionLabel": "Социология",
+      "topicId": "sociology-11",
+      "lesson": 11,
+      "topicTitle": "Социальные группы. Этнос",
+      "number": 2,
+      "question": "Что такое этническая общность и какие её исторические виды названы?"
+    },
+    {
+      "id": "oral-soc-11-03",
+      "sectionId": "sociology",
+      "sectionLabel": "Социология",
+      "topicId": "sociology-11",
+      "lesson": 11,
+      "topicTitle": "Социальные группы. Этнос",
+      "number": 3,
+      "question": "Чем этническое понимание нации отличается от гражданского?"
+    },
+    {
+      "id": "oral-soc-11-04",
+      "sectionId": "sociology",
+      "sectionLabel": "Социология",
+      "topicId": "sociology-11",
+      "lesson": 11,
+      "topicTitle": "Социальные группы. Этнос",
+      "number": 4,
+      "question": "Какие две тенденции развития межнациональных отношений выделены и в чём они проявляются?"
+    },
+    {
+      "id": "oral-soc-12-01",
+      "sectionId": "sociology",
+      "sectionLabel": "Социология",
+      "topicId": "sociology-12",
+      "lesson": 12,
+      "topicTitle": "Социальные ценности. Социальный конфликт",
+      "number": 1,
+      "question": "Что такое социальные ценности и какие виды духовных ценностей названы?"
+    },
+    {
+      "id": "oral-soc-12-02",
+      "sectionId": "sociology",
+      "sectionLabel": "Социология",
+      "topicId": "sociology-12",
+      "lesson": 12,
+      "topicTitle": "Социальные ценности. Социальный конфликт",
+      "number": 2,
+      "question": "Что такое социальный конфликт? Назовите его структуру и основные причины."
+    },
+    {
+      "id": "oral-soc-12-03",
+      "sectionId": "sociology",
+      "sectionLabel": "Социология",
+      "topicId": "sociology-12",
+      "lesson": 12,
+      "topicTitle": "Социальные ценности. Социальный конфликт",
+      "number": 3,
+      "question": "Какие положительные и отрицательные последствия может иметь социальный конфликт?"
+    },
+    {
+      "id": "oral-soc-13-01",
+      "sectionId": "sociology",
+      "sectionLabel": "Социология",
+      "topicId": "sociology-13",
+      "lesson": 13,
+      "topicTitle": "Социальный контроль. Отклоняющееся поведение",
+      "number": 1,
+      "question": "Что такое социальный контроль? Назовите его формы, элементы и функции."
+    },
+    {
+      "id": "oral-soc-13-02",
+      "sectionId": "sociology",
+      "sectionLabel": "Социология",
+      "topicId": "sociology-13",
+      "lesson": 13,
+      "topicTitle": "Социальный контроль. Отклоняющееся поведение",
+      "number": 2,
+      "question": "Что общего у права и морали и чем они различаются?"
+    },
+    {
+      "id": "oral-soc-13-03",
+      "sectionId": "sociology",
+      "sectionLabel": "Социология",
+      "topicId": "sociology-13",
+      "lesson": 13,
+      "topicTitle": "Социальный контроль. Отклоняющееся поведение",
+      "number": 3,
+      "question": "Что такое девиантное и делинквентное поведение? Какие виды девиации выделены?"
+    },
+    {
+      "id": "oral-soc-14-01",
+      "sectionId": "sociology",
+      "sectionLabel": "Социология",
+      "topicId": "sociology-14",
+      "lesson": 14,
+      "topicTitle": "Семья и брак",
+      "number": 1,
+      "question": "Что такое семья как малая группа и как социальный институт?"
+    },
+    {
+      "id": "oral-soc-14-02",
+      "sectionId": "sociology",
+      "sectionLabel": "Социология",
+      "topicId": "sociology-14",
+      "lesson": 14,
+      "topicTitle": "Семья и брак",
+      "number": 2,
+      "question": "Какие типы семьи выделены по численному составу? В чём их различие?"
+    },
+    {
+      "id": "oral-soc-14-03",
+      "sectionId": "sociology",
+      "sectionLabel": "Социология",
+      "topicId": "sociology-14",
+      "lesson": 14,
+      "topicTitle": "Семья и брак",
+      "number": 3,
+      "question": "Назовите основные функции семьи."
+    },
+    {
+      "id": "oral-soc-14-04",
+      "sectionId": "sociology",
+      "sectionLabel": "Социология",
+      "topicId": "sociology-14",
+      "lesson": 14,
+      "topicTitle": "Семья и брак",
+      "number": 4,
+      "question": "Что такое брак и какие его виды и формы названы в конспекте?"
+    },
+    {
+      "id": "oral-eco-15-01",
+      "sectionId": "economics",
+      "sectionLabel": "Экономика",
+      "topicId": "economics-15",
+      "lesson": 15,
+      "topicTitle": "Экономика как наука и хозяйство",
+      "number": 1,
+      "question": "Чем экономика как наука отличается от экономики как хозяйства?"
+    },
+    {
+      "id": "oral-eco-15-02",
+      "sectionId": "economics",
+      "sectionLabel": "Экономика",
+      "topicId": "economics-15",
+      "lesson": 15,
+      "topicTitle": "Экономика как наука и хозяйство",
+      "number": 2,
+      "question": "Назовите три основных вопроса экономики."
+    },
+    {
+      "id": "oral-eco-15-03",
+      "sectionId": "economics",
+      "sectionLabel": "Экономика",
+      "topicId": "economics-15",
+      "lesson": 15,
+      "topicTitle": "Экономика как наука и хозяйство",
+      "number": 3,
+      "question": "Чем товар отличается от услуги и чем экономические блага отличаются от свободных?"
+    },
+    {
+      "id": "oral-eco-15-04",
+      "sectionId": "economics",
+      "sectionLabel": "Экономика",
+      "topicId": "economics-15",
+      "lesson": 15,
+      "topicTitle": "Экономика как наука и хозяйство",
+      "number": 4,
+      "question": "Назовите основные факторы производства и соответствующие им факторные доходы."
+    },
+    {
+      "id": "oral-eco-16-01",
+      "sectionId": "economics",
+      "sectionLabel": "Экономика",
+      "topicId": "economics-16",
+      "lesson": 16,
+      "topicTitle": "Экономические системы",
+      "number": 1,
+      "question": "Что такое экономическая система и по каким критериям выделяют её типы?"
+    },
+    {
+      "id": "oral-eco-16-02",
+      "sectionId": "economics",
+      "sectionLabel": "Экономика",
+      "topicId": "economics-16",
+      "lesson": 16,
+      "topicTitle": "Экономические системы",
+      "number": 2,
+      "question": "Назовите ключевые признаки традиционной и плановой экономических систем."
+    },
+    {
+      "id": "oral-eco-16-03",
+      "sectionId": "economics",
+      "sectionLabel": "Экономика",
+      "topicId": "economics-16",
+      "lesson": 16,
+      "topicTitle": "Экономические системы",
+      "number": 3,
+      "question": "Назовите ключевые признаки рыночной и смешанной экономических систем."
+    },
+    {
+      "id": "oral-eco-17-01",
+      "sectionId": "economics",
+      "sectionLabel": "Экономика",
+      "topicId": "economics-17",
+      "lesson": 17,
+      "topicTitle": "Рынок. Спрос и предложение",
+      "number": 1,
+      "question": "Что такое рынок? Назовите условия его функционирования и основные функции."
+    },
+    {
+      "id": "oral-eco-17-02",
+      "sectionId": "economics",
+      "sectionLabel": "Экономика",
+      "topicId": "economics-17",
+      "lesson": 17,
+      "topicTitle": "Рынок. Спрос и предложение",
+      "number": 2,
+      "question": "Сформулируйте законы спроса и предложения."
+    },
+    {
+      "id": "oral-eco-17-03",
+      "sectionId": "economics",
+      "sectionLabel": "Экономика",
+      "topicId": "economics-17",
+      "lesson": 17,
+      "topicTitle": "Рынок. Спрос и предложение",
+      "number": 3,
+      "question": "Назовите неценовые факторы спроса и предложения."
+    },
+    {
+      "id": "oral-eco-17-04",
+      "sectionId": "economics",
+      "sectionLabel": "Экономика",
+      "topicId": "economics-17",
+      "lesson": 17,
+      "topicTitle": "Рынок. Спрос и предложение",
+      "number": 4,
+      "question": "Что такое рыночное равновесие, дефицит и избыток?"
+    },
+    {
+      "id": "oral-eco-18-01",
+      "sectionId": "economics",
+      "sectionLabel": "Экономика",
+      "topicId": "economics-18",
+      "lesson": 18,
+      "topicTitle": "Рынок. Торговля",
+      "number": 1,
+      "question": "Чем стоимость, цена и бартер отличаются друг от друга?"
+    },
+    {
+      "id": "oral-eco-18-02",
+      "sectionId": "economics",
+      "sectionLabel": "Экономика",
+      "topicId": "economics-18",
+      "lesson": 18,
+      "topicTitle": "Рынок. Торговля",
+      "number": 2,
+      "question": "Что такое специализация и разделение труда? Почему специализация повышает производительность?"
+    },
+    {
+      "id": "oral-eco-18-03",
+      "sectionId": "economics",
+      "sectionLabel": "Экономика",
+      "topicId": "economics-18",
+      "lesson": 18,
+      "topicTitle": "Рынок. Торговля",
+      "number": 3,
+      "question": "Что такое рациональное экономическое поведение? Объясните эффекты дохода, замещения и убывающей предельной полезности."
+    },
+    {
+      "id": "oral-eco-19-01",
+      "sectionId": "economics",
+      "sectionLabel": "Экономика",
+      "topicId": "economics-19",
+      "lesson": 19,
+      "topicTitle": "Виды рынков. Конкуренция",
+      "number": 1,
+      "question": "По каким основаниям в конспекте классифицируются рынки?"
+    },
+    {
+      "id": "oral-eco-19-02",
+      "sectionId": "economics",
+      "sectionLabel": "Экономика",
+      "topicId": "economics-19",
+      "lesson": 19,
+      "topicTitle": "Виды рынков. Конкуренция",
+      "number": 2,
+      "question": "Что такое конкуренция и чем совершенная конкуренция отличается от монополистической и олигополии?"
+    },
+    {
+      "id": "oral-eco-19-03",
+      "sectionId": "economics",
+      "sectionLabel": "Экономика",
+      "topicId": "economics-19",
+      "lesson": 19,
+      "topicTitle": "Виды рынков. Конкуренция",
+      "number": 3,
+      "question": "Что такое монополия и чем естественная монополия отличается от искусственной?"
+    },
+    {
+      "id": "oral-eco-20-01",
+      "sectionId": "economics",
+      "sectionLabel": "Экономика",
+      "topicId": "economics-20",
+      "lesson": 20,
+      "topicTitle": "Государство в рыночной экономике. Мировая экономика",
+      "number": 1,
+      "question": "Какие функции выполняет государство в рыночной экономике?"
+    },
+    {
+      "id": "oral-eco-20-02",
+      "sectionId": "economics",
+      "sectionLabel": "Экономика",
+      "topicId": "economics-20",
+      "lesson": 20,
+      "topicTitle": "Государство в рыночной экономике. Мировая экономика",
+      "number": 2,
+      "question": "Что такое внешние эффекты и общественные блага? Назовите признаки общественного блага."
+    },
+    {
+      "id": "oral-eco-20-03",
+      "sectionId": "economics",
+      "sectionLabel": "Экономика",
+      "topicId": "economics-20",
+      "lesson": 20,
+      "topicTitle": "Государство в рыночной экономике. Мировая экономика",
+      "number": 3,
+      "question": "Чем монетарная политика отличается от фискальной? Назовите инструменты каждой."
+    },
+    {
+      "id": "oral-eco-20-04",
+      "sectionId": "economics",
+      "sectionLabel": "Экономика",
+      "topicId": "economics-20",
+      "lesson": 20,
+      "topicTitle": "Государство в рыночной экономике. Мировая экономика",
+      "number": 4,
+      "question": "Что такое международное разделение труда? Чем протекционизм отличается от свободной торговли?"
+    },
+    {
+      "id": "oral-eco-21-01",
+      "sectionId": "economics",
+      "sectionLabel": "Экономика",
+      "topicId": "economics-21",
+      "lesson": 21,
+      "topicTitle": "Государственный бюджет. Собственность",
+      "number": 1,
+      "question": "Что такое государственный бюджет? Назовите его основные доходы и расходы."
+    },
+    {
+      "id": "oral-eco-21-02",
+      "sectionId": "economics",
+      "sectionLabel": "Экономика",
+      "topicId": "economics-21",
+      "lesson": 21,
+      "topicTitle": "Государственный бюджет. Собственность",
+      "number": 2,
+      "question": "Чем сбалансированный бюджет, профицит и дефицит отличаются друг от друга? Как можно покрыть дефицит?"
+    },
+    {
+      "id": "oral-eco-21-03",
+      "sectionId": "economics",
+      "sectionLabel": "Экономика",
+      "topicId": "economics-21",
+      "lesson": 21,
+      "topicTitle": "Государственный бюджет. Собственность",
+      "number": 3,
+      "question": "Что такое собственность и какие три правомочия составляют право собственности?"
+    },
+    {
+      "id": "oral-eco-22-01",
+      "sectionId": "economics",
+      "sectionLabel": "Экономика",
+      "topicId": "economics-22",
+      "lesson": 22,
+      "topicTitle": "Финансовые институты. Финансовые услуги",
+      "number": 1,
+      "question": "Что такое финансовый рынок и финансовые институты? Назовите основные виды финансовых институтов."
+    },
+    {
+      "id": "oral-eco-22-02",
+      "sectionId": "economics",
+      "sectionLabel": "Экономика",
+      "topicId": "economics-22",
+      "lesson": 22,
+      "topicTitle": "Финансовые институты. Финансовые услуги",
+      "number": 2,
+      "question": "Каковы цели и основные функции Банка России?"
+    },
+    {
+      "id": "oral-eco-22-03",
+      "sectionId": "economics",
+      "sectionLabel": "Экономика",
+      "topicId": "economics-22",
+      "lesson": 22,
+      "topicTitle": "Финансовые институты. Финансовые услуги",
+      "number": 3,
+      "question": "Какие функции и операции выполняют коммерческие банки?"
+    },
+    {
+      "id": "oral-eco-22-04",
+      "sectionId": "economics",
+      "sectionLabel": "Экономика",
+      "topicId": "economics-22",
+      "lesson": 22,
+      "topicTitle": "Финансовые институты. Финансовые услуги",
+      "number": 4,
+      "question": "Каковы принципы кредита и чем срочный вклад отличается от вклада до востребования?"
+    },
+    {
+      "id": "oral-eco-23-01",
+      "sectionId": "economics",
+      "sectionLabel": "Экономика",
+      "topicId": "economics-23",
+      "lesson": 23,
+      "topicTitle": "Предпринимательство",
+      "number": 1,
+      "question": "Что такое предпринимательство? Назовите его признаки и функции."
+    },
+    {
+      "id": "oral-eco-23-02",
+      "sectionId": "economics",
+      "sectionLabel": "Экономика",
+      "topicId": "economics-23",
+      "lesson": 23,
+      "topicTitle": "Предпринимательство",
+      "number": 2,
+      "question": "Чем основной капитал отличается от оборотного и какие источники финансирования фирмы бывают?"
+    },
+    {
+      "id": "oral-eco-23-03",
+      "sectionId": "economics",
+      "sectionLabel": "Экономика",
+      "topicId": "economics-23",
+      "lesson": 23,
+      "topicTitle": "Предпринимательство",
+      "number": 3,
+      "question": "Что такое издержки? Чем постоянные издержки отличаются от переменных, а явные — от неявных?"
+    },
+    {
+      "id": "oral-eco-23-04",
+      "sectionId": "economics",
+      "sectionLabel": "Экономика",
+      "topicId": "economics-23",
+      "lesson": 23,
+      "topicTitle": "Предпринимательство",
+      "number": 4,
+      "question": "Чем выручка отличается от прибыли? Что такое маркетинг и менеджмент?"
+    },
+    {
+      "id": "oral-eco-24-01",
+      "sectionId": "economics",
+      "sectionLabel": "Экономика",
+      "topicId": "economics-24",
+      "lesson": 24,
+      "topicTitle": "Деньги. Ценные бумаги",
+      "number": 1,
+      "question": "Что такое деньги и какие функции они выполняют?"
+    },
+    {
+      "id": "oral-eco-24-02",
+      "sectionId": "economics",
+      "sectionLabel": "Экономика",
+      "topicId": "economics-24",
+      "lesson": 24,
+      "topicTitle": "Деньги. Ценные бумаги",
+      "number": 2,
+      "question": "Что такое ценная бумага? Чем акция отличается от облигации?"
+    },
+    {
+      "id": "oral-eco-24-03",
+      "sectionId": "economics",
+      "sectionLabel": "Экономика",
+      "topicId": "economics-24",
+      "lesson": 24,
+      "topicTitle": "Деньги. Ценные бумаги",
+      "number": 3,
+      "question": "Чем брокер отличается от дилера?"
+    },
+    {
+      "id": "oral-eco-25-01",
+      "sectionId": "economics",
+      "sectionLabel": "Экономика",
+      "topicId": "economics-25",
+      "lesson": 25,
+      "topicTitle": "Инфляция. Семейный бюджет",
+      "number": 1,
+      "question": "Что такое инфляция? Назовите её основные причины и виды по темпу роста."
+    },
+    {
+      "id": "oral-eco-25-02",
+      "sectionId": "economics",
+      "sectionLabel": "Экономика",
+      "topicId": "economics-25",
+      "lesson": 25,
+      "topicTitle": "Инфляция. Семейный бюджет",
+      "number": 2,
+      "question": "Чем ликвидационные антиинфляционные меры отличаются от адаптивных?"
+    },
+    {
+      "id": "oral-eco-25-03",
+      "sectionId": "economics",
+      "sectionLabel": "Экономика",
+      "topicId": "economics-25",
+      "lesson": 25,
+      "topicTitle": "Инфляция. Семейный бюджет",
+      "number": 3,
+      "question": "Что такое семейный бюджет и чем номинальный доход отличается от реального?"
+    },
+    {
+      "id": "oral-eco-26-01",
+      "sectionId": "economics",
+      "sectionLabel": "Экономика",
+      "topicId": "economics-26",
+      "lesson": 26,
+      "topicTitle": "Рынок труда",
+      "number": 1,
+      "question": "Что такое рынок труда, спрос на труд, предложение труда и цена труда?"
+    },
+    {
+      "id": "oral-eco-26-02",
+      "sectionId": "economics",
+      "sectionLabel": "Экономика",
+      "topicId": "economics-26",
+      "lesson": 26,
+      "topicTitle": "Рынок труда",
+      "number": 2,
+      "question": "Кого относят к рабочей силе и чем занятые отличаются от безработных?"
+    },
+    {
+      "id": "oral-eco-26-03",
+      "sectionId": "economics",
+      "sectionLabel": "Экономика",
+      "topicId": "economics-26",
+      "lesson": 26,
+      "topicTitle": "Рынок труда",
+      "number": 3,
+      "question": "Назовите виды безработицы и причины каждого вида."
+    },
+    {
+      "id": "oral-eco-26-04",
+      "sectionId": "economics",
+      "sectionLabel": "Экономика",
+      "topicId": "economics-26",
+      "lesson": 26,
+      "topicTitle": "Рынок труда",
+      "number": 4,
+      "question": "Что такое естественный уровень безработицы и какие меры политики занятости названы?"
+    },
+    {
+      "id": "oral-eco-27-01",
+      "sectionId": "economics",
+      "sectionLabel": "Экономика",
+      "topicId": "economics-27",
+      "lesson": 27,
+      "topicTitle": "Экономический рост",
+      "number": 1,
+      "question": "Чем экономический рост отличается от экономического развития?"
+    },
+    {
+      "id": "oral-eco-27-02",
+      "sectionId": "economics",
+      "sectionLabel": "Экономика",
+      "topicId": "economics-27",
+      "lesson": 27,
+      "topicTitle": "Экономический рост",
+      "number": 2,
+      "question": "Чем ВВП отличается от ВНП?"
+    },
+    {
+      "id": "oral-eco-27-03",
+      "sectionId": "economics",
+      "sectionLabel": "Экономика",
+      "topicId": "economics-27",
+      "lesson": 27,
+      "topicTitle": "Экономический рост",
+      "number": 3,
+      "question": "Чем экстенсивный экономический рост отличается от интенсивного?"
+    },
+    {
+      "id": "oral-eco-28-01",
+      "sectionId": "economics",
+      "sectionLabel": "Экономика",
+      "topicId": "economics-28",
+      "lesson": 28,
+      "topicTitle": "Налоги",
+      "number": 1,
+      "question": "Что такое налог и какие функции налогов названы в конспекте?"
+    },
+    {
+      "id": "oral-eco-28-02",
+      "sectionId": "economics",
+      "sectionLabel": "Экономика",
+      "topicId": "economics-28",
+      "lesson": 28,
+      "topicTitle": "Налоги",
+      "number": 2,
+      "question": "Какие системы налогообложения выделены и чем прямые налоги отличаются от косвенных?"
+    },
+    {
+      "id": "oral-eco-28-03",
+      "sectionId": "economics",
+      "sectionLabel": "Экономика",
+      "topicId": "economics-28",
+      "lesson": 28,
+      "topicTitle": "Налоги",
+      "number": 3,
+      "question": "Назовите основные права и обязанности налогоплательщика."
+    },
+    {
+      "id": "oral-pol-29-01",
+      "sectionId": "politics",
+      "sectionLabel": "Политика",
+      "topicId": "politics-29",
+      "lesson": 29,
+      "topicTitle": "Политика. Политическая деятельность",
+      "number": 1,
+      "question": "Что такое власть и чем политическая власть отличается от других видов власти?"
+    },
+    {
+      "id": "oral-pol-29-02",
+      "sectionId": "politics",
+      "sectionLabel": "Политика",
+      "topicId": "politics-29",
+      "lesson": 29,
+      "topicTitle": "Политика. Политическая деятельность",
+      "number": 2,
+      "question": "Чем легальность власти отличается от легитимности?"
+    },
+    {
+      "id": "oral-pol-29-03",
+      "sectionId": "politics",
+      "sectionLabel": "Политика",
+      "topicId": "politics-29",
+      "lesson": 29,
+      "topicTitle": "Политика. Политическая деятельность",
+      "number": 3,
+      "question": "Что такое политическая деятельность и политический процесс? Назовите основные этапы политического процесса."
+    },
+    {
+      "id": "oral-pol-30-01",
+      "sectionId": "politics",
+      "sectionLabel": "Политика",
+      "topicId": "politics-30",
+      "lesson": 30,
+      "topicTitle": "Политическое лидерство. Политическая элита",
+      "number": 1,
+      "question": "Что такое политическая элита и какие функции она выполняет?"
+    },
+    {
+      "id": "oral-pol-30-02",
+      "sectionId": "politics",
+      "sectionLabel": "Политика",
+      "topicId": "politics-30",
+      "lesson": 30,
+      "topicTitle": "Политическое лидерство. Политическая элита",
+      "number": 2,
+      "question": "Какие виды политической элиты выделены в конспекте?"
+    },
+    {
+      "id": "oral-pol-30-03",
+      "sectionId": "politics",
+      "sectionLabel": "Политика",
+      "topicId": "politics-30",
+      "lesson": 30,
+      "topicTitle": "Политическое лидерство. Политическая элита",
+      "number": 3,
+      "question": "Какие типы политического лидерства выделены по стилю управления и способу легитимации?"
+    },
+    {
+      "id": "oral-pol-31-01",
+      "sectionId": "politics",
+      "sectionLabel": "Политика",
+      "topicId": "politics-31",
+      "lesson": 31,
+      "topicTitle": "Политическая система и государство",
+      "number": 1,
+      "question": "Что такое политическая система и из каких подсистем она состоит?"
+    },
+    {
+      "id": "oral-pol-31-02",
+      "sectionId": "politics",
+      "sectionLabel": "Политика",
+      "topicId": "politics-31",
+      "lesson": 31,
+      "topicTitle": "Политическая система и государство",
+      "number": 2,
+      "question": "Назовите основные функции политической системы."
+    },
+    {
+      "id": "oral-pol-31-03",
+      "sectionId": "politics",
+      "sectionLabel": "Политика",
+      "topicId": "politics-31",
+      "lesson": 31,
+      "topicTitle": "Политическая система и государство",
+      "number": 3,
+      "question": "Что такое государство? Назовите его основные внутренние и внешние функции."
+    },
+    {
+      "id": "oral-pol-31-04",
+      "sectionId": "politics",
+      "sectionLabel": "Политика",
+      "topicId": "politics-31",
+      "lesson": 31,
+      "topicTitle": "Политическая система и государство",
+      "number": 4,
+      "question": "Что такое СМИ и какие их отличительные черты названы?"
+    },
+    {
+      "id": "oral-pol-32-01",
+      "sectionId": "politics",
+      "sectionLabel": "Политика",
+      "topicId": "politics-32",
+      "lesson": 32,
+      "topicTitle": "Форма государства",
+      "number": 1,
+      "question": "Что входит в понятие «форма государства»?"
+    },
+    {
+      "id": "oral-pol-32-02",
+      "sectionId": "politics",
+      "sectionLabel": "Политика",
+      "topicId": "politics-32",
+      "lesson": 32,
+      "topicTitle": "Форма государства",
+      "number": 2,
+      "question": "Что такое монархия и какие виды монархии выделены?"
+    },
+    {
+      "id": "oral-pol-32-03",
+      "sectionId": "politics",
+      "sectionLabel": "Политика",
+      "topicId": "politics-32",
+      "lesson": 32,
+      "topicTitle": "Форма государства",
+      "number": 3,
+      "question": "Что такое республика и чем президентская, парламентская и смешанная республики отличаются друг от друга?"
+    },
+    {
+      "id": "oral-pol-33-01",
+      "sectionId": "politics",
+      "sectionLabel": "Политика",
+      "topicId": "politics-33",
+      "lesson": 33,
+      "topicTitle": "Форма государственного устройства. Политический режим",
+      "number": 1,
+      "question": "Чем унитарное государство, федерация и конфедерация отличаются друг от друга?"
+    },
+    {
+      "id": "oral-pol-33-02",
+      "sectionId": "politics",
+      "sectionLabel": "Политика",
+      "topicId": "politics-33",
+      "lesson": 33,
+      "topicTitle": "Форма государственного устройства. Политический режим",
+      "number": 2,
+      "question": "Что такое политический режим и по каким критериям его определяют?"
+    },
+    {
+      "id": "oral-pol-33-03",
+      "sectionId": "politics",
+      "sectionLabel": "Политика",
+      "topicId": "politics-33",
+      "lesson": 33,
+      "topicTitle": "Форма государственного устройства. Политический режим",
+      "number": 3,
+      "question": "Назовите основные признаки демократического, авторитарного и тоталитарного режимов."
+    },
+    {
+      "id": "oral-pol-34-01",
+      "sectionId": "politics",
+      "sectionLabel": "Политика",
+      "topicId": "politics-34",
+      "lesson": 34,
+      "topicTitle": "Организация власти в РФ. Законодательный процесс",
+      "number": 1,
+      "question": "Как устроено разделение государственной власти в России и какое место занимает Президент?"
+    },
+    {
+      "id": "oral-pol-34-02",
+      "sectionId": "politics",
+      "sectionLabel": "Политика",
+      "topicId": "politics-34",
+      "lesson": 34,
+      "topicTitle": "Организация власти в РФ. Законодательный процесс",
+      "number": 2,
+      "question": "Как формируются Федеральное Собрание и Правительство РФ?"
+    },
+    {
+      "id": "oral-pol-34-03",
+      "sectionId": "politics",
+      "sectionLabel": "Политика",
+      "topicId": "politics-34",
+      "lesson": 34,
+      "topicTitle": "Организация власти в РФ. Законодательный процесс",
+      "number": 3,
+      "question": "Назовите стадии законодательного процесса в России."
+    },
+    {
+      "id": "oral-pol-35-01",
+      "sectionId": "politics",
+      "sectionLabel": "Политика",
+      "topicId": "politics-35",
+      "lesson": 35,
+      "topicTitle": "Полномочия высших органов власти",
+      "number": 1,
+      "question": "Назовите не менее трёх полномочий Президента РФ, указанных в конспекте."
+    },
+    {
+      "id": "oral-pol-35-02",
+      "sectionId": "politics",
+      "sectionLabel": "Политика",
+      "topicId": "politics-35",
+      "lesson": 35,
+      "topicTitle": "Полномочия высших органов власти",
+      "number": 2,
+      "question": "Назовите не менее трёх полномочий Государственной Думы и не менее трёх полномочий Совета Федерации."
+    },
+    {
+      "id": "oral-pol-35-03",
+      "sectionId": "politics",
+      "sectionLabel": "Политика",
+      "topicId": "politics-35",
+      "lesson": 35,
+      "topicTitle": "Полномочия высших органов власти",
+      "number": 3,
+      "question": "Назовите не менее трёх полномочий Правительства РФ."
+    },
+    {
+      "id": "oral-pol-35-04",
+      "sectionId": "politics",
+      "sectionLabel": "Политика",
+      "topicId": "politics-35",
+      "lesson": 35,
+      "topicTitle": "Полномочия высших органов власти",
+      "number": 4,
+      "question": "Чем полномочия Конституционного Суда отличаются от полномочий Верховного Суда?"
+    },
+    {
+      "id": "oral-pol-36-01",
+      "sectionId": "politics",
+      "sectionLabel": "Политика",
+      "topicId": "politics-36",
+      "lesson": 36,
+      "topicTitle": "Россия — федеративное государство. Социальная политика",
+      "number": 1,
+      "question": "Какие виды субъектов входят в состав Российской Федерации и на каких основаниях они выделяются?"
+    },
+    {
+      "id": "oral-pol-36-02",
+      "sectionId": "politics",
+      "sectionLabel": "Политика",
+      "topicId": "politics-36",
+      "lesson": 36,
+      "topicTitle": "Россия — федеративное государство. Социальная политика",
+      "number": 2,
+      "question": "Чем исключительное ведение Российской Федерации отличается от совместного ведения РФ и субъектов? Приведите примеры."
+    },
+    {
+      "id": "oral-pol-36-03",
+      "sectionId": "politics",
+      "sectionLabel": "Политика",
+      "topicId": "politics-36",
+      "lesson": 36,
+      "topicTitle": "Россия — федеративное государство. Социальная политика",
+      "number": 3,
+      "question": "Что такое социальная политика и какими механизмами государство её проводит?"
+    },
+    {
+      "id": "oral-pol-37-01",
+      "sectionId": "politics",
+      "sectionLabel": "Политика",
+      "topicId": "politics-37",
+      "lesson": 37,
+      "topicTitle": "Демократия. Политическое участие",
+      "number": 1,
+      "question": "Что такое демократия и на каких принципах она основана?"
+    },
+    {
+      "id": "oral-pol-37-02",
+      "sectionId": "politics",
+      "sectionLabel": "Политика",
+      "topicId": "politics-37",
+      "lesson": 37,
+      "topicTitle": "Демократия. Политическое участие",
+      "number": 2,
+      "question": "Чем непосредственная демократия отличается от представительной?"
+    },
+    {
+      "id": "oral-pol-37-03",
+      "sectionId": "politics",
+      "sectionLabel": "Политика",
+      "topicId": "politics-37",
+      "lesson": 37,
+      "topicTitle": "Демократия. Политическое участие",
+      "number": 3,
+      "question": "Что такое политическое участие? Назовите его основные формы и объясните абсентеизм."
+    },
+    {
+      "id": "oral-pol-37-04",
+      "sectionId": "politics",
+      "sectionLabel": "Политика",
+      "topicId": "politics-37",
+      "lesson": 37,
+      "topicTitle": "Демократия. Политическое участие",
+      "number": 4,
+      "question": "Чем выборы отличаются от референдума и на каких принципах проводятся демократические выборы?"
+    },
+    {
+      "id": "oral-pol-38-01",
+      "sectionId": "politics",
+      "sectionLabel": "Политика",
+      "topicId": "politics-38",
+      "lesson": 38,
+      "topicTitle": "Избирательные системы",
+      "number": 1,
+      "question": "Что включает избирательная система и чем активное избирательное право отличается от пассивного?"
+    },
+    {
+      "id": "oral-pol-38-02",
+      "sectionId": "politics",
+      "sectionLabel": "Политика",
+      "topicId": "politics-38",
+      "lesson": 38,
+      "topicTitle": "Избирательные системы",
+      "number": 2,
+      "question": "Назовите особенности мажоритарной избирательной системы."
+    },
+    {
+      "id": "oral-pol-38-03",
+      "sectionId": "politics",
+      "sectionLabel": "Политика",
+      "topicId": "politics-38",
+      "lesson": 38,
+      "topicTitle": "Избирательные системы",
+      "number": 3,
+      "question": "Назовите особенности пропорциональной системы и объясните смешанную систему."
+    },
+    {
+      "id": "oral-pol-39-01",
+      "sectionId": "politics",
+      "sectionLabel": "Политика",
+      "topicId": "politics-39",
+      "lesson": 39,
+      "topicTitle": "Гражданское общество. Правовое государство",
+      "number": 1,
+      "question": "Что такое гражданское общество? Назовите предпосылки его формирования."
+    },
+    {
+      "id": "oral-pol-39-02",
+      "sectionId": "politics",
+      "sectionLabel": "Политика",
+      "topicId": "politics-39",
+      "lesson": 39,
+      "topicTitle": "Гражданское общество. Правовое государство",
+      "number": 2,
+      "question": "Что такое правовое государство и каковы его признаки?"
+    },
+    {
+      "id": "oral-pol-39-03",
+      "sectionId": "politics",
+      "sectionLabel": "Политика",
+      "topicId": "politics-39",
+      "lesson": 39,
+      "topicTitle": "Гражданское общество. Правовое государство",
+      "number": 3,
+      "question": "Что такое государственное управление и какие виды государственной службы названы?"
+    },
+    {
+      "id": "oral-pol-40-01",
+      "sectionId": "politics",
+      "sectionLabel": "Политика",
+      "topicId": "politics-40",
+      "lesson": 40,
+      "topicTitle": "Политическая идеология",
+      "number": 1,
+      "question": "Что такое политическая идеология и какие функции она выполняет?"
+    },
+    {
+      "id": "oral-pol-40-02",
+      "sectionId": "politics",
+      "sectionLabel": "Политика",
+      "topicId": "politics-40",
+      "lesson": 40,
+      "topicTitle": "Политическая идеология",
+      "number": 2,
+      "question": "Назовите основные ценности либерализма и консерватизма."
+    },
+    {
+      "id": "oral-pol-40-03",
+      "sectionId": "politics",
+      "sectionLabel": "Политика",
+      "topicId": "politics-40",
+      "lesson": 40,
+      "topicTitle": "Политическая идеология",
+      "number": 3,
+      "question": "Какие основные идеи социализма, коммунизма и анархизма названы в конспекте?"
+    },
+    {
+      "id": "oral-pol-41-01",
+      "sectionId": "politics",
+      "sectionLabel": "Политика",
+      "topicId": "politics-41",
+      "lesson": 41,
+      "topicTitle": "Политические партии и движения",
+      "number": 1,
+      "question": "Что такое политическая партия? Назовите её признаки и функции."
+    },
+    {
+      "id": "oral-pol-41-02",
+      "sectionId": "politics",
+      "sectionLabel": "Политика",
+      "topicId": "politics-41",
+      "lesson": 41,
+      "topicTitle": "Политические партии и движения",
+      "number": 2,
+      "question": "По каким основаниям классифицируют политические партии?"
+    },
+    {
+      "id": "oral-pol-41-03",
+      "sectionId": "politics",
+      "sectionLabel": "Политика",
+      "topicId": "politics-41",
+      "lesson": 41,
+      "topicTitle": "Политические партии и движения",
+      "number": 3,
+      "question": "Что такое партийная система и какие её виды выделяют?"
+    },
+    {
+      "id": "oral-pol-42-01",
+      "sectionId": "politics",
+      "sectionLabel": "Политика",
+      "topicId": "politics-42",
+      "lesson": 42,
+      "topicTitle": "Политическая культура",
+      "number": 1,
+      "question": "Что такое политическая культура и какие элементы она включает?"
+    },
+    {
+      "id": "oral-pol-42-02",
+      "sectionId": "politics",
+      "sectionLabel": "Политика",
+      "topicId": "politics-42",
+      "lesson": 42,
+      "topicTitle": "Политическая культура",
+      "number": 2,
+      "question": "Какие типы политической культуры названы в конспекте?"
+    },
+    {
+      "id": "oral-pol-42-03",
+      "sectionId": "politics",
+      "sectionLabel": "Политика",
+      "topicId": "politics-42",
+      "lesson": 42,
+      "topicTitle": "Политическая культура",
+      "number": 3,
+      "question": "Что такое политическое сознание и какие его виды и уровни выделены?"
+    }
+  ]
+}

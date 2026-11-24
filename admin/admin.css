@@ -51,9 +51,31 @@ button, select, textarea, input { font: inherit; }
 .submission-files .submission-file + .submission-file { padding-top: 10px; border-top: 1px solid var(--line); }
 .submission-review { display: grid; gap: 8px; }
 .submission-review label { display: grid; gap: 5px; color: var(--muted); font-size: 13px; font-weight: 750; }
-.submission-review select, .submission-review textarea { width: 100%; padding: 9px 11px; color: var(--ink); border: 1px solid #9daabd; border-radius: 8px; background: var(--paper); }
+.submission-review select, .submission-review textarea, .submission-review input { width: 100%; padding: 9px 11px; color: var(--ink); border: 1px solid #9daabd; border-radius: 8px; background: var(--paper); }
 .submission-review textarea { min-height: 78px; resize: vertical; line-height: 1.45; }
 .submission-review-actions { display: flex; justify-content: flex-end; }
+.review-score-history { color: var(--muted); font-size: 12px; line-height: 1.45; }
+.review-errors { display: grid; gap: 9px; padding-top: 10px; border-top: 1px solid var(--line); }
+.review-errors-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.review-errors-heading > div { display: grid; gap: 3px; }
+.review-errors-heading span { color: var(--muted); font-size: 13px; }
+.review-error-row { display: grid; grid-template-columns: 100px minmax(160px, .8fr) minmax(180px, 1fr) auto; gap: 8px; align-items: end; }
+.review-error-row label { min-width: 0; }
+.review-error-row .action-button { min-width: 40px; min-height: 40px; padding: 7px; }
+.detail-work-review { min-width: 0; border-bottom: 1px solid var(--line); }
+.detail-work-review summary { padding: 12px 0; cursor: pointer; overflow-wrap: anywhere; }
+.detail-work-review summary span { display: block; margin-top: 4px; color: var(--muted); font-size: 13px; }
+.detail-work-review-body { display: grid; min-width: 0; gap: 12px; padding: 0 0 14px; }
+.detail-work-review-body > .action-button { justify-self: start; }
+.admin-recommendation-list { display: grid; gap: 8px; }
+.admin-recommendation-list p { display: grid; gap: 3px; margin: 0; padding: 10px 0; border-bottom: 1px solid var(--line); line-height: 1.5; white-space: pre-wrap; }
+.admin-recommendation-list p span { color: var(--muted); font-size: 12px; }
+.admin-recommendation-list p.is-completed { opacity: .65; text-decoration: line-through; }
+.admin-recommendation-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: end; margin-top: 16px; }
+.admin-recommendation-form label { display: grid; gap: 5px; color: var(--muted); font-size: 13px; font-weight: 750; }
+.admin-recommendation-form textarea, .admin-recommendation-form select { width: 100%; min-height: 42px; padding: 10px; color: var(--ink); font: inherit; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); }
+.admin-recommendation-form textarea { min-height: 82px; resize: vertical; }
+.admin-recommendation-form .form-message { grid-column: 1 / -1; }
 
 .student-table-wrap { max-width: 100%; overflow-x: auto; contain: inline-size layout paint; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); box-shadow: 0 12px 30px rgba(23, 63, 119, 0.08); }
 .student-table { width: 100%; min-width: 1060px; border-collapse: collapse; }
@@ -271,6 +293,8 @@ button, select, textarea, input { font: inherit; }
 @media (max-width: 1040px) {
   .submission-row { grid-template-columns: 1fr 1fr; }
   .submission-review { grid-column: 1 / -1; }
+  .review-error-row { grid-template-columns: 90px 1fr; }
+  .review-error-row label:nth-child(3) { grid-column: 1 / -1; }
   .schedule-row { grid-template-columns: 120px 1fr 1.3fr; }
   .schedule-actions { grid-column: 2 / -1; }
   .study-plan-fields { grid-template-columns: 1fr 1fr; }
@@ -299,6 +323,8 @@ button, select, textarea, input { font: inherit; }
   .filter-bar label { width: 100%; }
   .submission-row { grid-template-columns: 1fr; gap: 14px; }
   .submission-review { grid-column: auto; }
+  .review-error-row, .admin-recommendation-form { grid-template-columns: 1fr; }
+  .review-error-row label:nth-child(3), .admin-recommendation-form .form-message { grid-column: auto; }
   .student-detail-grid { grid-template-columns: 1fr; }
   .detail-block-wide { grid-column: auto; }
   .student-detail-header { flex-direction: column; }

@@ -122,6 +122,7 @@ function createPool(users) {
       state.attempts.push(row);
       return { rows: [row] };
     }
+    if (normalized.startsWith("INSERT INTO learning_errors")) return { rows: [] };
 
     if (normalized.startsWith("SELECT id") && normalized.includes("FROM homework_submissions") && normalized.includes("legacy_client_id")) {
       return { rows: state.homework.filter((row) => row.user_id === String(values[0]) && row.legacy_client_id === values[1]) };

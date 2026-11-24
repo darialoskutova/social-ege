@@ -248,11 +248,42 @@
     select.value = current;
   }
 
+  function reviewErrorRowMarkup() {
+    return `<div class="review-error-row" data-review-error-row><label>№ задания<input type="number" min="1" max="99" data-review-error-task placeholder="необязательно"></label><label>Кратко об ошибке<input type="text" maxlength="300" data-review-error-title placeholder="Например, перепутаны признаки"></label><label>Комментарий<input type="text" maxlength="4000" data-review-error-comment placeholder="Что повторить"></label><button class="action-button" type="button" data-remove-review-error aria-label="Убрать ошибку">×</button></div>`;
+  }
+
+  function workReviewMarkup(item) {
+    const statuses = [
+      ["in_review", "На проверке"],
+      ["needs_revision", "Нужно исправить"],
+      ["accepted", "Принято"],
+    ];
+    const history = (item.reviewHistory || []).map((review) => `ред. ${review.revision} — ${review.scorePercent}%`).join(" · ");
+    const score = item.type === "homework" ? `
+      <label>Результат второй части, 0–100%<input data-review-score type="number" min="0" max="100" step="1" value="${item.reviewScorePercent ?? ""}" placeholder="Процент не выставлен"></label>
+      <div class="review-score-history">${history ? `История: ${history}` : "Оценок пока нет"}</div>` : "";
+    const errors = item.type === "homework" ? `
+      <section class="review-errors">
+        <div class="review-errors-heading">
+          <div><strong>Добавить в журнал ошибок</strong><span>Тема: ${escapeHtml(topicName(item.topicId))}</span></div>
+          <button class="action-button" type="button" data-add-review-error>Добавить ошибку</button>
+        </div>
+        <div data-review-error-list></div>
+      </section>` : "";
+    return `<div class="submission-review">
+      <label>Статус<select data-review-status>${statuses.map(([value, label]) => `<option value="${value}" ${(item.status === "submitted" ? "in_review" : item.status) === value ? "selected" : ""}>${label}</option>`).join("")}</select></label>
+      ${score}
+      <label>Комментарий преподавателя<textarea data-review-comment maxlength="4000" placeholder="Что исправить или на что обратить внимание">${escapeHtml(item.teacherComment)}</textarea></label>
+      ${errors}
+      <div class="submission-review-actions"><button class="primary-button" type="button" data-save-review>Сохранить проверку</button></div>
+    </div>`;
+  }
+
   function renderWorkInboxItem(activity) {
     const item = activity.submission;
     const title = item.type === "mock" ? (item.mock?.title || item.mockId) : topicName(item.topicId);
     const kind = item.type === "mock" ? "Тематический пробник" : "ДЗ второй части";
-    return `<article class="submission-row unified-inbox-card unified-inbox-work" data-submission="${item.type}:${item.id}">
+    return `<article class="submission-row unified-inbox-card unified-inbox-work" data-submission="${item.type}:${item.id}" data-file-revision="${item.fileRevision}">
         <div>
           <p class="submission-kind">${escapeHtml(activity.label)}</p>
           <div class="submission-heading"><h2>${escapeHtml(item.studentName)}</h2><span class="status status-${item.status}">${submissionStatusNames[item.status] || escapeHtml(item.status)}</span></div>
@@ -263,11 +294,7 @@
           <p class="submission-note"><strong>Комментарий ученика:</strong> ${escapeHtml(item.studentComment || "Без комментария")}</p>
           <div class="submission-conversation-actions"><button class="action-button" type="button" data-open-work-conversation="${item.type}:${item.id}">Открыть переписку</button></div>
         </div>
-        <div class="submission-review">
-          <label>Статус<select data-review-status><option value="in_review" ${item.status === "in_review" ? "selected" : ""}>На проверке</option><option value="needs_revision" ${item.status === "needs_revision" ? "selected" : ""}>Нужно исправить</option><option value="accepted" ${item.status === "accepted" ? "selected" : ""}>Принято</option></select></label>
-          <label>Комментарий преподавателя<textarea data-review-comment maxlength="4000" placeholder="Что исправить или на что обратить внимание">${escapeHtml(item.teacherComment)}</textarea></label>
-          <div class="submission-review-actions"><button class="primary-button" type="button" data-save-review>Сохранить проверку</button></div>
-        </div>
+        ${workReviewMarkup(item)}
       </article>`;
   }
 
@@ -351,7 +378,25 @@
 
   function detailWorks(works) {
     if (!works.length) return `<p class="detail-empty">Работ пока нет.</p>`;
-    return `<div class="detail-list">${works.map((work) => `<div class="detail-line"><div><strong>${work.type === "mock" ? escapeHtml(work.mock?.title || work.mockId) : escapeHtml(topicName(work.topicId))}</strong><span class="secondary-copy">${dateTime(work.updatedAt)} · редакция ${work.fileRevision}</span></div><span class="status status-${work.status}">${submissionStatusNames[work.status] || escapeHtml(work.status)}</span><button class="action-button" type="button" data-open-work-conversation="${work.type}:${work.id}">Переписка</button></div>`).join("")}</div>`;
+    return `<div class="detail-list">${works.map((work) => {
+      const title = escapeHtml(work.type === "mock" ? work.mock?.title || work.mockId : topicName(work.topicId));
+      const key = `${work.type}:${work.id}`;
+      const status = submissionStatusNames[work.status] || escapeHtml(work.status);
+      if (work.type === "mock") {
+        return `<div class="detail-line"><strong>${title}</strong><span class="status status-${work.status}">${status}</span><button class="action-button" type="button" data-open-work-conversation="${key}">Переписка</button></div>`;
+      }
+      const score = work.reviewScorePercent === null ? "" : ` · ${work.reviewScorePercent}%`;
+      return `<details class="detail-work-review" data-submission="${key}" data-file-revision="${work.fileRevision}">
+        <summary><strong>${title}</strong><span>${status} · редакция ${work.fileRevision}${score}</span></summary>
+        <div class="detail-work-review-body">
+          ${submissionFilesMarkup(work)}
+          <p class="submission-note"><strong>Комментарий ученика:</strong> ${escapeHtml(work.studentComment || "Без комментария")}</p>
+          <button class="action-button" type="button" data-open-work-conversation="${key}">Переписка</button>
+          ${workReviewMarkup(work)}
+          <p class="form-message" data-work-review-message role="status"></p>
+        </div>
+      </details>`;
+    }).join("")}</div>`;
   }
 
   function renderStudentDetail(payload) {
@@ -371,7 +416,7 @@
     if (!activeStudentDetails) return;
     activeStudentTab = name;
     studentDetail.querySelectorAll("[data-student-tab]").forEach((button) => button.classList.toggle("is-active", button.dataset.studentTab === name));
-    const { student, studyPlan, works, tests, progress } = activeStudentDetails;
+    const { student, studyPlan, works, tests, progress, progressHub = {} } = activeStudentDetails;
     const pane = studentDetail.querySelector("[data-student-pane]");
     if (name === "overview") {
       const waiting = works.filter((item) => ["submitted", "in_review"].includes(item.status)).length;
@@ -379,7 +424,9 @@
         ...tests.map((item) => ({ at: item.submittedAt, text: `Тест · ${item.title}` })),
         ...works.map((item) => ({ at: item.updatedAt, text: item.type === "mock" ? `Пробник · ${item.mock?.title || item.mockId}` : `Вторая часть · ${topicName(item.topicId)}` })),
       ].sort((left, right) => new Date(right.at) - new Date(left.at)).slice(0, 4);
-      pane.innerHTML = `<div class="student-detail-grid"><section class="detail-block"><h3>Прогресс</h3><p><strong>${progress.filter((item) => item.testCompletedAt).length}</strong> тестов выполнено</p><p><strong>${progress.filter((item) => item.homeworkSubmittedAt).length}</strong> заданий второй части отправлено</p><p><strong>${waiting}</strong> работ ждут проверки</p></section><section class="detail-block"><h3>Сейчас в плане</h3><p><strong>${studyPlan.nextLesson ? escapeHtml(topicName(studyPlan.nextLesson.topicId)) : "Тема не определена"}</strong></p><p>Следующее занятие: ${studyPlan.nextLesson ? dateOnly(studyPlan.nextLesson.scheduledDate) : "не запланировано"}</p></section><section class="detail-block detail-block-wide"><h3>Последние действия</h3>${recent.length ? `<div class="detail-list">${recent.map((item) => `<div class="detail-line"><strong>${escapeHtml(item.text)}</strong><span class="secondary-copy">${dateTime(item.at)}</span></div>`).join("")}</div>` : `<p class="detail-empty">Действий пока нет.</p>`}</section><section class="detail-block detail-block-wide"><h3>Аккаунт</h3><div class="detail-actions">${accountActions(student)}</div></section></div>`;
+      const overview = progressHub.overview || {};
+      const recommendations = progressHub.recommendations || [];
+      pane.innerHTML = `<div class="student-detail-grid"><section class="detail-block"><h3>Прогресс</h3><p><strong>${overview.overallPercent ?? 0}%</strong> общий результат</p><p><strong>${overview.firstPartAverage ?? "—"}${overview.firstPartAverage === null ? "" : "%"}</strong> первая часть</p><p><strong>${overview.secondPartAverage ?? "—"}${overview.secondPartAverage === null ? "" : "%"}</strong> вторая часть</p><p><strong>${overview.activeErrors ?? 0}</strong> активных ошибок</p><p><strong>${waiting}</strong> работ ждут проверки</p></section><section class="detail-block"><h3>Сейчас в плане</h3><p><strong>${studyPlan.nextLesson ? escapeHtml(topicName(studyPlan.nextLesson.topicId)) : "Тема не определена"}</strong></p><p>Следующее занятие: ${studyPlan.nextLesson ? dateOnly(studyPlan.nextLesson.scheduledDate) : "не запланировано"}</p></section><section class="detail-block detail-block-wide"><h3>Рекомендации</h3><div class="admin-recommendation-list">${recommendations.length ? recommendations.map((item) => `<p class="${item.status === "completed" ? "is-completed" : ""}"><span>${dateTime(item.createdAt)}</span>${escapeHtml(item.body)}</p>`).join("") : '<p class="detail-empty">Рекомендаций пока нет.</p>'}</div><div class="admin-recommendation-form"><label>Новая рекомендация<textarea maxlength="4000" data-new-recommendation placeholder="Что повторить или выполнить"></textarea></label><label>Связать с темой<select data-recommendation-topic><option value="">Без ссылки</option>${courseTopics.map((topic) => `<option value="${escapeHtml(topic.id)}">${escapeHtml(topicName(topic.id))}</option>`).join("")}</select></label><button class="primary-button" type="button" data-save-recommendation="${student.id}">Добавить</button><span class="form-message" data-recommendation-message></span></div></section><section class="detail-block detail-block-wide"><h3>Последние действия</h3>${recent.length ? `<div class="detail-list">${recent.map((item) => `<div class="detail-line"><strong>${escapeHtml(item.text)}</strong><span class="secondary-copy">${dateTime(item.at)}</span></div>`).join("")}</div>` : `<p class="detail-empty">Действий пока нет.</p>`}</section><section class="detail-block detail-block-wide"><h3>Аккаунт</h3><div class="detail-actions">${accountActions(student)}</div></section></div>`;
       return;
     }
     if (name === "plan") {
@@ -491,7 +538,13 @@
     studentBrowse.hidden = true;
     studentDetail.hidden = false;
     studentDetail.innerHTML = `<div class="table-state">Загружаем карточку ученика…</div>`;
-    try { renderStudentDetail(await api(`/students/${id}/details`)); }
+    try {
+      const [details, progressHub] = await Promise.all([
+        api(`/students/${id}/details`),
+        api(`/students/${id}/progress-hub`),
+      ]);
+      renderStudentDetail({ ...details, progressHub });
+    }
     catch (error) { studentDetail.innerHTML = `<div class="table-state">${escapeHtml(error.message)}</div>`; }
   }
 
@@ -900,6 +953,60 @@
       button.textContent = "Сохранить тест";
     }
   });
+  async function handleWorkReview(event, status, onSaved) {
+    const add = event.target.closest("[data-add-review-error]");
+    if (add) {
+      const list = add.closest(".review-errors").querySelector("[data-review-error-list]");
+      list.insertAdjacentHTML("beforeend", reviewErrorRowMarkup());
+      list.lastElementChild.querySelector("[data-review-error-title]").focus();
+      return true;
+    }
+    const remove = event.target.closest("[data-remove-review-error]");
+    if (remove) {
+      const headingButton = remove.closest(".review-errors").querySelector("[data-add-review-error]");
+      remove.closest("[data-review-error-row]").remove();
+      headingButton.focus();
+      return true;
+    }
+    const button = event.target.closest("[data-save-review]");
+    if (!button) return false;
+    const row = button.closest("[data-submission]");
+    const [type, id] = row.dataset.submission.split(":");
+    button.disabled = true;
+    status.textContent = "";
+    try {
+      const scoreInput = row.querySelector("[data-review-score]");
+      const errors = [...row.querySelectorAll("[data-review-error-row]")].map((errorRow) => {
+        const title = errorRow.querySelector("[data-review-error-title]").value.trim();
+        const task = errorRow.querySelector("[data-review-error-task]").value;
+        return title ? {
+          egeTaskNumber: task ? Number(task) : null,
+          title,
+          comment: errorRow.querySelector("[data-review-error-comment]").value.trim(),
+        } : null;
+      }).filter(Boolean);
+      await api(`/submissions/${type}/${id}/review`, { method: "PATCH", body: JSON.stringify({
+        status: row.querySelector("[data-review-status]").value,
+        teacherComment: row.querySelector("[data-review-comment]").value,
+        fileRevision: Number(row.dataset.fileRevision),
+        ...(scoreInput ? { scorePercent: scoreInput.value === "" ? null : Number(scoreInput.value), errors } : {}),
+      }) });
+      await onSaved(row.dataset.submission);
+    } catch (error) {
+      status.textContent = error.message;
+      button.disabled = false;
+    }
+    return true;
+  }
+
+  async function refreshWorkLists() {
+    students = (await api("/students")).students;
+    await reloadInbox();
+    renderStudents();
+    renderSettings();
+    updateFilterOptions();
+  }
+
   inboxList.addEventListener("click", async (event) => {
     const attemptButton = event.target.closest("[data-open-inbox-attempt]");
     if (attemptButton) {
@@ -930,17 +1037,10 @@
       await openAdminConversation(type, id);
       return;
     }
-    const button = event.target.closest("[data-save-review]"); if (!button) return;
-    const row = button.closest("[data-submission]");
-    const [type, id] = row.dataset.submission.split(":");
-    button.disabled = true; inboxMessage.textContent = "";
-    try {
-      await api(`/submissions/${type}/${id}/review`, { method: "PATCH", body: JSON.stringify({ status: row.querySelector("[data-review-status]").value, teacherComment: row.querySelector("[data-review-comment]").value }) });
-      students = (await api("/students")).students;
-      await reloadInbox();
-      renderStudents(); renderSettings(); updateFilterOptions();
+    await handleWorkReview(event, inboxMessage, async () => {
+      await refreshWorkLists();
       inboxMessage.textContent = "Проверка сохранена.";
-    } catch (error) { inboxMessage.textContent = error.message; button.disabled = false; }
+    });
   });
   studentList.addEventListener("click", (event) => { const button = event.target.closest("[data-open-student]"); if (button) openStudent(button.dataset.openStudent); });
   studentDetail.addEventListener("click", async (event) => {
@@ -958,8 +1058,39 @@
       await openAdminConversation(type, id);
       return;
     }
+    const workReview = event.target.closest(".detail-work-review");
+    if (workReview) {
+      await handleWorkReview(event, workReview.querySelector("[data-work-review-message]"), async (key) => {
+        const studentId = activeStudentDetails.student.id;
+        await refreshWorkLists();
+        await openStudent(studentId);
+        const updated = studentDetail.querySelector(`.detail-work-review[data-submission="${CSS.escape(key)}"]`);
+        if (updated) {
+          updated.open = true;
+          updated.querySelector("[data-work-review-message]").textContent = "Проверка сохранена.";
+        }
+      });
+      return;
+    }
     if (event.target.closest("[data-back-to-attempts]")) { renderStudentPane("tests"); return; }
     const planButton = event.target.closest("[data-open-study-plan]"); if (planButton) { const student = students.find((item) => item.id === planButton.dataset.openStudyPlan); if (student) openStudyPlan(student); return; }
+    const recommendationButton = event.target.closest("[data-save-recommendation]");
+    if (recommendationButton) {
+      const text = studentDetail.querySelector("[data-new-recommendation]").value.trim();
+      const topicId = studentDetail.querySelector("[data-recommendation-topic]").value;
+      const status = studentDetail.querySelector("[data-recommendation-message]");
+      if (!text) { status.textContent = "Введите текст рекомендации."; return; }
+      recommendationButton.disabled = true;
+      status.textContent = "Сохраняем…";
+      try {
+        await api(`/students/${recommendationButton.dataset.saveRecommendation}/recommendations`, { method: "POST", body: JSON.stringify({ body: text, ...(topicId ? { entityType: "topic", entityKey: topicId } : {}) }) });
+        await openStudent(recommendationButton.dataset.saveRecommendation);
+      } catch (error) {
+        status.textContent = error.message;
+        recommendationButton.disabled = false;
+      }
+      return;
+    }
     const accountButton = event.target.closest("[data-account-action]"); if (accountButton) performAccountAction(accountButton);
   });
   studentDetail.addEventListener("submit", async (event) => {

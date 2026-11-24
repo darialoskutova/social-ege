@@ -31,6 +31,7 @@ function poolFixture(users) {
   const state = {
     users, sessions: new Map(), mocks: [], homework: [], homeworkFiles: [], progress: new Map(),
     audits: [], conversationThreads: [], conversationMessages: [],
+    reviewScores: new Map(), learningErrors: [],
     nextMockId: 1, nextHomeworkId: 1, nextHomeworkFileId: 1,
     nextConversationThreadId: 1, nextConversationMessageId: 1,
   };
@@ -222,11 +223,11 @@ function poolFixture(users) {
         return { ...row, login: user.login, display_name: user.display_name };
       }) };
     }
-    if (normalized.startsWith("SELECT teacher_comment FROM mock_submissions")) {
-      return { rows: state.mocks.filter((row) => String(row.id) === String(values[0])).map((row) => ({ teacher_comment: row.teacher_comment })) };
+    if (normalized.startsWith("SELECT teacher_comment, file_revision FROM mock_submissions")) {
+      return { rows: state.mocks.filter((row) => String(row.id) === String(values[0])).map((row) => ({ ...row })) };
     }
-    if (normalized.startsWith("SELECT teacher_comment FROM homework_submissions")) {
-      return { rows: state.homework.filter((row) => String(row.id) === String(values[0])).map((row) => ({ teacher_comment: row.teacher_comment })) };
+    if (normalized.startsWith("SELECT teacher_comment, file_revision FROM homework_submissions")) {
+      return { rows: state.homework.filter((row) => String(row.id) === String(values[0])).map((row) => ({ ...row })) };
     }
     if (normalized.startsWith("UPDATE mock_submissions SET status = $2")) {
       const row = state.mocks.find((item) => String(item.id) === String(values[0]));
@@ -238,7 +239,15 @@ function poolFixture(users) {
       const row = state.homework.find((item) => String(item.id) === String(values[0]));
       if (!row) return { rows: [] };
       Object.assign(row, { status: values[1], teacher_comment: values[2], teacher_seen_revision: row.file_revision, reviewed_by: String(values[3]), reviewed_at: new Date(), updated_at: new Date() });
-      return { rows: [{ user_id: row.user_id, file_revision: row.file_revision }] };
+      return { rows: [{ user_id: row.user_id, file_revision: row.file_revision, topic_key: row.topic_key }] };
+    }
+    if (normalized.startsWith("INSERT INTO homework_review_scores")) {
+      state.reviewScores.set(`${values[0]}:${values[1]}`, values[2]);
+      return { rows: [] };
+    }
+    if (normalized.startsWith("INSERT INTO learning_errors")) {
+      state.learningErrors.push(values);
+      return { rows: [] };
     }
     if (normalized.startsWith("INSERT INTO audit_log")) {
       state.audits.push({ sql: normalized, values });
@@ -447,7 +456,10 @@ test("secure homework and mock uploads store real files with owner/admin access"
 
     const homeworkNeedsRevision = await fetch(`${server.baseUrl}/api/admin/submissions/homework/${homeworkPayload.submission.id}/review`, {
       method: "PATCH", headers: { origin: ORIGIN, cookie: admin, "content-type": "application/json" },
-      body: JSON.stringify({ status: "needs_revision", teacherComment: "Добавьте второй пример" }),
+      body: JSON.stringify({
+        status: "needs_revision", teacherComment: "Добавьте второй пример", fileRevision: 1, scorePercent: 55,
+        errors: [{ egeTaskNumber: 19, title: "Не хватает примера" }, { title: "Раскройте связь с условием" }],
+      }),
     });
     assert.equal(homeworkNeedsRevision.status, 200);
     const homeworkCorrection = await upload(server, "/api/learning/homework-submissions/file", studentA, Buffer.concat([PDF, Buffer.from("homework revision")]), {
@@ -467,6 +479,22 @@ test("secure homework and mock uploads store real files with owner/admin access"
     const inboxPayload = await inbox.json();
     assert.ok(inboxPayload.submissions.some((item) => item.type === "homework" && item.studentLogin === "student_a"));
     assert.equal((await fetch(`${server.baseUrl}/api/admin/inbox`, { headers: { cookie: studentA } })).status, 403);
+
+    const review = (cookie, fileRevision, scorePercent) => fetch(`${server.baseUrl}/api/admin/submissions/homework/${homeworkPayload.submission.id}/review`, {
+      method: "PATCH", headers: { origin: ORIGIN, cookie, "content-type": "application/json" },
+      body: JSON.stringify({ status: "accepted", fileRevision, scorePercent }),
+    });
+    assert.equal((await review(studentA, 2, 85)).status, 403);
+    assert.equal((await review(admin, 1, 85)).status, 409);
+    assert.equal(pool.state.homework[0].status, "submitted");
+    assert.equal((await review(admin, 2, 85)).status, 200);
+    assert.deepEqual([...pool.state.reviewScores], [
+      [`${homeworkPayload.submission.id}:1`, 55], [`${homeworkPayload.submission.id}:2`, 85],
+    ]);
+    assert.deepEqual(pool.state.learningErrors.map((values) => [values[0], values[3], values[5]]), [
+      ["1", "pol29", "Не хватает примера"], ["1", "pol29", "Раскройте связь с условием"],
+    ]);
+
   } finally {
     await server.close();
     fs.rmSync(directory, { recursive: true, force: true });

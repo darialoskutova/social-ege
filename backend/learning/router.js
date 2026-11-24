@@ -1,16 +1,19 @@
 "use strict";
 
+const fs = require("node:fs");
 const express = require("express");
 const { z } = require("zod");
 const {
   requireAllowedOrigin,
   requireAuth,
+  requireRole,
   requireSecureTransport,
 } = require("../auth/middleware");
 const { asyncHandler } = require("../lib/async-handler");
 const { HttpError } = require("../lib/http-error");
 const {
   decodeHeader,
+  downloadNameHeader,
   readUploadConfig,
   receiveUpload,
   removeStoredFile,
@@ -23,6 +26,7 @@ const { findTopic } = require("../study-plan/course-catalog");
 const defaultMaterialService = require("../materials/service");
 const { readMaterialConfig } = require("../materials/service");
 const defaultReferenceService = require("../reference/service");
+const progressHubService = require("../progress-hub/service");
 const conversationService = require("../conversations/service");
 const {
   optionalMessageText,
@@ -95,6 +99,15 @@ const referenceQuery = z.string().trim().min(2).max(120);
 const referenceMode = z.enum(["terms", "plans"]);
 const referenceId = z.string().regex(/^(?:term|plan)-[a-f0-9]{16}$/);
 const homeworkFileRevision = z.string().regex(/^[1-9]\d{0,8}$/).transform(Number);
+const numericId = z.string().regex(/^[1-9]\d{0,18}$/);
+const errorStatusSchema = z.object({ status: z.enum(["active", "resolved"]) }).strict();
+const recommendationStatusSchema = z.object({ status: z.enum(["active", "completed"]) }).strict();
+const oralStatusSchema = z.object({ status: z.enum(["known", "repeat"]).nullable() }).strict();
+const oralQuestionId = z.string().regex(/^oral-[a-z]{3}-\d{2}-\d{2}$/);
+const oralSectionId = z.enum(["sociology", "economics", "politics"]);
+const favoriteType = z.enum(["material", "term", "plan", "oral_question"]);
+const favoriteKey = z.string().trim().min(1).max(240);
+const favoriteSchema = z.object({ entityType: favoriteType, entityKey: favoriteKey }).strict();
 const MAX_HOMEWORK_FILES = 10;
 
 function parse(schema, value) {
@@ -233,6 +246,10 @@ function serializeHomework(row, user, fileRows = []) {
     files,
     studentComment: row.student_comment,
     teacherComment: row.teacher_comment,
+    reviewScorePercent: row.review_score_percent === null || row.review_score_percent === undefined
+      ? null : Number(row.review_score_percent),
+    reviewScoredRevision: row.review_scored_revision === null || row.review_scored_revision === undefined
+      ? null : Number(row.review_scored_revision),
     status: statuses[row.status] || "Отправлено",
     statusCode: row.status,
     createdAt: row.submitted_at,
@@ -367,6 +384,73 @@ function createLearningRouter(
     if (!parsed.success) throw new HttpError(404, "material_not_found", "Материал не найден");
     const material = await materialService.findFile(pool, parsed.data, { publishedOnly: true });
     await materialService.sendFile(res, materialConfig, material);
+  }));
+
+  router.get("/progress-hub", asyncHandler(async (req, res) => {
+    const userId = req.auth.user.id;
+    const [overview, errors, recommendations, oral, favorites] = await Promise.all([
+      progressHubService.getOverview(pool, userId),
+      progressHubService.getErrors(pool, userId),
+      progressHubService.getRecommendations(pool, userId),
+      progressHubService.getOralReview(pool, userId),
+      progressHubService.favoriteDetails(pool, userId, materialService, referenceService),
+    ]);
+    res.json({ overview, errors, recommendations, oral, favorites });
+  }));
+
+  router.patch("/progress-hub/errors/:errorId", asyncHandler(async (req, res) => {
+    const id = parse(numericId, req.params.errorId);
+    const data = parse(errorStatusSchema, req.body);
+    const error = await progressHubService.setErrorStatus(pool, req.auth.user.id, id, data.status);
+    res.json({ error });
+  }));
+
+  router.patch("/progress-hub/recommendations/:recommendationId", asyncHandler(async (req, res) => {
+    const id = parse(numericId, req.params.recommendationId);
+    const data = parse(recommendationStatusSchema, req.body);
+    const recommendation = await progressHubService.setRecommendationStatus(
+      pool, req.auth.user.id, id, data.status,
+    );
+    res.json({ recommendation });
+  }));
+
+  router.put("/progress-hub/oral/:questionId", asyncHandler(async (req, res) => {
+    const questionId = parse(oralQuestionId, req.params.questionId);
+    const data = parse(oralStatusSchema, req.body);
+    const result = await progressHubService.setOralStatus(pool, req.auth.user.id, questionId, data.status);
+    res.json(result);
+  }));
+
+  router.get("/progress-hub/oral/files/:sectionId", requireRole("student"), asyncHandler(async (req, res) => {
+    const source = progressHubService.oralSource(parse(oralSectionId, req.params.sectionId));
+    res.set({
+      "Cache-Control": "private, no-store",
+      "Content-Type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "Content-Length": String(source.sizeBytes),
+      "Content-Disposition": downloadNameHeader(source.filename),
+      "X-Content-Type-Options": "nosniff",
+    });
+    await new Promise((resolve, reject) => {
+      const stream = fs.createReadStream(source.path);
+      stream.once("error", reject);
+      stream.once("end", resolve);
+      stream.pipe(res);
+    });
+  }));
+
+  router.post("/progress-hub/favorites", asyncHandler(async (req, res) => {
+    const data = parse(favoriteSchema, req.body);
+    await progressHubService.addFavorite(
+      pool, req.auth.user.id, data.entityType, data.entityKey, materialService, referenceService,
+    );
+    res.status(201).json({ saved: true });
+  }));
+
+  router.delete("/progress-hub/favorites/:entityType/:entityKey", asyncHandler(async (req, res) => {
+    const type = parse(favoriteType, req.params.entityType);
+    const key = parse(favoriteKey, req.params.entityKey);
+    await progressHubService.removeFavorite(pool, req.auth.user.id, type, key);
+    res.status(204).end();
   }));
 
   router.get("/reference/search", asyncHandler(async (req, res) => {
@@ -534,6 +618,15 @@ function createLearningRouter(
         row = existing.rows[0];
       }
       if (!row) throw new HttpError(409, "attempt_conflict", "Попытка уже сохранена");
+      if (scored && inserted.rows[0]) {
+        await progressHubService.recordTestErrors(client, {
+          userId: req.auth.user.id,
+          attemptId: row.id,
+          topicId: data.topicId,
+          testId: data.testId,
+          scored,
+        });
+      }
       const progress = await markProgress(client, req.auth.user.id, data.topicId, { testCompleted: true });
       await client.query(
         "DELETE FROM test_drafts WHERE user_id = $1 AND test_key = $2",
@@ -560,6 +653,14 @@ function createLearningRouter(
     const { rows } = await pool.query(
       `SELECT id, topic_key, object_key, original_filename, mime_type, size_bytes,
               file_revision, student_comment, status, teacher_comment, submitted_at, updated_at,
+              (SELECT hs.score_percent
+                 FROM homework_review_scores AS hs
+                WHERE hs.submission_id = homework_submissions.id
+                ORDER BY hs.file_revision DESC, hs.reviewed_at DESC, hs.id DESC LIMIT 1) AS review_score_percent,
+              (SELECT hs.file_revision
+                 FROM homework_review_scores AS hs
+                WHERE hs.submission_id = homework_submissions.id
+                ORDER BY hs.file_revision DESC, hs.reviewed_at DESC, hs.id DESC LIMIT 1) AS review_scored_revision,
               COALESCE((
                 SELECT JSON_AGG(JSON_BUILD_OBJECT(
                   'id', f.id::TEXT,

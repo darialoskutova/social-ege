@@ -84,6 +84,7 @@ function memoryPool() {
       state.attempts.push(row);
       return { rows: [row] };
     }
+    if (normalized.startsWith("INSERT INTO learning_errors")) return { rows: [] };
     if (normalized.startsWith("SELECT id, topic_key, test_key") && normalized.includes("FROM test_attempts")) {
       return { rows: state.attempts.filter((row) => row.user_id === String(values[0])) };
     }

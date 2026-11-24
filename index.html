@@ -10800,7 +10800,7 @@
         }
     </style>
     <link rel="stylesheet" href="landing.css?v=20260925-full-header">
-    <link rel="stylesheet" href="cabinet.css?v=20261020-feedback-ui">
+    <link rel="stylesheet" href="cabinet.css?v=20261124-progress-hub">
 </head>
 <body>
 
@@ -11573,10 +11573,11 @@
 
                 <nav class="nav" aria-label="Основная навигация">
                     <button class="nav-button is-active" type="button" data-page="dashboard"><span class="nav-number">01</span><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20h-5v-6H9v6H4z"/></svg></span><span class="nav-label">Главная</span></button>
-                    <button class="nav-button" type="button" data-page="subjects"><span class="nav-number">02</span><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h6.5c1.2 0 1.5.6 1.5 1.5v13c0-1.2-.7-2-2-2H4zM20 5.5h-6.5c-1.2 0-1.5.6-1.5 1.5v13c0-1.2.7-2 2-2h6z"/></svg></span><span class="nav-label">Все темы</span></button>
-                    <button class="nav-button" type="button" data-page="works"><span class="nav-number">03</span><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h9l3 3V21H6zM15 3.5v4h4M9 12h6M9 16h6"/></svg></span><span class="nav-label">Мои работы <span class="conversation-nav-count" data-conversation-unread-count hidden>0</span></span></button>
-                    <button class="nav-button" type="button" data-page="knowledge"><span class="nav-number">04</span><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h6.5c1.2 0 1.5.6 1.5 1.5v12c0-1.2-.7-2-2-2H4zM12 7c0-.9.3-1.5 1.5-1.5H20V17h-6c-1.3 0-2 .8-2 2zM8 9h1M15 9h2M15 12h2"/></svg></span><span class="nav-label">Признаки и планы</span></button>
-                    <button class="nav-button" type="button" data-page="practice"><span class="nav-number">05</span><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.3 4.7 5.2.8-3.8 3.7.9 5.3-4.6-2.5L7.4 17l.9-5.3-3.8-3.7 5.2-.8z"/></svg></span><span class="nav-label">Доп. практика</span></button>
+                    <button class="nav-button" type="button" data-page="progress"><span class="nav-number">02</span><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V9m7 10V5m7 14v-7M3 19h18"/></svg></span><span class="nav-label">Мой прогресс</span></button>
+                    <button class="nav-button" type="button" data-page="subjects"><span class="nav-number">03</span><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h6.5c1.2 0 1.5.6 1.5 1.5v13c0-1.2-.7-2-2-2H4zM20 5.5h-6.5c-1.2 0-1.5.6-1.5 1.5v13c0-1.2.7-2 2-2h6z"/></svg></span><span class="nav-label">Все темы</span></button>
+                    <button class="nav-button" type="button" data-page="works"><span class="nav-number">04</span><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h9l3 3V21H6zM15 3.5v4h4M9 12h6M9 16h6"/></svg></span><span class="nav-label">Мои работы <span class="conversation-nav-count" data-conversation-unread-count hidden>0</span></span></button>
+                    <button class="nav-button" type="button" data-page="knowledge"><span class="nav-number">05</span><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h6.5c1.2 0 1.5.6 1.5 1.5v12c0-1.2-.7-2-2-2H4zM12 7c0-.9.3-1.5 1.5-1.5H20V17h-6c-1.3 0-2 .8-2 2zM8 9h1M15 9h2M15 12h2"/></svg></span><span class="nav-label">Признаки и планы</span></button>
+                    <button class="nav-button" type="button" data-page="practice"><span class="nav-number">06</span><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.3 4.7 5.2.8-3.8 3.7.9 5.3-4.6-2.5L7.4 17l.9-5.3-3.8-3.7 5.2-.8z"/></svg></span><span class="nav-label">Доп. практика</span></button>
                 </nav>
 
                 <button class="theme-toggle" type="button" data-theme-toggle aria-label="Включить тёмную тему" title="Включить тёмную тему">
@@ -11682,6 +11683,69 @@
                                     <p id="slotAnswerText"></p>
                                 </div>
                             </div>
+                        </section>
+                    </section>
+
+                    <section class="page app-page progress-hub-page" id="progressPage" hidden>
+                        <header class="progress-hub-heading">
+                            <div><p class="eyebrow">Личный кабинет</p><h1>Мой прогресс</h1></div>
+                            <p>Результаты тестов, проверка второй части и материалы для повторения.</p>
+                        </header>
+                        <div class="progress-hub-tabs" role="tablist" aria-label="Разделы прогресса">
+                            <button class="is-active" type="button" role="tab" aria-selected="true" data-progress-tab="overview">Обзор</button>
+                            <button type="button" role="tab" aria-selected="false" data-progress-tab="errors">Журнал ошибок <span data-progress-count="errors" hidden></span></button>
+                            <button type="button" role="tab" aria-selected="false" data-progress-tab="recommendations">Рекомендации <span data-progress-count="recommendations" hidden></span></button>
+                            <button type="button" role="tab" aria-selected="false" data-progress-tab="oral">Устный зачёт</button>
+                            <button type="button" role="tab" aria-selected="false" data-progress-tab="favorites">Избранное</button>
+                        </div>
+
+                        <section class="progress-hub-panel" data-progress-panel="overview">
+                            <div class="progress-overview-primary">
+                                <div class="progress-overall" id="progressOverallDonut" style="--progress-value: 0deg"><div><strong id="progressOverallPercent">0%</strong><span>по курсу</span></div></div>
+                                <div><h2>Общий результат</h2><p id="progressFormulaText">Загружаем данные…</p></div>
+                            </div>
+                            <div class="progress-metric-grid" id="progressMetricGrid"></div>
+                            <section class="progress-section-block" aria-labelledby="progressSectionsTitle">
+                                <h2 id="progressSectionsTitle">По разделам</h2>
+                                <div class="progress-section-list" id="progressSectionList"></div>
+                            </section>
+                            <section class="progress-next-block" aria-labelledby="progressNextTitle">
+                                <h2 id="progressNextTitle">Дальше по плану</h2>
+                                <div class="progress-next-list" id="progressNextList"></div>
+                            </section>
+                        </section>
+
+                        <section class="progress-hub-panel" data-progress-panel="errors" hidden>
+                            <div class="progress-panel-heading"><div><h2>Журнал ошибок</h2><p>Ошибки из тестов и замечания по второй части.</p></div></div>
+                            <div class="progress-filter-row">
+                                <label>Статус<select id="progressErrorStatusFilter"><option value="active">Повторить</option><option value="resolved">Разобрано</option><option value="all">Все</option></select></label>
+                                <label>Раздел<select id="progressErrorSectionFilter"><option value="all">Все разделы</option><option value="human_society">Человек и общество</option><option value="social_relations">Социальные отношения</option><option value="economics">Экономика</option><option value="politics">Политика</option><option value="law">Право</option></select></label>
+                                <label>Тема<select id="progressErrorTopicFilter"><option value="all">Все темы</option></select></label>
+                                <label>Источник<select id="progressErrorSourceFilter"><option value="all">Все</option><option value="test">Первая часть</option><option value="homework">Вторая часть</option></select></label>
+                            </div>
+                            <div class="progress-error-list" id="progressErrorList"></div>
+                        </section>
+
+                        <section class="progress-hub-panel" data-progress-panel="recommendations" hidden>
+                            <div class="progress-panel-heading"><div><h2>Рекомендации</h2><p>Персональные задачи от преподавателя.</p></div><button class="button button--small button--light" type="button" id="progressContactTeacher">Написать преподавателю</button></div>
+                            <div class="progress-recommendation-list" id="progressRecommendationList"></div>
+                        </section>
+
+                        <section class="progress-hub-panel" data-progress-panel="oral" hidden>
+                            <div class="progress-panel-heading"><div><h2>Устный зачёт</h2><p>Подготовка к устному зачёту · <strong id="oralKnownCounter">0 из 142</strong> вопросов знаю.</p></div></div>
+                            <div class="oral-section-summary" id="oralSectionSummary"></div>
+                            <div class="oral-source-links" id="oralSourceLinks"></div>
+                            <div class="progress-filter-row">
+                                <label>Раздел<select id="oralSectionFilter"><option value="all">Все разделы</option><option value="sociology">Социология</option><option value="economics">Экономика</option><option value="politics">Политика</option></select></label>
+                                <label>Статус<select id="oralStatusFilter"><option value="all">Все вопросы</option><option value="repeat">Повторить</option><option value="known">Знаю</option><option value="unset">Не отмечено</option></select></label>
+                                <button class="button button--small button--light" id="oralRepeatOnly" type="button">Только то, что нужно повторить</button>
+                            </div>
+                            <div class="oral-topic-list" id="oralTopicList"></div>
+                        </section>
+
+                        <section class="progress-hub-panel" data-progress-panel="favorites" hidden>
+                            <div class="progress-panel-heading"><div><h2>Избранное</h2><p>Сохранённые материалы, признаки, планы и устные вопросы.</p></div></div>
+                            <div class="progress-favorites-list" id="progressFavoritesList"></div>
                         </section>
                     </section>
 
@@ -12220,7 +12284,7 @@
     <script src="data/test-image-transcriptions.js?v=20260930-1"></script>
     <script src="data/practice-games.js?v=20260904-2"></script>
     <script src="data/thematic-mocks.js?v=20271009-1"></script>
-    <script src="frontend-state.js?v=20261014-test-editor"></script>
+    <script src="frontend-state.js?v=20261124-progress-hub"></script>
     <script src="feedback-renderer.js?v=20261020-feedback-ui"></script>
     <script>
         const topics = window.EGE_COURSE_TOPICS || [];
@@ -12610,6 +12674,7 @@
         let referenceSearchResults = [];
         let currentReferenceEntry = null;
         let referenceSuggestTimer = null;
+        let activeProgressTab = "overview";
         let learningState = createEmptyLearningState();
 
         function createEmptyLearningState() {
@@ -12623,6 +12688,7 @@
                 unreadConversations: [],
                 materials: [],
                 materialsLoaded: false,
+                progressHub: { overview: null, errors: [], recommendations: [], oral: null, favorites: [] },
                 studyPlan: { plan: null, events: [], nextLesson: null, nextDeadline: null }
             };
         }
@@ -12755,6 +12821,7 @@
             requestAnimationFrame(scrollAppToTop);
 
             if (name === "dashboard") renderDashboardProgress();
+            if (name === "progress") renderProgressHub();
             if (name === "works") {
                 renderStudentWorks();
                 renderStudentMessages();
@@ -12804,9 +12871,9 @@
             const subtitle = material.subtitle
                 ? `<small>${escapeHtml(material.subtitle)}</small>`
                 : "";
-            return `<a class="library-file library-file--managed" href="${escapeHtml(material.downloadUrl)}" target="_blank" rel="noopener noreferrer">
+            return `<div class="library-file-wrap"><a class="library-file library-file--managed" href="${escapeHtml(material.downloadUrl)}" target="_blank" rel="noopener noreferrer">
                 <span><strong>${escapeHtml(material.title)}</strong>${subtitle}</span><b aria-hidden="true">↗</b>
-            </a>`;
+            </a>${favoriteButtonMarkup("material", material.id, material.title)}</div>`;
         }
 
         function renderManagedMaterialList(container, items) {
@@ -13729,12 +13796,20 @@
             const progress = learningState.progress[topic.id] || {};
             const testSubmitted = Boolean(test && progress.testCompletedAt);
             const homeworkSubmitted = Boolean(progress.homeworkSubmittedAt);
+            const scored = learningState.progressHub.overview?.topicProgress?.find((item) => item.topicId === topic.id);
+            const homeworkScorePercent = scored?.homeworkScorePercent ?? null;
+            const progressPercent = scored?.progressPercent ?? (testSubmitted ? 50 : 0);
 
             return {
                 test,
                 testSubmitted,
                 homeworkSubmitted,
-                completed: Number(testSubmitted) + Number(homeworkSubmitted)
+                homeworkScorePercent,
+                homeworkStatus: scored?.homeworkStatus || null,
+                homeworkRevision: scored?.homeworkRevision ?? null,
+                homeworkScoredRevision: scored?.homeworkScoredRevision ?? null,
+                progressPercent,
+                completed: progressPercent === 100 ? 2 : progressPercent > 0 ? 1 : 0
             };
         }
 
@@ -13746,9 +13821,9 @@
             const completedTopics = states.filter((state) => state.completed === 2).length;
             const submittedTests = states.filter((state) => state.testSubmitted).length;
             const submittedHomework = states.filter((state) => state.homeworkSubmitted).length;
-            const completedSteps = states.reduce((sum, state) => sum + state.completed, 0);
-            const possibleSteps = topics.length * 2;
-            const percent = possibleSteps ? Math.round((completedSteps / possibleSteps) * 100) : 0;
+            const totalProgress = states.reduce((sum, state) => sum + state.progressPercent, 0);
+            const percent = learningState.progressHub.overview?.overallPercent
+                ?? (states.length ? Math.round(totalProgress / states.length) : 0);
 
             donut.style.setProperty("--course-progress", `${percent * 3.6}deg`);
             document.getElementById("dashboardProgressPercent").textContent = `${percent}%`;
@@ -13953,7 +14028,7 @@
                 }
             ];
             const mood = moodByProgress[state.completed];
-            document.getElementById("topicProgressValue").textContent = `${state.completed} из 2`;
+            document.getElementById("topicProgressValue").textContent = `${state.progressPercent.toLocaleString("ru-RU")}%`;
             document.getElementById("topicProgressMessage").textContent = mood.message;
             document.getElementById("topicProgressMoodImage").src = mood.src;
             document.getElementById("topicProgressMoodImage").alt = mood.alt;
@@ -13968,8 +14043,16 @@
                 : state.test
                     ? "Не отправлен"
                     : "Пока не добавлен";
-            document.getElementById("topicHomeworkStep").textContent = state.homeworkSubmitted
-                ? "Прикреплено"
+            const currentHomeworkScore = state.homeworkScorePercent !== null
+                && state.homeworkRevision === state.homeworkScoredRevision;
+            document.getElementById("topicHomeworkStep").textContent = currentHomeworkScore
+                ? `${state.homeworkScorePercent}%`
+                : ["submitted", "in_review"].includes(state.homeworkStatus)
+                    ? state.homeworkScorePercent === null ? "На проверке" : `На проверке · предыдущая ${state.homeworkScorePercent}%`
+                    : ["accepted", "needs_revision"].includes(state.homeworkStatus)
+                        ? "Процент не выставлен"
+                : state.homeworkSubmitted
+                    ? "Прикреплено"
                 : currentTopic.homework
                     ? "Не прикреплено"
                     : "Пока не добавлено";
@@ -14083,6 +14166,7 @@
 
         function referenceEntryMarkup(entry) {
             const isPlan = Array.isArray(entry.points);
+            const favoriteType = isPlan ? "plan" : "term";
             const body = isPlan
                 ? `<ol class="reference-plan">${entry.points.map((point) => `<li value="${escapeHtml(point.number)}">
                     <div class="reference-item-line"><span>${escapeHtml(point.text)}</span>${point.required ? `<span class="reference-required">Обязательный пункт</span>` : ""}${referenceBadgesMarkup(point.sourceCodes)}</div>
@@ -14095,7 +14179,7 @@
             return `<article class="reference-entry">
                 <header class="reference-entry-head">
                     <div><p class="eyebrow">${escapeHtml(entry.priority || "Справочник")}</p><h2 tabindex="-1">${escapeHtml(entry.title)}</h2>${aliases}${entry.metadata ? `<p class="reference-metadata">${escapeHtml(entry.metadata)}</p>` : ""}</div>
-                    <button class="button button--small button--light" type="button" data-reference-copy>${isPlan ? "Скопировать план" : "Скопировать"}</button>
+                    <div class="reference-entry-actions">${favoriteButtonMarkup(favoriteType, entry.id, entry.title)}<button class="button button--small button--light" type="button" data-reference-copy>${isPlan ? "Скопировать план" : "Скопировать"}</button></div>
                 </header>
                 ${referenceContextMarkup(entry)}
                 ${body}
@@ -14285,8 +14369,351 @@
             if (!event.target.closest(".reference-query-wrap")) hideReferenceSuggestions();
         });
 
+        function isFavorite(entityType, entityKey) {
+            return (learningState.progressHub.favorites || []).some((item) => (
+                item.entityType === entityType && item.entityKey === String(entityKey)
+            ));
+        }
+
+        function favoriteButtonMarkup(entityType, entityKey, label = "") {
+            const active = isFavorite(entityType, String(entityKey));
+            return `<button class="favorite-button ${active ? "is-active" : ""}" type="button"
+                data-favorite data-favorite-type="${escapeHtml(entityType)}" data-favorite-key="${escapeHtml(entityKey)}"
+                aria-pressed="${active}" aria-label="${active ? "Убрать из избранного" : "Добавить в избранное"}: ${escapeHtml(label)}"><span aria-hidden="true">${active ? "★" : "☆"}</span></button>`;
+        }
+
+        async function refreshProgressHub() {
+            learningState.progressHub = await learningRequest("/progress-hub");
+            renderProgressHub();
+            applyMaterialCatalog();
+            if (currentReferenceEntry) {
+                const results = document.getElementById("referenceResults");
+                const related = referenceSearchResults.filter((item) => item.id !== currentReferenceEntry.id);
+                results.innerHTML = referenceEntryMarkup(currentReferenceEntry)
+                    + (related.length ? referenceChoicesMarkup(related, "Также найдено") : "");
+            }
+            renderDashboardProgress();
+            if (currentTopic) renderTopicProgress();
+        }
+
+        async function toggleFavorite(button) {
+            const entityType = button.dataset.favoriteType;
+            const entityKey = button.dataset.favoriteKey;
+            const active = button.getAttribute("aria-pressed") === "true";
+            button.disabled = true;
+            try {
+                if (active) {
+                    await learningRequest(`/progress-hub/favorites/${encodeURIComponent(entityType)}/${encodeURIComponent(entityKey)}`, { method: "DELETE" });
+                } else {
+                    await learningRequest("/progress-hub/favorites", { method: "POST", body: { entityType, entityKey } });
+                }
+                await refreshProgressHub();
+            } finally {
+                button.disabled = false;
+            }
+        }
+
+        function showProgressTab(name) {
+            activeProgressTab = name;
+            document.querySelectorAll("[data-progress-tab]").forEach((button) => {
+                const active = button.dataset.progressTab === name;
+                button.classList.toggle("is-active", active);
+                button.setAttribute("aria-selected", String(active));
+            });
+            document.querySelectorAll("[data-progress-panel]").forEach((panel) => {
+                panel.hidden = panel.dataset.progressPanel !== name;
+            });
+        }
+
+        function progressMetricMarkup(label, value, tab, note = "", errorSource = "") {
+            return `<button class="progress-metric" type="button" data-progress-open="${tab}"${errorSource ? ` data-error-source="${errorSource}"` : ""}><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong>${note ? `<small>${escapeHtml(note)}</small>` : ""}</button>`;
+        }
+
+        function pluralizeRu(value, one, few, many) {
+            const number = Math.abs(Number(value)) % 100;
+            const last = number % 10;
+            if (number > 10 && number < 20) return many;
+            if (last === 1) return one;
+            if (last >= 2 && last <= 4) return few;
+            return many;
+        }
+
+        function renderProgressOverview() {
+            const overview = learningState.progressHub.overview;
+            if (!overview) return;
+            document.getElementById("progressOverallPercent").textContent = `${overview.overallPercent}%`;
+            document.getElementById("progressOverallDonut").style.setProperty("--progress-value", `${overview.overallPercent * 3.6}deg`);
+            document.getElementById("progressFormulaText").textContent = overview.formula?.description || "";
+            const firstPart = overview.firstPartAverage === null ? "—" : `${overview.firstPartAverage}%`;
+            const secondPart = overview.secondPartAverage === null ? "—" : `${overview.secondPartAverage}%`;
+            document.getElementById("progressMetricGrid").innerHTML = [
+                progressMetricMarkup("Первая часть", firstPart, "errors", "средний актуальный результат", "test"),
+                progressMetricMarkup("Вторая часть", secondPart, "works", "средняя оценка преподавателя"),
+                progressMetricMarkup("Ошибки", String(overview.activeErrors), "errors", "нужно повторить", "all"),
+                progressMetricMarkup("Рекомендации", String(overview.activeRecommendations), "recommendations", "активные"),
+                progressMetricMarkup("Устный зачёт", `${overview.oralKnown} / ${overview.oralTotal}`, "oral", "отмечено «знаю»"),
+                progressMetricMarkup("Избранное", String(overview.favorites), "favorites", "сохранено")
+            ].join("");
+            document.getElementById("progressSectionList").innerHTML = (overview.sectionProgress || []).map((section) => `<div class="progress-section-row">
+                <div><strong>${escapeHtml(section.label)}</strong><span>${section.topicCount} тем</span></div>
+                <div class="progress-section-track"><i style="width:${Math.max(0, Math.min(100, section.percent))}%"></i></div><b>${section.percent}%</b>
+            </div>`).join("");
+            renderProgressNext();
+        }
+
+        function renderProgressNext() {
+            const recommendations = (learningState.progressHub.recommendations || []).filter((item) => item.status === "active");
+            const repeatedErrors = (learningState.progressHub.errors || []).filter((item) => item.status === "active" && item.occurrenceCount > 1);
+            const repeatQuestions = Object.values(learningState.progressHub.oral?.statuses || {}).filter((item) => item.status === "repeat").length;
+            const items = [
+                ...recommendations.map((item) => ({
+                    label: item.body,
+                    action: item.entityType === "topic" ? "Открыть тему" : "Рекомендации",
+                    attributes: item.entityType === "topic"
+                        ? `data-progress-topic="${escapeHtml(item.entityKey)}"`
+                        : 'data-progress-open="recommendations"'
+                })),
+                ...repeatedErrors.map((item) => ({
+                    label: `${item.title} · ошибка повторялась ${item.occurrenceCount} раза`,
+                    action: item.topicId ? "Повторить тему" : "Открыть журнал",
+                    attributes: item.topicId ? `data-progress-topic="${escapeHtml(item.topicId)}"` : 'data-progress-open="errors"'
+                })),
+                ...(repeatQuestions ? [{
+                    label: `${repeatQuestions} ${pluralizeRu(repeatQuestions, "вопрос", "вопроса", "вопросов")} устного зачёта нужно повторить`,
+                    action: "Повторить",
+                    attributes: 'data-progress-oral-repeat="true"'
+                }] : [])
+            ].slice(0, 5);
+            const container = document.getElementById("progressNextList");
+            container.innerHTML = items.length ? items.map((item) => `<div class="progress-next-row"><span>${escapeHtml(item.label)}</span><button class="button button--small button--light" type="button" ${item.attributes}>${escapeHtml(item.action)}</button></div>`).join("")
+                : '<p class="progress-empty">Активных задач пока нет.</p>';
+        }
+
+        function answerList(value) {
+            return Array.isArray(value) && value.length ? value.join(", ") : "Нет ответа";
+        }
+
+        function renderProgressErrors() {
+            const status = document.getElementById("progressErrorStatusFilter").value;
+            const section = document.getElementById("progressErrorSectionFilter").value;
+            const source = document.getElementById("progressErrorSourceFilter").value;
+            const topicSelect = document.getElementById("progressErrorTopicFilter");
+            const previousTopic = topicSelect.value;
+            const topicOptions = [...new Map((learningState.progressHub.errors || [])
+                .filter((item) => section === "all" || item.sectionId === section)
+                .map((item) => [item.topicId, item.topicTitle])).entries()]
+                .sort((left, right) => left[1].localeCompare(right[1], "ru"));
+            topicSelect.innerHTML = '<option value="all">Все темы</option>' + topicOptions.map(([id, title]) => `<option value="${escapeHtml(id)}">${escapeHtml(title)}</option>`).join("");
+            topicSelect.value = topicOptions.some(([id]) => id === previousTopic) ? previousTopic : "all";
+            const topic = topicSelect.value;
+            const items = (learningState.progressHub.errors || []).filter((item) => (
+                (status === "all" || item.status === status)
+                && (section === "all" || item.sectionId === section)
+                && (topic === "all" || item.topicId === topic)
+                && (source === "all" || item.sourceType === source)
+            ));
+            const container = document.getElementById("progressErrorList");
+            if (!items.length) {
+                container.innerHTML = '<p class="progress-empty">По выбранным фильтрам записей нет.</p>';
+                return;
+            }
+            container.innerHTML = items.map((item) => `<article class="progress-error-item ${item.status === "resolved" ? "is-resolved" : ""}">
+                <header><div><span>${item.sourceType === "test" ? "Тест" : "Вторая часть"}${item.egeTaskNumber ? ` · задание ${item.egeTaskNumber}` : ""}</span><h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.topicTitle)}</p></div><b>${item.occurrenceCount > 1 ? `Повторялось ${item.occurrenceCount} раза` : ""}</b></header>
+                ${item.question ? `<p class="progress-error-question">${escapeHtml(item.question)}</p>` : ""}
+                ${item.sourceType === "test" ? `<dl><div><dt>Ваш ответ</dt><dd>${escapeHtml(answerList(item.studentAnswer))}</dd></div><div><dt>Верный ответ</dt><dd>${escapeHtml(answerList(item.correctAnswer))}</dd></div></dl>` : ""}
+                ${item.teacherComment ? `<p class="progress-error-comment"><strong>Комментарий:</strong> ${escapeHtml(item.teacherComment)}</p>` : ""}
+                <footer><time>${formatDate(item.lastSeenAt)}</time><div class="progress-error-actions">${item.topicId ? `<button class="button button--small button--light" type="button" data-progress-topic="${escapeHtml(item.topicId)}">Повторить тему</button>` : ""}<button class="button button--small button--light" type="button" data-error-status="${item.id}" data-next-status="${item.status === "resolved" ? "active" : "resolved"}">${item.status === "resolved" ? "Вернуть к повторению" : "Отметить как разобранную"}</button></div></footer>
+            </article>`).join("");
+        }
+
+        function renderRecommendations() {
+            const items = learningState.progressHub.recommendations || [];
+            const container = document.getElementById("progressRecommendationList");
+            if (!items.length) {
+                container.innerHTML = '<p class="progress-empty">Новых рекомендаций пока нет.</p>';
+                return;
+            }
+            container.innerHTML = items.map((item) => `<article class="progress-recommendation ${item.status === "completed" ? "is-completed" : ""}">
+                <div><span>${formatDate(item.createdAt)} · ${escapeHtml(item.author)} · ${item.status === "completed" ? "Выполнено" : "Актуально"}</span><p>${escapeHtml(item.body)}</p></div>
+                <div class="progress-recommendation-actions">${item.entityType === "topic" ? `<button class="button button--small button--light" type="button" data-recommendation-topic="${escapeHtml(item.entityKey)}">Открыть тему</button>` : ""}<button class="button button--small button--light" type="button" data-recommendation-status="${item.id}" data-next-status="${item.status === "completed" ? "active" : "completed"}">${item.status === "completed" ? "Вернуть в актуальные" : "Отметить выполненной"}</button></div>
+            </article>`).join("");
+        }
+
+        function oralStatus(questionId) {
+            return learningState.progressHub.oral?.statuses?.[questionId]?.status || null;
+        }
+
+        function renderOralReview() {
+            const oral = learningState.progressHub.oral;
+            if (!oral) return;
+            const known = Object.values(oral.statuses || {}).filter((item) => item.status === "known").length;
+            document.getElementById("oralKnownCounter").textContent = `${known} из ${oral.questionCount}`;
+            document.getElementById("oralSectionSummary").innerHTML = oral.sources.map((source) => {
+                const questions = oral.questions.filter((question) => question.sectionId === source.sectionId);
+                const knownCount = questions.filter((question) => oralStatus(question.id) === "known").length;
+                const repeatCount = questions.filter((question) => oralStatus(question.id) === "repeat").length;
+                return `<button type="button" data-oral-section-summary="${escapeHtml(source.sectionId)}"><strong>${escapeHtml(source.label)}</strong><span>Знаю: ${knownCount} / ${questions.length}</span><small>Повторить: ${repeatCount}</small></button>`;
+            }).join("");
+            document.getElementById("oralSourceLinks").innerHTML = oral.sources.map((source) => `<a href="${escapeHtml(source.downloadUrl)}"><span><strong>${escapeHtml(source.label)}</strong><small>${source.questionCount} вопросов · DOCX</small></span><b>Скачать</b></a>`).join("");
+            const section = document.getElementById("oralSectionFilter").value;
+            const status = document.getElementById("oralStatusFilter").value;
+            const questionsById = new Map(oral.questions.map((question) => [question.id, question]));
+            const oralTopics = oral.topics.filter((topic) => section === "all" || topic.sectionId === section).map((topic) => ({
+                ...topic,
+                questions: topic.questionIds.map((id) => questionsById.get(id)).filter(Boolean).filter((question) => {
+                    const value = oralStatus(question.id);
+                    return status === "all" || (status === "unset" ? !value : value === status);
+                })
+            })).filter((topic) => topic.questions.length);
+            const container = document.getElementById("oralTopicList");
+            const expanded = new Set([...container.querySelectorAll("details[open]")].map((element) => element.dataset.oralTopic));
+            if (!oralTopics.length) {
+                container.innerHTML = '<p class="progress-empty">По выбранным фильтрам вопросов нет.</p>';
+                return;
+            }
+            container.innerHTML = oralTopics.map((topic) => `<details class="oral-topic" data-oral-topic="${escapeHtml(topic.id)}"${expanded.has(topic.id) ? " open" : ""}><summary><span>Тема ${topic.lesson}. ${escapeHtml(topic.title)}</span><b>${topic.questions.length}</b></summary><div>
+                ${topic.questions.map((question) => {
+                    const value = oralStatus(question.id);
+                    return `<article class="oral-question"><p>${escapeHtml(question.question)}</p><div class="oral-question-actions">
+                        <button class="oral-status-button ${value === "known" ? "is-active" : ""}" type="button" data-oral-status="${question.id}" data-status="known" aria-pressed="${value === "known"}">Знаю</button>
+                        <button class="oral-status-button ${value === "repeat" ? "is-active" : ""}" type="button" data-oral-status="${question.id}" data-status="repeat" aria-pressed="${value === "repeat"}">Повторить</button>
+                        ${favoriteButtonMarkup("oral_question", question.id, question.question)}
+                    </div></article>`;
+                }).join("")}</div></details>`).join("");
+        }
+
+        function renderFavorites() {
+            const items = learningState.progressHub.favorites || [];
+            const container = document.getElementById("progressFavoritesList");
+            if (!items.length) {
+                container.innerHTML = '<p class="progress-empty">Здесь появятся материалы, отмеченные звездой.</p>';
+                return;
+            }
+            const labels = { material: "Материалы", term: "Признаки", plan: "Планы", oral_question: "Устный зачёт" };
+            container.innerHTML = Object.entries(labels).map(([type, label]) => {
+                const group = items.filter((item) => item.entityType === type);
+                if (!group.length) return "";
+                return `<section class="favorite-group"><h3>${label}</h3><div>${group.map((item) => `<article class="favorite-row"><div><strong>${escapeHtml(item.title)}</strong><span>${escapeHtml(item.subtitle || "")}</span></div><div>
+                    ${item.href ? `<a class="button button--small button--light" href="${escapeHtml(item.href)}">Открыть</a>` : `<button class="button button--small button--light" type="button" data-open-favorite="${escapeHtml(type)}" data-favorite-key="${escapeHtml(item.entityKey)}">Открыть</button>`}
+                    <button class="favorite-remove" type="button" data-favorite data-favorite-type="${escapeHtml(type)}" data-favorite-key="${escapeHtml(item.entityKey)}" aria-pressed="true">Убрать</button>
+                </div></article>`).join("")}</div></section>`;
+            }).join("");
+        }
+
+        function renderProgressHub() {
+            renderProgressOverview();
+            renderProgressErrors();
+            renderRecommendations();
+            renderOralReview();
+            renderFavorites();
+            const overview = learningState.progressHub.overview;
+            [["errors", overview?.activeErrors], ["recommendations", overview?.activeRecommendations]].forEach(([name, count]) => {
+                const badge = document.querySelector(`[data-progress-count="${name}"]`);
+                badge.hidden = !count;
+                badge.textContent = count || "";
+            });
+            showProgressTab(activeProgressTab);
+        }
+
+        document.querySelectorAll("[data-progress-tab]").forEach((button) => {
+            button.addEventListener("click", () => showProgressTab(button.dataset.progressTab));
+        });
+        document.querySelectorAll("#progressErrorStatusFilter, #progressErrorSectionFilter, #progressErrorTopicFilter, #progressErrorSourceFilter").forEach((select) => select.addEventListener("change", renderProgressErrors));
+        document.querySelectorAll("#oralSectionFilter, #oralStatusFilter").forEach((select) => select.addEventListener("change", renderOralReview));
+        document.getElementById("oralRepeatOnly").addEventListener("click", () => {
+            document.getElementById("oralStatusFilter").value = "repeat";
+            renderOralReview();
+        });
+        document.getElementById("progressPage").addEventListener("click", async (event) => {
+            const open = event.target.closest("[data-progress-open]");
+            if (open) {
+                if (open.dataset.progressOpen === "works") return showPage("works");
+                if (open.dataset.errorSource) {
+                    document.getElementById("progressErrorSourceFilter").value = open.dataset.errorSource;
+                    document.getElementById("progressErrorStatusFilter").value = open.dataset.errorSource === "all" ? "active" : "all";
+                    document.getElementById("progressErrorTopicFilter").value = "all";
+                    document.getElementById("progressErrorSectionFilter").value = "all";
+                    renderProgressErrors();
+                }
+                return showProgressTab(open.dataset.progressOpen);
+            }
+            const topicButton = event.target.closest("[data-progress-topic]");
+            if (topicButton) {
+                openTopic(topicButton.dataset.progressTopic);
+                return;
+            }
+            const repeatOral = event.target.closest("[data-progress-oral-repeat]");
+            if (repeatOral) {
+                showProgressTab("oral");
+                document.getElementById("oralStatusFilter").value = "repeat";
+                renderOralReview();
+                return;
+            }
+            const sectionSummary = event.target.closest("[data-oral-section-summary]");
+            if (sectionSummary) {
+                document.getElementById("oralSectionFilter").value = sectionSummary.dataset.oralSectionSummary;
+                renderOralReview();
+                return;
+            }
+            const errorButton = event.target.closest("[data-error-status]");
+            if (errorButton) {
+                await learningRequest(`/progress-hub/errors/${errorButton.dataset.errorStatus}`, { method: "PATCH", body: { status: errorButton.dataset.nextStatus } });
+                await refreshProgressHub();
+                return;
+            }
+            const recommendationButton = event.target.closest("[data-recommendation-status]");
+            if (recommendationButton) {
+                await learningRequest(`/progress-hub/recommendations/${recommendationButton.dataset.recommendationStatus}`, { method: "PATCH", body: { status: recommendationButton.dataset.nextStatus } });
+                await refreshProgressHub();
+                return;
+            }
+            const recommendationTopic = event.target.closest("[data-recommendation-topic]");
+            if (recommendationTopic) {
+                openTopic(recommendationTopic.dataset.recommendationTopic);
+                return;
+            }
+            const oralButton = event.target.closest("[data-oral-status]");
+            if (oralButton) {
+                const current = oralStatus(oralButton.dataset.oralStatus);
+                await learningRequest(`/progress-hub/oral/${oralButton.dataset.oralStatus}`, { method: "PUT", body: { status: current === oralButton.dataset.status ? null : oralButton.dataset.status } });
+                await refreshProgressHub();
+                return;
+            }
+            const favoriteOpen = event.target.closest("[data-open-favorite]");
+            if (favoriteOpen) {
+                if (["term", "plan"].includes(favoriteOpen.dataset.openFavorite)) {
+                    showPage("knowledge");
+                    setReferenceMode(favoriteOpen.dataset.openFavorite === "term" ? "terms" : "plans");
+                    await loadReferenceEntry(favoriteOpen.dataset.favoriteKey);
+                } else if (favoriteOpen.dataset.openFavorite === "oral_question") {
+                    showProgressTab("oral");
+                    document.getElementById("oralSectionFilter").value = "all";
+                    document.getElementById("oralStatusFilter").value = "all";
+                    renderOralReview();
+                    const question = document.querySelector(`[data-oral-status="${CSS.escape(favoriteOpen.dataset.favoriteKey)}"]`);
+                    if (question) {
+                        question.closest("details").open = true;
+                        question.focus();
+                        question.scrollIntoView({ block: "center" });
+                    }
+                }
+            }
+        });
+        document.getElementById("progressContactTeacher").addEventListener("click", () => {
+            showPage("works");
+            requestAnimationFrame(() => document.getElementById("teacherMessageForm")?.scrollIntoView({ behavior: "smooth", block: "center" }));
+        });
+        document.addEventListener("click", (event) => {
+            const favorite = event.target.closest("[data-favorite]");
+            if (favorite) {
+                event.preventDefault();
+                event.stopPropagation();
+                void toggleFavorite(favorite);
+            }
+        });
+
         function applyLearningPayloads(payloads) {
-            const [testsPayload, progressPayload, attemptsPayload, draftsPayload, homeworkPayload, mockPayload, messagesPayload, studyPlanPayload, materialsPayload, unreadPayload] = payloads;
+            const [testsPayload, progressPayload, attemptsPayload, draftsPayload, homeworkPayload, mockPayload, messagesPayload, studyPlanPayload, materialsPayload, unreadPayload, progressHubPayload] = payloads;
             testsByLesson.clear();
             (testsPayload.tests || []).forEach((test) => testsByLesson.set(Number(test.lesson), test));
             learningState = {
@@ -14302,6 +14729,7 @@
                 unreadConversations: unreadPayload.conversations || [],
                 materials: Array.isArray(materialsPayload.materials) ? materialsPayload.materials : [],
                 materialsLoaded: Array.isArray(materialsPayload.materials),
+                progressHub: progressHubPayload || { overview: null, errors: [], recommendations: [], oral: null, favorites: [] },
                 studyPlan: studyPlanPayload
             };
             applyMaterialCatalog();
@@ -14336,7 +14764,8 @@
                 learningRequest("/messages"),
                 learningRequest("/study-plan"),
                 learningRequest("/materials").catch(() => ({ materials: null })),
-                learningRequest("/conversations/unread").catch(() => ({ conversations: [], unreadCount: 0 }))
+                learningRequest("/conversations/unread").catch(() => ({ conversations: [], unreadCount: 0 })),
+                learningRequest("/progress-hub")
             ]);
             applyLearningPayloads(payloads);
         }
@@ -14451,6 +14880,7 @@
         function renderAuthenticatedCabinet() {
             renderTopics(currentSubject);
             renderDashboardProgress();
+            renderProgressHub();
             renderStudentWorks();
             renderStudentMessages();
         }
@@ -14675,6 +15105,7 @@
                         <div class="work-meta">${escapeHtml(homeworkFileNames(work))} · ${formatDate(work.createdAt)}</div>
                     </div>
                     <span class="status ${work.status === "Проверено" ? "status--checked" : ""}">${escapeHtml(work.status)}</span>
+                    <div class="work-score"><strong>Оценка второй части:</strong> ${work.reviewScorePercent === null ? (["accepted", "needs_revision"].includes(work.statusCode) ? "Процент не выставлен" : "На проверке") : work.reviewScoredRevision === work.fileRevision ? `${work.reviewScorePercent}%` : `На проверке · ${work.reviewScorePercent}% за редакцию ${work.reviewScoredRevision}`}</div>
                     ${work.teacherComment ? `<div class="teacher-comment"><strong class="feedback-heading">Комментарий Дарьи:</strong><div class="feedback-markdown">${feedbackRenderer.formatFeedbackMarkdown(work.teacherComment)}</div></div>` : ""}
                     <button class="button button--small button--light conversation-trigger ${conversationUnread("homework", work.id) ? "has-unread" : ""}" type="button"
                         data-open-conversation="homework:${work.id}" data-conversation-title="${escapeHtml(work.topicTitle)}"

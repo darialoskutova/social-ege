@@ -32,6 +32,7 @@ const {
 const { courseTopics, sectionRules } = require("../study-plan/course-catalog");
 const conversationService = require("../conversations/service");
 const inboxService = require("../inbox/service");
+const progressHubService = require("../progress-hub/service");
 const {
   optionalMessageText,
   readConversationAttachmentConfig,
@@ -88,7 +89,23 @@ const submissionTypeSchema = z.enum(["homework", "mock"]);
 const reviewSchema = z.object({
   status: z.enum(["in_review", "needs_revision", "accepted"]),
   teacherComment: z.string().trim().max(4000).default(""),
+  fileRevision: z.number().int().positive().optional(),
+  scorePercent: z.number().int().min(0).max(100).nullable().optional(),
+  errors: z.array(z.object({
+    egeTaskNumber: z.number().int().min(1).max(99).nullable().optional(),
+    title: z.string().trim().min(1).max(300),
+    comment: z.string().trim().max(4000).default(""),
+  }).strict()).max(20).default([]),
 }).strict();
+const recommendationSchema = z.object({
+  body: z.string().trim().min(1).max(4000),
+  entityType: z.literal("topic").nullable().optional(),
+  entityKey: z.string().trim().min(1).max(240).nullable().optional(),
+}).strict().superRefine((value, context) => {
+  if (Boolean(value.entityType) !== Boolean(value.entityKey)) {
+    context.addIssue({ code: "custom", message: "Ссылка должна содержать тип и идентификатор" });
+  }
+});
 const materialIdSchema = z.string().regex(/^[1-9]\d{0,18}$/);
 const conversationSubjectTypeSchema = z.enum(["homework", "mock", "test_attempt"]);
 const conversationSubjectIdSchema = z.string().regex(/^[1-9]\d{0,18}$/);
@@ -249,6 +266,17 @@ function serializeAdminSubmission(row, type, fileRows = []) {
     updatedAt: row.updated_at || row.submitted_at,
     reviewedAt: row.reviewed_at || null,
     reviewedBy: row.reviewed_by ? String(row.reviewed_by) : null,
+    reviewScorePercent: isMock || row.review_score_percent === null || row.review_score_percent === undefined
+      ? null : Number(row.review_score_percent),
+    reviewScoredRevision: isMock || row.review_scored_revision === null || row.review_scored_revision === undefined
+      ? null : Number(row.review_scored_revision),
+    reviewHistory: isMock ? [] : (row.review_history || []).map((item) => ({
+      revision: Number(item.file_revision),
+      scorePercent: Number(item.score_percent),
+      teacherComment: item.teacher_comment || "",
+      reviewedAt: item.reviewed_at,
+      reviewedBy: item.reviewed_by ? String(item.reviewed_by) : null,
+    })),
     downloadUrl: row.object_key
       ? `/api/admin/${isMock ? "mock" : "homework"}-submissions/${row.id}/file`
       : null,
@@ -264,6 +292,19 @@ async function loadAdminSubmissions(pool, { userId = null } = {}) {
               s.student_comment, s.status,
               s.teacher_comment, s.submitted_at, s.updated_at, s.reviewed_at,
               s.reviewed_by, u.login, u.display_name,
+              current_score.score_percent AS review_score_percent,
+              current_score.file_revision AS review_scored_revision,
+              COALESCE((
+                SELECT JSON_AGG(JSON_BUILD_OBJECT(
+                  'file_revision', hs.file_revision,
+                  'score_percent', hs.score_percent,
+                  'teacher_comment', hs.teacher_comment,
+                  'reviewed_at', hs.reviewed_at,
+                  'reviewed_by', hs.reviewed_by::TEXT
+                ) ORDER BY hs.file_revision DESC, hs.id DESC)
+                  FROM homework_review_scores AS hs
+                 WHERE hs.submission_id = s.id
+              ), '[]'::JSON) AS review_history,
               COALESCE((
                 SELECT JSON_AGG(JSON_BUILD_OBJECT(
                   'id', f.id::TEXT,
@@ -276,6 +317,9 @@ async function loadAdminSubmissions(pool, { userId = null } = {}) {
               ), '[]'::JSON) AS homework_files
          FROM homework_submissions AS s
          JOIN users AS u ON u.id = s.user_id
+         LEFT JOIN homework_review_scores AS current_score
+           ON current_score.submission_id = s.id
+          AND current_score.file_revision = s.file_revision
          ${filter}
         ORDER BY s.updated_at DESC, s.id DESC`,
       values,
@@ -602,11 +646,14 @@ function createAdminRouter(
       const table = type === "mock" ? "mock_submissions" : "homework_submissions";
       const submission = await withTransaction(pool, async (client) => {
         const previous = await client.query(
-          `SELECT teacher_comment FROM ${table} WHERE id = $1 FOR UPDATE`,
+          `SELECT teacher_comment, file_revision FROM ${table} WHERE id = $1 FOR UPDATE`,
           [id],
         );
         if (!previous.rows[0]) {
           throw new HttpError(404, "submission_not_found", "Работа не найдена");
+        }
+        if (parsed.data.fileRevision !== undefined && parsed.data.fileRevision !== Number(previous.rows[0].file_revision)) {
+          throw new HttpError(409, "submission_revision_changed", "Ученик отправил новую редакцию. Обновите список и откройте работу снова.");
         }
         const updated = await client.query(
           `UPDATE ${table}
@@ -614,11 +661,42 @@ function createAdminRouter(
                   reviewed_by = $4, updated_at = NOW(),
                   teacher_seen_revision = file_revision
             WHERE id = $1
-            RETURNING user_id, file_revision`,
+            RETURNING user_id, file_revision${type === "homework" ? ", topic_key" : ""}`,
           [id, parsed.data.status, parsed.data.teacherComment, req.auth.user.id],
         );
         if (!updated.rows[0]) {
           throw new HttpError(404, "submission_not_found", "Работа не найдена");
+        }
+        if (type === "mock" && (parsed.data.scorePercent !== undefined || parsed.data.errors.length)) {
+          throw new HttpError(400, "invalid_review", "Процент и ошибки доступны только для второй части");
+        }
+        if (type === "homework" && parsed.data.scorePercent !== undefined && parsed.data.scorePercent !== null) {
+          await client.query(
+            `INSERT INTO homework_review_scores (
+               submission_id, file_revision, score_percent, teacher_comment, reviewed_by, reviewed_at
+             ) VALUES ($1, $2, $3, $4, $5, NOW())
+             ON CONFLICT (submission_id, file_revision) DO UPDATE SET
+               score_percent = EXCLUDED.score_percent,
+               teacher_comment = EXCLUDED.teacher_comment,
+               reviewed_by = EXCLUDED.reviewed_by,
+               reviewed_at = NOW()`,
+            [id, updated.rows[0].file_revision, parsed.data.scorePercent,
+              parsed.data.teacherComment, req.auth.user.id],
+          );
+        }
+        if (type === "homework" && parsed.data.errors.length) {
+          const topic = courseTopics.find((item) => item.id === updated.rows[0].topic_key);
+          for (const item of parsed.data.errors) {
+            await client.query(
+              `INSERT INTO learning_errors (
+                 user_id, source_type, source_submission_id, section_id, topic_key,
+                 ege_task_number, title, teacher_comment, created_by
+               ) VALUES ($1, 'homework', $2, $3, $4, $5, $6, $7, $8)`,
+              [updated.rows[0].user_id, id, topic?.sectionId || "unknown",
+                updated.rows[0].topic_key, item.egeTaskNumber || null,
+                item.title, item.comment, req.auth.user.id],
+            );
+          }
         }
         if (parsed.data.teacherComment && parsed.data.teacherComment !== previous.rows[0].teacher_comment) {
           await conversationService.appendKnownTeacherMessage(
@@ -634,6 +712,8 @@ function createAdminRouter(
           status: parsed.data.status,
           studentId: String(updated.rows[0].user_id),
           teacherComment: parsed.data.teacherComment,
+          scorePercent: parsed.data.scorePercent ?? null,
+          errorCount: parsed.data.errors.length,
         });
         const items = await loadAdminSubmissions(client, { userId: updated.rows[0].user_id });
         return items.find((item) => item.type === type && item.id === String(id));
@@ -701,6 +781,52 @@ function createAdminRouter(
           submittedAt: row.submitted_at,
         })),
       });
+    }),
+  );
+
+  router.get(
+    "/students/:studentId/progress-hub",
+    asyncHandler(async (req, res) => {
+      const id = studentId(req.params.studentId);
+      await ensureAdminStudent(pool, id);
+      const [overview, errors, recommendations] = await Promise.all([
+        progressHubService.getOverview(pool, id),
+        progressHubService.getErrors(pool, id),
+        progressHubService.getRecommendations(pool, id),
+      ]);
+      res.set("Cache-Control", "no-store").json({ overview, errors, recommendations });
+    }),
+  );
+
+  router.post(
+    "/students/:studentId/recommendations",
+    asyncHandler(async (req, res) => {
+      const id = studentId(req.params.studentId);
+      const parsed = recommendationSchema.safeParse(req.body);
+      if (!parsed.success) throw new HttpError(400, "invalid_recommendation", "Проверьте текст рекомендации");
+      if (parsed.data.entityType === "topic" && !courseTopics.some((topic) => topic.id === parsed.data.entityKey)) {
+        throw new HttpError(400, "invalid_recommendation_topic", "Выберите существующую тему");
+      }
+      const recommendation = await withTransaction(pool, async (client) => {
+        await ensureAdminStudent(client, id);
+        const { rows: [row] } = await client.query(
+          `INSERT INTO student_recommendations (
+             user_id, body, entity_type, entity_key, created_by
+           ) VALUES ($1, $2, $3, $4, $5)
+           RETURNING id, body, entity_type, entity_key, status, created_at, completed_at`,
+          [id, parsed.data.body, parsed.data.entityType || null,
+            parsed.data.entityKey || null, req.auth.user.id],
+        );
+        await auditTarget(client, req.auth.user.id, "recommendation.created", "student_recommendation", row.id, {
+          studentId: String(id),
+        });
+        return {
+          id: String(row.id), body: row.body, entityType: row.entity_type, entityKey: row.entity_key,
+          status: row.status, author: req.auth.user.name, createdAt: row.created_at,
+          completedAt: row.completed_at,
+        };
+      });
+      res.set("Cache-Control", "no-store").status(201).json({ recommendation });
     }),
   );
 
@@ -1214,4 +1340,4 @@ function createAdminRouter(
   return router;
 }
 
-module.exports = { createAdminRouter };
+module.exports = { createAdminRouter, reviewSchema };
