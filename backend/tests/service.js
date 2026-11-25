@@ -104,11 +104,11 @@ async function resolvedTest(pool, testId, { forUpdate = false } = {}) {
   return rows[0] ? fromRow(rows[0]) : baseline(id);
 }
 
-async function historicalTest(pool, testId, version) {
+async function resolveHistoricalTest(pool, testId, version) {
   const id = safeTestId(testId);
   const numericVersion = Number(version);
   if (!Number.isInteger(numericVersion) || numericVersion < 1) return null;
-  if (numericVersion === 1) return adminTest(baseline(id));
+  if (numericVersion === 1) return baseline(id);
   const { rows } = await pool.query(
     `SELECT test_key, version, definition, answer_key, changed_at AS updated_at,
             changed_by AS updated_by
@@ -116,7 +116,17 @@ async function historicalTest(pool, testId, version) {
       WHERE test_key = $1 AND version = $2`,
     [id, numericVersion],
   );
-  return rows[0] ? adminTest(fromRow(rows[0])) : null;
+  return rows[0] ? fromRow(rows[0]) : null;
+}
+
+async function historicalTest(pool, testId, version) {
+  const resolved = await resolveHistoricalTest(pool, testId, version);
+  return resolved ? adminTest(resolved) : null;
+}
+
+async function historicalPublicTest(pool, testId, version) {
+  const resolved = await resolveHistoricalTest(pool, testId, version);
+  return resolved ? publicTest(resolved) : null;
 }
 
 function publicTest(resolved) {
@@ -361,6 +371,7 @@ module.exports = {
   canonicalizeAnswer,
   getAdminTest: async (pool, testId) => adminTest(await resolvedTest(pool, testId)),
   getHistoricalTest: historicalTest,
+  getHistoricalPublicTest: historicalPublicTest,
   getStudentTest: async (pool, testId) => publicTest(await resolvedTest(pool, testId)),
   listTests,
   normalizeAnswer,

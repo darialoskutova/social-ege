@@ -33,6 +33,9 @@ function publicError(row) {
     sectionId: row.section_id,
     topicId: row.topic_key,
     topicTitle: topicsById.get(row.topic_key)?.title || row.topic_key,
+    questionId: row.source_type === "test" ? (row.source_key?.split(":")[1] || null) : null,
+    attemptId: row.source_attempt_id == null ? null : String(row.source_attempt_id),
+    submissionId: row.source_submission_id == null ? null : String(row.source_submission_id),
     egeTaskNumber: row.ege_task_number === null ? null : Number(row.ege_task_number),
     title: row.title,
     question: row.question_text,
@@ -63,6 +66,7 @@ function publicRecommendation(row) {
 async function getErrors(pool, userId) {
   const { rows } = await pool.query(
     `SELECT id, source_type, section_id, topic_key, ege_task_number, title,
+            source_key, source_attempt_id, source_submission_id,
             question_text, student_answer, correct_answer, teacher_comment,
             occurrence_count, status, first_seen_at, last_seen_at, resolved_at
        FROM learning_errors
@@ -295,6 +299,7 @@ async function setErrorStatus(pool, userId, errorId, status) {
             last_seen_at = CASE WHEN $3 = 'active' THEN NOW() ELSE last_seen_at END
       WHERE id = $1 AND user_id = $2
       RETURNING id, source_type, section_id, topic_key, ege_task_number, title,
+                source_key, source_attempt_id, source_submission_id,
                 question_text, student_answer, correct_answer, teacher_comment,
                 occurrence_count, status, first_seen_at, last_seen_at, resolved_at`,
     [errorId, userId, status],

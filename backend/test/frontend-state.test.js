@@ -4,6 +4,47 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const state = require("../../frontend-state");
 
+test("the journal ranks only attempted topics by the newest scored result and retains the full history", () => {
+  const topics = ["eco25", "pol41", "soc11", "law43", "soc14", "eco21"].map((id, index) => ({ id, lesson: index + 1 }));
+  const attempt = (topicId, id, scorePercent, day) => ({ topicId, id, scorePercent, createdAt: `2026-11-${day}T12:00:00Z` });
+  const attempts = [
+    attempt("eco25", "1", 36, "17"), attempt("eco25", "2", 43, "18"),
+    attempt("pol41", "3", 71, "17"), attempt("pol41", "4", 57, "18"),
+    attempt("soc11", "5", 57, "18"), attempt("soc14", "6", 100, "18"),
+    attempt("law43", "7", null, "18"),
+  ];
+  const results = state.buildTopicResults(topics, attempts);
+  assert.deepEqual(results.map(({ topic, score }) => [topic.id, score]), [
+    ["eco25", 43], ["pol41", 57], ["soc11", 57], ["soc14", 100],
+  ]);
+  assert.deepEqual(results[0].history.map((entry) => entry.scorePercent), [43, 36]);
+  assert.deepEqual(results[1].history.map((entry) => entry.scorePercent), [57, 71]);
+  assert.equal(results[2].history.length, 1);
+  const updated = state.buildTopicResults(topics, [...attempts, attempt("eco25", "8", 85, "19"), attempt("eco21", "9", 0, "18")]);
+  assert.deepEqual(updated.map(({ topic, score }) => [topic.id, score]), [
+    ["eco21", 0], ["pol41", 57], ["soc11", 57], ["eco25", 85], ["soc14", 100],
+  ]);
+  assert.deepEqual(updated[3].history.map((entry) => entry.scorePercent), [85, 43, 36]);
+});
+
+test("journal displays only mistakes of that attempt and preserves the scoring mode and sequence of answers", () => {
+  const attempt = {
+    review: { questionResults: {
+      set: { isCorrect: false, comparison: "set", submittedAnswers: ["A", "C"], acceptedAnswers: ["A", "B"] },
+      order: { isCorrect: false, comparison: "ordered", submittedAnswers: ["231"], acceptedAnswers: ["123"] },
+      right: { isCorrect: true, acceptedAnswers: ["never show here"] },
+    } },
+    incorrectQuestionIds: ["set", "right", "legacy"],
+    submittedAnswers: { legacy: ["2", "1"] },
+  };
+  assert.deepEqual(state.latestMistakes(attempt), [
+    { id: "set", comparison: "set", studentAnswers: ["A", "C"], acceptedAnswers: ["A", "B"] },
+    { id: "order", comparison: "ordered", studentAnswers: ["231"], acceptedAnswers: ["123"] },
+    { id: "legacy", comparison: null, studentAnswers: ["2", "1"], acceptedAnswers: [] },
+  ]);
+  assert.deepEqual(state.latestMistakes({}), []);
+});
+
 test("A-D: startup destination follows only the server session", () => {
   assert.equal(state.startupViewFor(null, ""), "public");
   assert.equal(state.startupViewFor(null, "#login"), "login");

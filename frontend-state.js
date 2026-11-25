@@ -100,9 +100,52 @@
     };
   }
 
+  function scoreOf(attempt) {
+    const score = attempt?.scorePercent;
+    return score !== null && score !== undefined && score !== "" && Number.isFinite(Number(score))
+      ? Number(score) : null;
+  }
+
+  function buildTopicResults(topics, attempts) {
+    const byTopic = new Map();
+    for (const attempt of attempts) {
+      if (scoreOf(attempt) === null) continue;
+      if (!byTopic.has(attempt.topicId)) byTopic.set(attempt.topicId, []);
+      byTopic.get(attempt.topicId).push(attempt);
+    }
+    return topics.flatMap((topic) => {
+      const history = byTopic.get(topic.id);
+      if (!history?.length) return [];
+      history.sort((left, right) => {
+        const difference = Date.parse(right.createdAt) - Date.parse(left.createdAt);
+        if (Number.isFinite(difference) && difference) return difference;
+        const a = String(left.id);
+        const b = String(right.id);
+        return b.length - a.length || b.localeCompare(a);
+      });
+      return [{ topic, latest: history[0], score: scoreOf(history[0]), history }];
+    }).sort((left, right) => left.score - right.score || Number(left.topic.lesson) - Number(right.topic.lesson));
+  }
+
+  function latestMistakes(attempt) {
+    const results = attempt?.review?.questionResults || {};
+    const ids = new Set([
+      ...Object.keys(results).filter((id) => results[id]?.isCorrect === false),
+      ...(attempt?.incorrectQuestionIds || []).filter((id) => !Object.hasOwn(results, id)),
+    ]);
+    return [...ids].map((id) => ({
+      id,
+      studentAnswers: results[id]?.submittedAnswers || attempt.submittedAnswers?.[id] || [],
+      acceptedAnswers: results[id]?.acceptedAnswers || [],
+      comparison: results[id]?.comparison || null,
+    }));
+  }
+
   return {
     buildCompletedAttemptResult,
+    buildTopicResults,
     hashForRoute,
+    latestMistakes,
     routeFromHash,
     selectTestState,
     startupViewFor,

@@ -389,20 +389,84 @@ test("progress API enforces admin-only recommendations and isolates personal stu
 
 test("frontend exposes one progress section, responsive tabs, favorites and existing teacher messages", () => {
   assert.equal((index.match(/data-page="progress"/g) || []).length, 1);
-  for (const tab of ["overview", "errors", "recommendations", "oral", "favorites"]) {
-    assert.match(index, new RegExp(`data-progress-tab="${tab}"`));
-  }
+  assert.deepEqual([...index.matchAll(/data-progress-tab="([^"]+)"/g)].map((match) => match[1]), ["overview", "errors", "oral"]);
   assert.match(index, /id="teacherMessageForm"/);
-  assert.match(index, /data-favorite/);
-  assert.match(index, /id="progressErrorTopicFilter"/);
+  assert.match(index, /data-progress-dialog="favorites"/);
+  assert.match(index, /data-progress-dialog="recommendations"/);
+  assert.match(index, /id="progressFavoriteQuestionForm"/);
+  assert.match(index, /id="progressErrorSections"/);
+  assert.doesNotMatch(index, /id="(?:progressErrorTopicFilter|oralStatusFilter|oralSourceLinks)"/);
   assert.match(index, />Повторить тему</);
   assert.match(index, /id="oralSectionSummary"/);
+  assert.match(index, /id="oralRepeatOnly"/);
+  assert.match(index, /Скоро появятся вопросы/);
   assert.match(index, /Дальше по плану/);
   assert.match(cabinetCss, /overflow-x:\s*auto/);
   assert.match(cabinetCss, /@media \(max-width: 620px\)/);
   assert.match(adminJs, /data-review-score/);
   assert.match(adminJs, /data-add-review-error/);
   assert.match(adminJs, /students\/\$\{recommendationButton\.dataset\.saveRecommendation\}\/recommendations/);
+});
+
+test("attempt review matches the signed-in owner and returns only wrong questions from the reviewed version", async (t) => {
+  const digest = (token) => crypto.createHash("sha256").update(token).digest("hex");
+  const ownerToken = "review-owner-session-token-for-tests";
+  const otherToken = "review-other-session-token-for-tests";
+  const owners = new Map([[digest(ownerToken), 1], [digest(otherToken), 2]]);
+  const rows = new Map([
+    ["20", { test_key: "test-01", test_version: 3, result_snapshot: { questionResults: {
+      known: { isCorrect: true }, wrong: { isCorrect: false }, omitted: { isCorrect: false },
+    } } }],
+    ["21", { test_key: "test-01", test_version: null, result_snapshot: null }],
+    ["22", { test_key: "test-01", test_version: 2, result_snapshot: { questionResults: { wrong: { isCorrect: false } } } }],
+  ]);
+  const requestedVersions = [];
+  const testService = {
+    async getHistoricalPublicTest(pool, testId, version) {
+      requestedVersions.push([testId, version]);
+      return version === 2 ? null : { questions: [
+        { id: "known", prompt: "Do not return this" },
+        { id: "wrong", number: 2, type: "checkbox", prompt: "Historical prompt",
+          options: ["Option A", "Option B"], image: { src: "test.png" },
+          acceptedAnswers: ["internal key"] },
+        { id: "unanswered-ungraded", prompt: "Do not return this either" },
+      ] };
+    },
+  };
+  const pool = { async query(sql, values) {
+    if (sql.includes("FROM auth_sessions AS s")) {
+      const id = owners.get(values[0]);
+      return { rows: id ? [{ id, login: "test", display_name: "Student", role: "student" }] : [] };
+    }
+    assert.match(sql, /WHERE id = \$1 AND user_id = \$2/);
+    const row = values[1] === "1" ? rows.get(values[0]) : null;
+    return { rows: row ? [row] : [] };
+  } };
+  const config = { enabled: true, isProduction: false, cookieName: "session", allowedOrigins: new Set() };
+  const app = express();
+  app.use(cookieParser());
+  app.use("/api/learning", createLearningRouter(pool, config, {}, undefined, testService));
+  app.use((error, req, res, next) => {
+    if (error instanceof HttpError) return res.sendStatus(error.status);
+    next(error);
+  });
+  const server = await new Promise((resolve) => { const instance = app.listen(0, "127.0.0.1", () => resolve(instance)); });
+  t.after(() => new Promise((resolve) => server.close(resolve)));
+  const request = (id, token) => fetch(`http://127.0.0.1:${server.address().port}/api/learning/test-attempts/${id}/review`, {
+    headers: token ? { cookie: `session=${token}` } : {},
+  });
+  assert.equal((await request(20)).status, 401);
+  assert.equal((await request(20, otherToken)).status, 404);
+  const owner = await request(20, ownerToken);
+  assert.equal(owner.status, 200);
+  assert.equal(owner.headers.get("cache-control"), "no-store");
+  assert.deepEqual(await owner.json(), { questions: [
+    { id: "wrong", number: 2, type: "checkbox", prompt: "Historical prompt",
+      options: ["Option A", "Option B"], image: { src: "test.png" } },
+  ] });
+  assert.deepEqual(await (await request(21, ownerToken)).json(), { questions: [] });
+  assert.deepEqual(await (await request(22, ownerToken)).json(), { questions: [] });
+  assert.deepEqual(requestedVersions, [["test-01", 3], ["test-01", 2]]);
 });
 
 test("admin review UI sends integer percent and multiple structured errors without creating another chat", () => {

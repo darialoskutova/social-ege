@@ -550,6 +550,24 @@ function createLearningRouter(
     res.json({ attempts: rows.map(serializeAttempt) });
   }));
 
+  router.get("/test-attempts/:attemptId/review", asyncHandler(async (req, res) => {
+    const id = parse(numericId, req.params.attemptId);
+    const { rows: [attempt] } = await pool.query(
+      `SELECT test_key, test_version, result_snapshot
+         FROM test_attempts
+        WHERE id = $1 AND user_id = $2`,
+      [id, req.auth.user.id],
+    );
+    if (!attempt) throw new HttpError(404, "attempt_not_found", "Попытка не найдена");
+    const results = attempt.result_snapshot?.questionResults;
+    if (!attempt.test_version || !results) return res.json({ questions: [] });
+    const test = await testService.getHistoricalPublicTest(pool, attempt.test_key, attempt.test_version);
+    const questions = (test?.questions || [])
+      .filter((question) => results[question.id]?.isCorrect === false)
+      .map(({ id, number, type, prompt, options, image }) => ({ id, number, type, prompt, options, image }));
+    res.json({ questions });
+  }));
+
   router.post("/test-attempts", asyncHandler(async (req, res) => {
     const data = parse(attemptSchema, req.body);
     const result = await transaction(pool, async (client) => {
