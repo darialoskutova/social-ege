@@ -1280,8 +1280,9 @@ html[data-theme="dark"] #appView #constitutionHub .constitution-seal {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: clamp(14px, 2vw, 22px);
-    max-width: 1120px;
+    max-width: 1240px;
     color: var(--ph-ink);
+    font-size: clamp(1.0625rem, 1.45vw, 1.125rem);
 }
 html[data-theme="dark"] #appView .progress-hub-page {
     --ph-card: #14243d;
@@ -1297,8 +1298,8 @@ html[data-theme="dark"] #appView .progress-hub-page {
 #appView .progress-hub-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 #appView .progress-hub-page :is(h1, h2, h3, p) { margin: 0; }
 #appView .progress-hub-page :is(h1, h2, h3) { color: var(--ph-ink); font-family: inherit; letter-spacing: -0.035em; }
-#appView .progress-hub-page h1 { font-size: clamp(29px, 4vw, 43px); line-height: 1.12; font-weight: 800; }
-#appView .progress-hub-page h2 { font-size: clamp(20px, 2.5vw, 27px); font-weight: 800; line-height: 1.24; }
+#appView .progress-hub-page h1 { font-size: clamp(29px, 4vw, 46px); line-height: 1.12; font-weight: 800; }
+#appView .progress-hub-page h2 { font-size: clamp(21px, 2.5vw, 30px); font-weight: 800; line-height: 1.24; }
 #appView .progress-hub-page h3 { font-size: 16px; font-weight: 800; }
 #appView .progress-hub-heading,
 #appView .progress-panel-heading,
@@ -1320,15 +1321,22 @@ html[data-theme="dark"] #appView .progress-hub-page {
 #appView .progress-hub-tabs svg { width: 18px; height: 18px; }
 #appView :is(.ph-card, .progress-metric, .ph-result, .oral-topic, .oral-section-card, .ph-dialog) { background: var(--ph-card); border: 1px solid var(--ph-line); border-radius: 13px; min-width: 0; }
 #appView :is(.ph-card, .ph-hero, .oral-hero) { padding: clamp(16px, 3vw, 26px); }
-#appView .ph-hero { display: flex; align-items: center; justify-content: space-between; gap: 15px; border-radius: 15px; background: var(--ph-soft); border: 1px solid var(--ph-line); }
-#appView .ph-hero-copy { min-width: 0; }
-#appView .progress-overall { --ph-ring-size: clamp(78px, 10vw, 108px); display: grid; place-items: center; flex: 0 0 var(--ph-ring-size); width: var(--ph-ring-size); aspect-ratio: 1; border-radius: 50%; background: conic-gradient(var(--ph-blue) var(--progress-value), color-mix(in srgb, var(--ph-blue) 15%, var(--ph-soft)) 0); }
-#appView .progress-overall strong { display: grid; width: calc(100% - 14px); aspect-ratio: 1; place-items: center; border-radius: 50%; background: var(--ph-soft); color: var(--ph-blue); font-size: clamp(21px, 4vw, 32px); font-weight: 850; }
-#appView .ph-formula { position: relative; margin-top: 9px; }
+#appView .ph-hero { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: clamp(12px, 2vw, 24px); border-radius: 15px; background: var(--ph-soft); border: 1px solid var(--ph-line); }
+#appView .ph-hero-copy { position: relative; justify-self: start; min-width: 0; max-width: 100%; }
+#appView .progress-hub-page .ph-hero-copy h2 { padding-inline-end: 32px; font-size: clamp(22px, 3vw, 36px); line-height: 1.15; overflow-wrap: anywhere; }
+#appView .ph-sticker { display: block; flex: none; object-fit: contain; pointer-events: none; }
+#appView .ph-plan-heading,
+#appView .ph-illustrated-title { display: flex; align-items: center; gap: 10px; min-width: 0; }
+#appView .ph-plan-heading { justify-content: space-between; }
+html[data-theme="dark"] #appView .ph-sticker--face { filter: invert(1); }
+#appView .progress-overall { --ph-ring-size: clamp(80px, 10vw, 120px); display: grid; place-items: center; width: var(--ph-ring-size); aspect-ratio: 1; border-radius: 50%; background: conic-gradient(var(--ph-blue) var(--progress-value), color-mix(in srgb, var(--ph-blue) 15%, var(--ph-soft)) 0); }
+#appView .progress-overall strong { display: grid; width: calc(100% - 14px); aspect-ratio: 1; place-items: center; border-radius: 50%; background: var(--ph-soft); color: var(--ph-blue); font-size: clamp(22px, 3.2vw, 36px); font-weight: 850; }
 #appView :is(.ph-formula, .ph-result, .oral-topic) > summary { list-style: none; }
 #appView :is(.ph-formula, .ph-result, .oral-topic) > summary::-webkit-details-marker { display: none; }
-#appView .ph-formula summary { display: grid; width: 28px; height: 28px; place-items: center; border: 1px solid var(--ph-line); border-radius: 50%; background: var(--ph-card); color: var(--ph-blue); cursor: pointer; font-size: .875rem; font-weight: 800; }
-#appView .ph-formula p { max-width: 47ch; padding-top: 6px; color: var(--ph-muted); font-size: .875rem; }
+#appView .ph-formula summary { position: absolute; inset-block-start: 0; inset-inline-end: 0; display: grid; width: 32px; height: 32px; place-items: center; border-radius: 5px; color: var(--ph-muted); cursor: pointer; }
+#appView .ph-formula summary span { display: grid; width: 20px; height: 20px; place-items: center; border: 1px solid currentColor; border-radius: 50%; font: 700 11px/1 system-ui, sans-serif; }
+#appView .ph-formula summary:hover { color: var(--ph-blue); }
+#appView .ph-formula p { max-width: 47ch; padding-top: 6px; color: var(--ph-muted); font-size: .9375rem; }
 #appView .progress-metric-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 #appView .progress-metric { display: flex; align-items: flex-start; gap: 12px; padding: 15px; color: var(--ph-ink); font: inherit; text-align: left; }
 #appView button.progress-metric { cursor: pointer; }
@@ -1345,8 +1353,6 @@ html[data-theme="dark"] #appView .progress-hub-page {
 #appView .ph-track { display: block; min-width: 0; height: 6px; overflow: hidden; border-radius: 7px; background: color-mix(in srgb, var(--ph-accent, var(--ph-blue)) 13%, var(--ph-card)); }
 #appView .ph-track i { display: block; height: 100%; border-radius: inherit; background: var(--ph-accent, var(--ph-blue)); }
 #appView .progress-next-list { list-style: none; margin: 8px 0; padding: 0; }
-#appView #progressNextTitle { display: flex; align-items: center; gap: 8px; }
-#appView #progressNextTitle svg { color: var(--ph-wine); }
 #appView .progress-next-row { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 49px; padding: 7px 0; border-bottom: 1px solid var(--ph-line); overflow-wrap: anywhere; }
 #appView .progress-next-row .ph-icon { width: 32px; height: 32px; border-radius: 8px; }
 #appView .progress-next-row svg { width: 17px; height: 17px; }
@@ -1395,7 +1401,8 @@ html[data-theme="dark"] #appView .progress-hub-page {
 #appView .ph-journal-question footer { color: var(--ph-muted); font-size: .875rem; }
 #appView .ph-journal-question dd { margin: 1px 0 0; white-space: pre-wrap; }
 #appView .ph-journal-question footer { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 15px; }
-#appView .oral-hero { display: grid; gap: 8px; background: var(--ph-soft); border: 1px solid var(--ph-line); border-radius: 15px; }
+#appView .oral-hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px; background: var(--ph-soft); border: 1px solid var(--ph-line); border-radius: 15px; }
+#appView .oral-hero-copy { display: grid; gap: 8px; }
 #appView .oral-hero p { color: var(--ph-muted); }
 #appView .oral-hero p strong { color: var(--ph-blue); font-size: 1.225rem; }
 #appView .oral-hero .ph-track { max-width: 500px; }
@@ -1454,6 +1461,11 @@ html[data-theme="dark"] #appView .progress-hub-page {
 #appView .work-review-notes p { margin: 2px 0; white-space: pre-wrap; }
 
 @media (max-width: 620px) {
+    #appView :is(.ph-hero, .oral-hero) { gap: 9px; }
+    #appView .ph-sticker--target { width: 46px; height: 50px; }
+    #appView .ph-sticker--clipboard { width: 34px; height: 39px; }
+    #appView .ph-sticker--reader { width: 43px; height: 39px; }
+    #appView .ph-sticker--notes { width: 79px; height: 65px; }
     #appView .progress-hub-tabs { display: grid; grid-template-columns: .82fr 1.12fr 1.02fr; gap: 3px; }
     #appView .progress-hub-tabs button { justify-content: center; gap: 4px; padding-inline: 4px; font-size: .875rem; }
     #appView .progress-hub-tabs svg { width: 14px; height: 14px; }

@@ -268,7 +268,9 @@ test("section material is rendered only for the current section context", () => 
 });
 
 test("topic material is rendered only for the current topic context", () => {
-  assert.match(studentHtml, /material\.scope === "topic"[\s\S]*material\.topicId === topicId/);
+  assert.match(studentHtml, /material\.scope === "topic" && material\.topicId === topic\.id/);
+  assert.match(studentHtml, /setMaterialLink\("notesLink", notes/);
+  assert.match(studentHtml, /topicMaterials\.filter\(\(material\) => !\["notes", "homework"\]\.includes\(material\.type\)\)/);
 });
 
 test("empty context material groups are hidden", () => {
@@ -311,11 +313,17 @@ test("admin scope changes clear hidden stale fields before submission", () => {
 test("admin edit restores scope section topic subtitle and sort order", () => {
   for (const expression of [
     /elements\.scope\.value = material\?\.scope/,
-    /elements\.sectionId\.value = material\?\.sectionId/,
-    /elements\.topicId\.value = material\?\.topicId/,
+    /elements\.sectionId\.value = material\s*\? material\.sectionId/,
+    /elements\.topicId\.value = material \? material\.topicId/,
     /elements\.subtitle\.value = material\?\.subtitle/,
     /elements\.sortOrder\.value = material\?\.sortOrder/,
   ]) assert.match(adminJs, expression);
+});
+
+test("the note and homework upload actions require the selected topic", () => {
+  assert.match(adminHtml, /data-create-material="notes"/);
+  assert.match(adminHtml, /data-create-material="homework"/);
+  assert.match(adminJs, /const fixedTopic = type === "notes" \|\| type === "homework";\s*const scopeSelect = materialForm\.elements\.scope;\s*if \(fixedTopic\) scopeSelect\.value = "topic";/);
 });
 
 test("admin material form is one column at mobile width", () => {

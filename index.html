@@ -10800,7 +10800,7 @@
         }
     </style>
     <link rel="stylesheet" href="landing.css?v=20260925-full-header">
-    <link rel="stylesheet" href="cabinet.css?v=20261125-progress">
+    <link rel="stylesheet" href="cabinet.css?v=20261126-progress-info">
 </head>
 <body>
 
@@ -11619,7 +11619,7 @@
                                 <h2 id="dashboardProgressTitle">Прогресс по курсу</h2>
                                 <div class="dashboard-progress-layout">
                                     <div class="course-donut" id="courseDonut" style="--course-progress: 0deg">
-                                        <div><strong id="dashboardProgressPercent">0%</strong><span>выполнено</span></div>
+                                        <div><strong id="dashboardProgressPercent">—</strong><span>выполнено</span></div>
                                     </div>
                                     <div class="dashboard-progress-stats">
                                         <div><span class="dashboard-legend dashboard-legend--blue"></span><span>Темы завершены</span><strong id="dashboardCompletedTopics">0</strong></div>
@@ -11700,11 +11700,12 @@
 
                         <section class="progress-hub-panel" id="progressOverviewPanel" role="tabpanel" aria-labelledby="progressOverviewTab" data-progress-panel="overview">
                             <div class="ph-hero">
+                                <div class="progress-overall" id="progressOverallDonut" style="--progress-value: 0deg"><strong id="progressOverallPercent">—</strong></div>
                                 <div class="ph-hero-copy">
                                     <h2>Общий результат по курсу</h2>
-                                    <details class="ph-formula"><summary aria-label="Как считается прогресс" title="Как считается прогресс">i</summary><p id="progressFormulaText"></p></details>
+                                    <details class="ph-formula"><summary aria-label="Как считается прогресс" title="Как считается прогресс"><span aria-hidden="true">i</span></summary><p id="progressFormulaText"></p></details>
                                 </div>
-                                <div class="progress-overall" id="progressOverallDonut" style="--progress-value: 0deg"><strong id="progressOverallPercent">—</strong></div>
+                                <img class="ph-sticker ph-sticker--target" src="assets/progress/progress2.png" alt="" width="100" height="104" decoding="async">
                             </div>
                             <div class="progress-metric-grid" id="progressMetricGrid"></div>
                             <section class="ph-card progress-section-block" aria-labelledby="progressSectionsTitle">
@@ -11712,7 +11713,10 @@
                                 <div class="progress-section-list" id="progressSectionList"></div>
                             </section>
                             <section class="ph-card progress-next-block" aria-labelledby="progressNextTitle">
-                                <h2 id="progressNextTitle"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="14" rx="2"/><path d="M8 4v4m8-4v4M4 11h16m-11 5h6"/></svg>Дальше по плану</h2>
+                                <div class="ph-plan-heading">
+                                    <h2 id="progressNextTitle">Дальше по плану</h2>
+                                    <img class="ph-sticker ph-sticker--clipboard" src="assets/progress/progress3.png" alt="" width="43" height="49" loading="lazy" decoding="async">
+                                </div>
                                 <ul class="progress-next-list" id="progressNextList"></ul>
                                 <div class="ph-inline-actions">
                                     <button class="ph-link" type="button" data-progress-dialog="recommendations" aria-haspopup="dialog">Все рекомендации</button>
@@ -11722,7 +11726,13 @@
                         </section>
 
                         <section class="progress-hub-panel" id="progressErrorsPanel" role="tabpanel" aria-labelledby="progressErrorsTab" data-progress-panel="errors" hidden>
-                            <div class="progress-panel-heading"><h2>Журнал ошибок</h2><button class="ph-link" type="button" data-progress-open="works">Замечания по второй части</button></div>
+                            <div class="progress-panel-heading">
+                                <div class="ph-illustrated-title">
+                                    <h2>Журнал ошибок</h2>
+                                    <img class="ph-sticker ph-sticker--reader" src="assets/progress/progress5.png" alt="" width="54" height="49" loading="lazy" decoding="async">
+                                </div>
+                                <button class="ph-link" type="button" data-progress-open="works">Замечания по второй части</button>
+                            </div>
                             <div class="ph-filter">
                                 <div class="ph-segment" id="progressErrorSections" role="group" aria-label="Раздел курса">
                                     <button type="button" data-error-section="all" aria-pressed="true">Все</button>
@@ -11738,9 +11748,12 @@
 
                         <section class="progress-hub-panel" id="progressOralPanel" role="tabpanel" aria-labelledby="progressOralTab" data-progress-panel="oral" hidden>
                             <div class="oral-hero">
-                                <h2>Устный зачёт</h2>
-                                <p><strong id="oralKnownCounter">—</strong> вопросов знаю</p>
-                                <div class="ph-track" aria-hidden="true"><i id="oralHeroBar"></i></div>
+                                <div class="oral-hero-copy">
+                                    <h2>Устный зачёт</h2>
+                                    <p><strong id="oralKnownCounter">—</strong> вопросов знаю</p>
+                                    <div class="ph-track" aria-hidden="true"><i id="oralHeroBar"></i></div>
+                                </div>
+                                <img class="ph-sticker ph-sticker--notes" src="assets/progress/progress4.png" alt="" width="124" height="95" loading="lazy" decoding="async">
                             </div>
                             <div class="oral-section-summary" id="oralSectionSummary" role="group" aria-label="Предмет устного зачёта"></div>
                             <div class="oral-filter">
@@ -11755,7 +11768,13 @@
                             <button class="ph-link" type="button" data-progress-contact>Написать преподавателю</button>
                         </dialog>
                         <dialog class="ph-dialog" id="progressFavoritesDialog" aria-labelledby="progressFavoritesTitle">
-                            <header><h2 id="progressFavoritesTitle">Избранное</h2><form method="dialog"><button class="ph-close" aria-label="Закрыть">×</button></form></header>
+                            <header>
+                                <div class="ph-illustrated-title">
+                                    <h2 id="progressFavoritesTitle">Избранное</h2>
+                                    <img class="ph-sticker ph-sticker--face" src="assets/progress/progress1.png" alt="" width="33" height="19" loading="lazy" decoding="async">
+                                </div>
+                                <form method="dialog"><button class="ph-close" aria-label="Закрыть">×</button></form>
+                            </header>
                             <div class="progress-favorites-list" id="progressFavoritesList"></div>
                             <details class="ph-favorite-add">
                                 <summary>Сохранить вопрос устного зачёта</summary>
@@ -12299,7 +12318,7 @@
 
     <script src="analytics.js"></script>
     <script src="landing.js?v=20260913-clean2"></script>
-    <script src="data/course-topics.js?v=20261015-material-paths"></script>
+    <script src="data/course-topics.js?v=20261126-law-homework"></script>
     <script src="data/test-image-transcriptions.js?v=20260930-1"></script>
     <script src="data/practice-games.js?v=20260904-2"></script>
     <script src="data/thematic-mocks.js?v=20271009-1"></script>
@@ -12875,8 +12894,8 @@
             ));
         }
 
-        function latestPublishedMaterial(predicate) {
-            return learningState.materials.filter(predicate).sort((left, right) => (
+        function latestPublishedMaterial(predicate, materials = learningState.materials) {
+            return materials.filter(predicate).sort((left, right) => (
                 new Date(right.updatedAt || right.createdAt) - new Date(left.updatedAt || left.createdAt)
             ))[0] || null;
         }
@@ -12918,14 +12937,29 @@
             panel.hidden = renderManagedMaterialList(container, items) === 0;
         }
 
-        function renderTopicMaterials(topicId) {
+        function renderTopicMaterials(topic) {
+            const catalogLoaded = learningState.materialsLoaded;
+            const topicMaterials = catalogLoaded ? learningState.materials.filter((material) => (
+                material.scope === "topic" && material.topicId === topic.id
+            )) : [];
+            const managedForTopic = (type) => latestPublishedMaterial((item) => item.type === type, topicMaterials)?.downloadUrl || null;
+            const notes = catalogLoaded ? managedForTopic("notes") : topic.notes;
+            const homework = catalogLoaded ? managedForTopic("homework") : topic.homework;
+            setMaterialLink("notesLink", notes, "", "Конспект по этой теме пока не добавлен.", "notesCardDescription");
+
+            const homeworkLink = document.getElementById("homeworkPanelDownload");
+            homeworkLink.hidden = !homework;
+            if (homework) homeworkLink.href = encodeURI(homework);
+            else homeworkLink.removeAttribute("href");
+
+            const extraLink = document.getElementById("extraLink");
+            extraLink.hidden = catalogLoaded;
+            if (!catalogLoaded) {
+                setMaterialLink("extraLink", topic.extra, "Подборка для углубления и повторения темы.", "Дополнительные материалы появятся позже.", "extraCardDescription");
+            }
             const panel = document.getElementById("topicManagedMaterials");
             const container = panel.querySelector("[data-topic-materials]");
-            const items = learningState.materialsLoaded ? learningState.materials.filter((material) => (
-                material.scope === "topic"
-                && material.topicId === topicId
-                && !["notes", "homework"].includes(material.type)
-            )) : [];
+            const items = topicMaterials.filter((material) => !["notes", "homework"].includes(material.type));
             panel.hidden = renderManagedMaterialList(container, items) === 0;
         }
 
@@ -13376,23 +13410,7 @@
             const sectionName = topicSubjectLabels[topic.subject];
             document.getElementById("lessonEyebrow").textContent = `ЕГЭ · ${sectionName} · тема ${topic.lesson}`;
             document.getElementById("lessonTitle").textContent = topic.title;
-            const managedForTopic = (type) => latestPublishedMaterial((item) => item.topicId === topic.id && item.type === type)?.downloadUrl || null;
-            const notesResource = learningState.materialsLoaded ? managedForTopic("notes") : topic.notes;
-            const homeworkResource = learningState.materialsLoaded ? managedForTopic("homework") : topic.homework;
-            setMaterialLink("notesLink", notesResource, "", "Конспект по этой теме пока не добавлен.", "notesCardDescription");
-            const extraLink = document.getElementById("extraLink");
-            extraLink.hidden = learningState.materialsLoaded;
-            if (!learningState.materialsLoaded) {
-                setMaterialLink("extraLink", topic.extra, "Подборка для углубления и повторения темы.", "Дополнительные материалы появятся позже.", "extraCardDescription");
-            }
-            renderTopicMaterials(topic.id);
-            const homeworkPanelDownload = document.getElementById("homeworkPanelDownload");
-            homeworkPanelDownload.hidden = !homeworkResource;
-            if (homeworkResource) {
-                homeworkPanelDownload.href = encodeURI(homeworkResource);
-            } else {
-                homeworkPanelDownload.removeAttribute("href");
-            }
+            renderTopicMaterials(topic);
             const testLesson = Number(topic.testLesson || topic.lesson);
             const topicTest = testsByLesson.get(testLesson) || null;
             if (topicTest) {
@@ -13837,19 +13855,10 @@
         }
 
         function renderDashboardProgress() {
-            const donut = document.getElementById("courseDonut");
-            if (!donut) return;
-
             const states = topics.map((topic) => getTopicProgress(topic));
             const completedTopics = states.filter((state) => state.completed === 2).length;
             const submittedTests = states.filter((state) => state.testSubmitted).length;
             const submittedHomework = states.filter((state) => state.homeworkSubmitted).length;
-            const totalProgress = states.reduce((sum, state) => sum + state.progressPercent, 0);
-            const percent = learningState.progressHub.overview?.overallPercent
-                ?? (states.length ? Math.round(totalProgress / states.length) : 0);
-
-            donut.style.setProperty("--course-progress", `${percent * 3.6}deg`);
-            document.getElementById("dashboardProgressPercent").textContent = `${percent}%`;
             document.getElementById("dashboardCompletedTopics").textContent = String(completedTopics);
             document.getElementById("dashboardSubmittedTests").textContent = submittedTests;
             document.getElementById("dashboardSubmittedHomework").textContent = submittedHomework;
@@ -14498,6 +14507,17 @@
             return value == null ? "—" : `${Number(value).toLocaleString("ru-RU", { maximumFractionDigits: 2 })}%`;
         }
 
+        function renderCourseProgress() {
+            const percent = learningState.progressHub.overview?.overallPercent;
+            const label = progressPercent(percent);
+            const degrees = `${(percent ?? 0) * 3.6}deg`;
+
+            document.getElementById("dashboardProgressPercent").textContent = label;
+            document.getElementById("progressOverallPercent").textContent = label;
+            document.getElementById("courseDonut").style.setProperty("--course-progress", degrees);
+            document.getElementById("progressOverallDonut").style.setProperty("--progress-value", degrees);
+        }
+
         function progressTrack(percent) {
             return `<span class="ph-track" aria-hidden="true"><i style="width:${Math.max(0, Math.min(100, Number(percent) || 0))}%"></i></span>`;
         }
@@ -14529,9 +14549,6 @@
 
         function renderProgressOverview(results) {
             const overview = learningState.progressHub.overview;
-            const percent = overview?.overallPercent;
-            document.getElementById("progressOverallPercent").textContent = progressPercent(percent);
-            document.getElementById("progressOverallDonut").style.setProperty("--progress-value", `${(percent ?? 0) * 3.6}deg`);
             document.getElementById("progressFormulaText").textContent = overview?.formula?.description || "";
             const metricContent = (icon, title, value, note) =>
                 `${progressIcon(icon)}<span class="ph-metric-copy"><span>${title}</span><strong>${value}</strong><small>${note}</small></span>`;
@@ -14792,6 +14809,7 @@
 
         function renderProgressHub() {
             const results = progressTopicResults();
+            renderCourseProgress();
             renderProgressOverview(results);
             renderProgressErrors(results);
             renderRecommendations();
@@ -14951,6 +14969,7 @@
         }
 
         function applyMaterialCatalog() {
+            if (currentTopic) renderTopicMaterials(currentTopic);
             if (!learningState.materialsLoaded) return;
             const managedLibrary = document.querySelector("[data-managed-library]");
             if (managedLibrary) {
@@ -14964,7 +14983,6 @@
                 if (shelf) shelf.hidden = count === 0;
             }
             if (currentSubject) renderSectionMaterials(currentSubject);
-            if (currentTopic) renderTopicMaterials(currentTopic.id);
         }
 
         async function fetchLearningData() {

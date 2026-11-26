@@ -70,13 +70,14 @@ test("007 test-editor migration is additive and snapshots attempts", () => {
   assert.doesNotMatch(testMigration, /^\s*(?:DROP|TRUNCATE|DELETE)\b/im);
 });
 
-test("teacher workspace starts with the unified inbox and keeps account operations in settings", () => {
+test("teacher workspace starts with homework review and keeps the inbox and account operations", () => {
+  assert.match(adminHtml, /class="admin-tab is-active"[^>]*data-tab="homework"/);
   assert.match(adminHtml, /data-tab="inbox"[^>]*>Входящие/);
   assert.match(adminHtml, /data-panel="students"/);
   assert.match(adminHtml, /data-panel="schedule"/);
   assert.match(adminHtml, /data-panel="settings"/);
   assert.match(adminJs, /api\("\/inbox"\)/);
-  assert.match(adminJs, /submissions\/\$\{type\}\/\$\{id\}\/review/);
+  assert.match(adminJs, /submissions\/\$\{work\.type\}\/\$\{work\.id\}\/review/);
   assert.doesNotMatch(adminHtml, /Этот раздел появится на следующем этапе/);
 });
 

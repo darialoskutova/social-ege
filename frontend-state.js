@@ -141,11 +141,27 @@
     }));
   }
 
+  function rankTopicsForReview(topics, { part = "both", threshold = 70 } = {}) {
+    return topics.flatMap((topic) => {
+      const results = part === "test" ? [topic.testPercent]
+        : part === "homework" ? [topic.homeworkScorePercent]
+        : [topic.testPercent, topic.homeworkScorePercent];
+      const scores = results.filter((score) => Number.isFinite(score) && score >= 0 && score <= 100);
+      if (!scores.length) return [];
+      const lowest = Math.min(...scores);
+      if (lowest >= threshold) return [];
+      const average = scores.reduce((total, score) => total + score, 0) / scores.length;
+      return [{ topic, lowest, average }];
+    }).sort((left, right) => left.lowest - right.lowest || left.average - right.average
+      || Number(left.topic.lesson) - Number(right.topic.lesson));
+  }
+
   return {
     buildCompletedAttemptResult,
     buildTopicResults,
     hashForRoute,
     latestMistakes,
+    rankTopicsForReview,
     routeFromHash,
     selectTestState,
     startupViewFor,

@@ -255,58 +255,58 @@
             },
             {
                 id: "law43", subject: "law", lesson: "43", title: "Право в системе социальных норм. Источники права",
-                testLesson: 43
+                testLesson: 43, homework: "hw-law/ДЗ 43. Право в системе социальных норм. Источники права.docx"
             },
             {
                 id: "law44", subject: "law", lesson: "44", title: "Система права. Правоотношения",
-                testLesson: 44
+                testLesson: 44, homework: "hw-law/ДЗ 44. Система права. Правоотношения.docx"
             },
             {
                 id: "law45", subject: "law", lesson: "45", title: "Правонарушения. Юридическая ответственность",
-                testLesson: 45
+                testLesson: 45, homework: "hw-law/ДЗ 45. Правонарушения. Юридическая ответственность.docx"
             },
             {
                 id: "law46", subject: "law", lesson: "46", title: "Конституция. Права и обязанности",
-                testLesson: 46
+                testLesson: 46, homework: "hw-law/ДЗ 46. Конституция. Права и обязанности.docx"
             },
             {
                 id: "law47", subject: "law", lesson: "47", title: "Гражданство РФ. Воинская служба",
-                testLesson: 47
+                testLesson: 47, homework: "hw-law/ДЗ 47. Гражданство РФ. Воинская служба.docx"
             },
             {
                 id: "law48", subject: "law", lesson: "48", title: "Правоохранительные органы",
-                testLesson: 48
+                testLesson: 48, homework: "hw-law/ДЗ 48. Правоохранительные органы.docx"
             },
             {
                 id: "law49", subject: "law", lesson: "49", title: "Судопроизводство",
-                testLesson: 49
+                testLesson: 49, homework: "hw-law/ДЗ 49. Судопроизводство.docx"
             },
             {
                 id: "law50", subject: "law", lesson: "50", title: "Административное и уголовное право",
-                testLesson: 50
+                testLesson: 50, homework: "hw-law/ДЗ 50. Административное и уголовное право.docx"
             },
             {
                 id: "law51", subject: "law", lesson: "51", title: "Трудовое право",
-                testLesson: 51
+                testLesson: 51, homework: "hw-law/ДЗ 51. Трудовое право.docx"
             },
             {
                 id: "law52", subject: "law", lesson: "52", title: "Гражданское право №1. Субъекты гражданского права",
-                testLesson: 52
+                testLesson: 52, homework: "hw-law/ДЗ 52. Гражданское право №1. Субъекты гражданского права.docx"
             },
             {
                 id: "law53", subject: "law", lesson: "53", title: "Гражданское право №2. Имущественные и неимущественные права",
-                testLesson: 53
+                testLesson: 53, homework: "hw-law/ДЗ 53. Гражданское право №2. Имущественные и неимущественные права.docx"
             },
             {
                 id: "law54", subject: "law", lesson: "54", title: "Организационно-правовые формы предприятий",
-                testLesson: 54
+                testLesson: 54, homework: "hw-law/ДЗ 54. Организационно-правовые формы предприятий.docx"
             },
             {
                 id: "law55", subject: "law", lesson: "55", title: "Семейное право",
-                testLesson: 55
+                testLesson: 55, homework: "hw-law/ДЗ 55. Семейное право.docx"
             },
             {
                 id: "law56", subject: "law", lesson: "56", title: "Экологическое право",
-                testLesson: 56
+                testLesson: 56, homework: "hw-law/ДЗ 56. Экологическое право.docx"
             }
 ]));

@@ -470,10 +470,12 @@ test("attempt review matches the signed-in owner and returns only wrong question
 });
 
 test("admin review UI sends integer percent and multiple structured errors without creating another chat", () => {
-  assert.match(adminJs, /scorePercent: scoreInput\.value === "" \? null : Number\(scoreInput\.value\)/);
+  assert.match(adminJs, /scorePercent: scoreInput\.valueAsNumber/);
   assert.match(adminJs, /data-review-error-row/g);
-  assert.match(adminJs, /function detailWorks\(works\)[\s\S]*?detail-work-review[\s\S]*?workReviewMarkup\(work\)/);
-  assert.match(adminJs, /fileRevision: Number\(row\.dataset\.fileRevision\)/);
+  assert.match(adminJs, /api\("\/homework-submissions"\)/);
+  assert.match(adminJs, /function detailWorks\(works\)[\s\S]*?workReviewButton\(work\)/);
+  assert.match(adminJs, /workReviewMarkup\(work\)/);
+  assert.match(adminJs, /fileRevision: work\.fileRevision/);
   assert.match(adminJs, /data-open-work-conversation/);
   assert.doesNotMatch(migration, /CREATE TABLE\s+(?:progress_)?messages/i);
 });

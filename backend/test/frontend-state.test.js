@@ -4,6 +4,22 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const state = require("../../frontend-state");
 
+test("teacher review uses both assessed parts and keeps a weak part visible even when the other score is high", () => {
+  const topics = [
+    { topicId: "soc1", lesson: 1, testPercent: 30, homeworkScorePercent: 100 },
+    { topicId: "soc2", lesson: 2, testPercent: 30, homeworkScorePercent: 55 },
+    { topicId: "eco15", lesson: 15, testPercent: 100, homeworkScorePercent: 48 },
+    { topicId: "pol29", lesson: 29, testPercent: null, homeworkScorePercent: 0 },
+    { topicId: "law43", lesson: 43, testPercent: 70, homeworkScorePercent: null },
+    { topicId: "law44", lesson: 44, testPercent: null, homeworkScorePercent: null },
+  ];
+  const ids = (options) => state.rankTopicsForReview(topics, options).map(({ topic }) => topic.topicId);
+  assert.deepEqual(ids(), ["pol29", "soc2", "soc1", "eco15"]);
+  assert.deepEqual(ids({ part: "test" }), ["soc1", "soc2"]);
+  assert.deepEqual(ids({ part: "homework", threshold: 50 }), ["pol29", "eco15"]);
+  assert.deepEqual(ids({ threshold: 80 }), ["pol29", "soc2", "soc1", "eco15", "law43"]);
+});
+
 test("the journal ranks only attempted topics by the newest scored result and retains the full history", () => {
   const topics = ["eco25", "pol41", "soc11", "law43", "soc14", "eco21"].map((id, index) => ({ id, lesson: index + 1 }));
   const attempt = (topicId, id, scorePercent, day) => ({ topicId, id, scorePercent, createdAt: `2026-11-${day}T12:00:00Z` });

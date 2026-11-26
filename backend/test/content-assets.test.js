@@ -25,6 +25,23 @@ test("every CMS-seeded section plan exists as a readable PDF", () => {
   }
 });
 
+test("every Law topic has its own DOCX connected as the second-part assignment", () => {
+  const law = require("../../data/course-topics").filter((topic) => topic.subject === "law");
+  const seeds = require("../materials/service").legacySeeds().filter((item) => item.sectionId === "law" && item.type === "homework");
+  assert.equal(law.length, 14);
+  assert.equal(seeds.length, law.length);
+
+  for (const topic of law) {
+    const href = `hw-law/ДЗ ${topic.lesson}. ${topic.title}.docx`;
+    assert.equal(topic.homework, href);
+    const material = seeds.find((item) => item.topicId === topic.id);
+    assert.equal(material?.legacyKey, `topic:${topic.id}:homework`);
+    assert.equal(material.scope, "topic");
+    assert.equal(material.legacyPath, href);
+    assert.deepEqual(fs.readFileSync(path.join(root, href)).subarray(0, 4), Buffer.from([0x50, 0x4b, 0x03, 0x04]));
+  }
+});
+
 test("landing keeps separate production photos for hero and about", () => {
   assert.match(indexText, /class="hero-photo"[\s\S]*?src="textbook\.webp"/);
   assert.match(indexText, /src="assets\/landing\/daria\.png"[\s\S]*?class="hero-photo"/);
