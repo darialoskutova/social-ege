@@ -12944,7 +12944,7 @@
             )) : [];
             const managedForTopic = (type) => latestPublishedMaterial((item) => item.type === type, topicMaterials)?.downloadUrl || null;
             const notes = catalogLoaded ? managedForTopic("notes") : topic.notes;
-            const homework = catalogLoaded ? managedForTopic("homework") : topic.homework;
+            const homework = catalogLoaded || topic.subject === "law" ? managedForTopic("homework") : topic.homework;
             setMaterialLink("notesLink", notes, "", "Конспект по этой теме пока не добавлен.", "notesCardDescription");
 
             const homeworkLink = document.getElementById("homeworkPanelDownload");

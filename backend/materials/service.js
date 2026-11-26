@@ -141,6 +141,13 @@ async function ensureLegacyMaterials(pool) {
              topic_id TEXT, card_subtitle TEXT, reference_key TEXT, content_version TEXT,
              legacy_path TEXT, original_filename TEXT, mime_type TEXT, sort_order INTEGER
            )
+       WHERE seed.material_type <> 'homework' OR seed.section_id <> 'law' OR NOT EXISTS (
+         SELECT 1 FROM materials AS existing
+         WHERE existing.material_type = 'homework'
+           AND existing.scope_type = 'topic'
+           AND existing.section_id = seed.section_id
+           AND existing.topic_id = seed.topic_id
+       )
        ON CONFLICT (legacy_key) DO NOTHING`,
       [JSON.stringify(rows)],
     );

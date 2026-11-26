@@ -42,6 +42,23 @@ test("every Law topic has its own DOCX connected as the second-part assignment",
   }
 });
 
+test("migration 016 backfills the same 14 Law topics and preserves existing CMS records", () => {
+  const law = require("../../data/course-topics").filter((topic) => topic.subject === "law");
+  const migration = fs.readFileSync(path.join(root, "backend/migrations/016_law_homework_materials.sql"), "utf8");
+  const entries = [...migration.matchAll(/\((\d+), '([^']+)'\)/g)]
+    .map(([, lesson, title]) => ({ lesson, title }));
+  assert.deepEqual(entries, law.map(({ lesson, title }) => ({ lesson, title })));
+  assert.match(migration, /'homework', 'topic', 'law', 'law' \|\| topic\.lesson/);
+  assert.match(migration, /'legacy', 'hw-law\/' \|\| file\.name, file\.name/);
+  assert.match(migration, /WHERE NOT EXISTS \([\s\S]+existing\.topic_id = 'law' \|\| topic\.lesson/);
+  assert.match(migration, /ON CONFLICT \(legacy_key\) DO NOTHING/);
+  assert.doesNotMatch(migration, /^\s*(?:DELETE|UPDATE|DROP|TRUNCATE|ALTER)\b/im);
+});
+
+test("Law homework links use the protected catalog even when it fails to load", () => {
+  assert.match(indexText, /const homework = catalogLoaded \|\| topic\.subject === "law" \? managedForTopic\("homework"\) : topic\.homework;/);
+});
+
 test("landing keeps separate production photos for hero and about", () => {
   assert.match(indexText, /class="hero-photo"[\s\S]*?src="textbook\.webp"/);
   assert.match(indexText, /src="assets\/landing\/daria\.png"[\s\S]*?class="hero-photo"/);

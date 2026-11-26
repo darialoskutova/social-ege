@@ -276,6 +276,13 @@ materials are backfilled as `topic`; section plans and thematic mocks as
 block. The four seeded section plans retain their stable `legacy_key` and gain
 the card subtitle `Задание № 24`.
 
+Migration `016_law_homework_materials.sql` registers missing second-part
+assignments for Law topics 43–56 in the protected CMS catalog. It leaves
+existing topic assignments and publication decisions intact. Install
+`hw-law/` under `MATERIAL_LEGACY_ROOT` before running the migration. Update
+`data/course-topics.js` both in the public frontend and next to the private
+backend directory since the server loads its own copy.
+
 The admin create/edit form controls scope, subtitle and deterministic
 `sort_order`. Student cards are rendered from the protected catalog response,
 so title, subtitle, order and publication status take effect without an HTML
