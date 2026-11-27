@@ -10,34 +10,56 @@
   <link rel="stylesheet" href="/admin/admin.css?v=20261126-amber">
 </head>
 <body>
-  <header class="admin-header">
-    <div class="admin-header-inner">
-      <a class="admin-brand" href="/admin/"><span class="brand-mark" aria-hidden="true">ЕГЭ</span><span>Панель преподавателя</span></a>
-      <div class="admin-user"><span data-admin-name>Проверяем доступ…</span><a href="/">На сайт</a></div>
-    </div>
-  </header>
+  <aside class="admin-sidebar" id="teacher-navigation">
+    <a class="admin-brand" href="/admin/"><strong>С Дарьей</strong><span>Панель преподавателя</span></a>
+    <nav class="admin-tabs" aria-label="Разделы панели">
+      <button class="admin-tab is-active" type="button" data-tab="home" aria-current="true"><span data-admin-icon="home"></span>Главная</button>
+      <button class="admin-tab" type="button" data-tab="homework"><span data-admin-icon="work"></span>Работы учеников <span class="tab-count" data-homework-count hidden></span></button>
+      <button class="admin-tab" type="button" data-tab="materials"><span data-admin-icon="layers"></span>Материалы</button>
+      <button class="admin-tab" type="button" data-tab="students"><span data-admin-icon="chart"></span>Ученики</button>
+      <button class="admin-tab" type="button" data-tab="schedule"><span data-admin-icon="calendar"></span>Расписание</button>
+      <button class="admin-tab" type="button" data-tab="messages"><span data-admin-icon="chat"></span>Сообщения <span class="tab-count" data-message-count hidden></span></button>
+      <button class="admin-tab" type="button" data-tab="settings"><span data-admin-icon="settings"></span>Настройки</button>
+    </nav>
+  </aside>
 
   <div class="admin-layout">
-    <nav class="admin-tabs" aria-label="Разделы панели">
-      <button class="admin-tab is-active" type="button" data-tab="homework" aria-current="true">Проверка ДЗ <span class="tab-count" data-homework-count hidden>0</span></button>
-      <button class="admin-tab" type="button" data-tab="inbox">Входящие <span class="tab-count" data-inbox-count hidden>0</span></button>
-      <button class="admin-tab" type="button" data-tab="students">Ученики</button>
-      <button class="admin-tab" type="button" data-tab="schedule">Расписание</button>
-      <button class="admin-tab" type="button" data-tab="materials">Материалы</button>
-      <button class="admin-tab" type="button" data-tab="tests">Редактор тестов</button>
-      <button class="admin-tab" type="button" data-tab="settings">Доступы</button>
-    </nav>
+    <header class="admin-header">
+      <button class="utility-button menu-toggle" type="button" data-toggle-menu aria-expanded="false" aria-controls="teacher-navigation" aria-label="Открыть меню"><span data-admin-icon="menu"></span></button>
+      <div class="admin-user">
+        <button class="utility-button" type="button" data-tab="inbox" aria-label="Входящие"><span data-admin-icon="bell"></span><span class="tab-count" data-inbox-count hidden></span></button>
+        <details class="account-menu">
+          <summary><span class="avatar account-avatar" data-admin-initials aria-hidden="true"></span><span class="account-name"><strong data-admin-name>Проверяем доступ…</strong><small>Преподаватель</small></span><span data-admin-icon="chevron"></span></summary>
+          <div class="action-menu"><a href="/">На сайт</a></div>
+        </details>
+      </div>
+    </header>
 
-    <main class="admin-main">
-      <section data-panel="homework">
-        <div class="section-heading"><div><h1>Проверка второй части</h1></div></div>
+    <main class="admin-main" id="teacher-workspace">
+      <section data-panel="home">
+        <div class="section-heading"><div><h1 data-admin-greeting>Панель преподавателя</h1><p>Курс и работы учеников</p></div></div>
+        <div class="dashboard-stats" data-dashboard-stats hidden>
+          <button type="button" data-go-works="waiting"><span class="icon-tile" data-admin-icon="file"></span><span><strong data-dashboard-waiting></strong>Работ на проверке</span></button>
+          <button type="button" data-go-works="accepted"><span class="icon-tile" data-admin-icon="checked"></span><span><strong data-dashboard-reviewed></strong>Проверено работ</span></button>
+          <button type="button" data-tab="students" data-student-scope="active"><span class="icon-tile" data-admin-icon="people"></span><span><strong data-dashboard-students></strong>Активных учеников</span></button>
+        </div>
+        <div class="admin-surface dashboard-recent">
+          <div class="surface-heading"><h2>Последние работы</h2><button class="quiet-button" type="button" data-go-works="all">Все работы <span data-admin-icon="arrow-right"></span></button></div>
+          <div data-recent-works></div>
+          <p class="table-state" data-dashboard-state>Загружаем работы…</p>
+        </div>
+      </section>
+
+      <section class="is-hidden" data-panel="homework">
+        <div class="section-heading"><div><h1>Работы учеников</h1><p>Вторая часть и пробные варианты</p></div></div>
         <div class="homework-filters">
-          <label>Работы<select data-homework-filter><option value="ungraded">Без оценки</option><option value="all">Все работы</option></select></label>
+          <label>Статус<select data-homework-filter><option value="all">Все статусы</option><option value="waiting">На проверке</option><option value="ungraded">Вторая часть без оценки</option><option value="accepted">Проверено</option><option value="needs_revision">На доработке</option></select></label>
+          <label>Раздел<select data-homework-section><option value="">Все разделы</option></select></label>
           <label>Поиск<input type="search" data-homework-search placeholder="Ученик или тема"></label>
           <button class="action-button" type="button" data-reload-homework>Обновить</button>
         </div>
         <p class="admin-message" data-homework-message role="status" hidden></p>
-        <div class="inbox-list" data-homework-list></div>
+        <div class="admin-surface" data-homework-list></div>
         <div class="table-state" data-homework-state>Загружаем работы…</div>
       </section>
 
@@ -53,13 +75,33 @@
         <div class="table-state" data-inbox-state>Загружаем входящие…</div>
       </section>
 
+      <section class="is-hidden" data-panel="review" data-work-review-panel>
+        <div class="section-heading review-heading"><button type="button" class="utility-button" data-close-work-review aria-label="Вернуться к списку"><span data-admin-icon="arrow-left"></span></button><h1 data-work-review-title>Проверка работы</h1></div>
+        <div data-work-review-body></div>
+        <p class="form-message" data-work-review-message role="status"></p>
+      </section>
+
+      <section class="is-hidden" data-panel="messages">
+        <div class="section-heading"><div><h1>Сообщения</h1></div></div>
+        <div class="messenger">
+          <div class="admin-surface thread-list" data-thread-list aria-label="Переписка по работам"></div>
+          <section class="admin-surface messenger-main">
+            <p class="table-state" data-message-placeholder>Выберите переписку.</p>
+            <div data-inline-message-host></div>
+          </section>
+        </div>
+      </section>
+
       <section class="is-hidden" data-panel="students">
         <div data-student-browse>
           <div class="section-heading"><div><h1>Ученики</h1></div></div>
-          <label class="student-search">Поиск ученика<input type="search" data-student-search placeholder="Имя, фамилия или логин"></label>
+          <div class="filter-bar student-filters">
+            <label>Поиск ученика<input type="search" data-student-search placeholder="Имя, фамилия или логин"></label>
+            <label>Статус<select data-student-status><option value="">Все ученики</option><option value="active">Активные</option><option value="pending_activation">Ожидают активации</option><option value="blocked">Заблокированные</option></select></label>
+          </div>
           <div class="student-table-wrap">
             <table class="student-table student-overview-table">
-              <thead><tr><th>Ученик</th><th>Статус</th><th>Текущая тема</th><th>Следующее занятие</th><th>Прогресс</th><th>Ждут проверки</th><th><span class="sr-only">Открыть</span></th></tr></thead>
+              <thead><tr><th>Ученик</th><th>Статус</th><th>Прогресс</th><th>Ждут проверки</th><th>Последний вход</th></tr></thead>
               <tbody data-student-list></tbody>
             </table>
             <div class="table-state" data-table-state>Загружаем список…</div>
@@ -82,7 +124,7 @@
 
       <section class="is-hidden" data-panel="settings">
         <div class="section-heading">
-          <div><h1>Доступы</h1><p>Аккаунты учеников, активация и смена пароля.</p></div>
+          <div><h1>Настройки</h1><p>Аккаунты учеников, активация и смена пароля.</p></div>
           <button class="primary-button" type="button" data-create-student>Добавить ученика</button>
         </div>
         <p class="admin-message" data-admin-message role="status" aria-live="polite"></p>
@@ -92,7 +134,7 @@
 
       <section class="is-hidden" data-panel="tests">
         <div data-test-browser>
-          <div class="section-heading"><div><h1>Тесты</h1><p>Вопросы и ключи ответов для новых попыток учеников.</p></div></div>
+          <div class="section-heading"><div><h1>Редактор тестов</h1></div><button class="action-button" type="button" data-tab="materials">К материалам</button></div>
           <div class="filter-bar test-search-bar"><label for="admin-test-search">Поиск по номеру или названию<input id="admin-test-search" type="search" data-test-search placeholder="Например: 9 или мировоззрение"></label></div>
           <p class="admin-message" data-tests-message role="status" aria-live="polite"></p>
           <div class="test-admin-list" data-test-list></div>
@@ -113,21 +155,29 @@
         <div class="section-heading">
           <div><h1>Материалы</h1></div>
           <div class="material-add-actions">
-            <button class="primary-button" type="button" data-create-material="notes">Добавить конспект</button>
-            <button class="action-button" type="button" data-create-material="homework">Добавить ДЗ второй части</button>
-            <button class="action-button" type="button" data-create-material="additional">Другой материал</button>
+            <button class="action-button" type="button" data-tab="tests">Редактор тестов</button>
+            <details class="row-menu">
+              <summary class="primary-button"><span data-admin-icon="plus"></span>Добавить материал</summary>
+              <div class="action-menu">
+                <button type="button" data-create-material="notes">Конспект</button>
+                <button type="button" data-create-material="homework">ДЗ второй части</button>
+                <button type="button" data-create-material="additional">Другой материал</button>
+              </div>
+            </details>
           </div>
         </div>
         <div class="filter-bar material-filters">
-          <label>Область<select data-material-filter="scope"><option value="">Все области</option><option value="course">Весь курс</option><option value="section">Раздел</option><option value="topic">Тема</option></select></label>
-          <label>Раздел<select data-material-filter="section"><option value="">Все разделы</option></select></label>
-          <label>Тема<select data-material-filter="topic"><option value="">Все темы</option></select></label>
-          <label>Тип<select data-material-filter="type"><option value="">Все типы</option><option value="notes">Конспект</option><option value="section_plan">План по разделу</option><option value="additional">Дополнительный материал</option><option value="homework">Домашнее задание</option><option value="thematic_mock">Тематический пробник</option></select></label>
-          <label>Статус<select data-material-filter="status"><option value="">Все статусы</option><option value="published">Опубликован</option><option value="hidden">Скрыт</option><option value="archived">В архиве</option></select></label>
           <label class="material-search">Поиск<input type="search" data-material-filter="search" placeholder="Название или файл"></label>
+          <label>Статус<select data-material-filter="status"><option value="">Все статусы</option><option value="published">Опубликован</option><option value="hidden">Скрыт</option><option value="archived">В архиве</option></select></label>
+          <details class="extended-filters"><summary class="action-button">Ещё фильтры <span data-admin-icon="chevron"></span></summary><div class="filter-bar">
+            <label>Область<select data-material-filter="scope"><option value="">Все области</option><option value="course">Весь курс</option><option value="section">Раздел</option><option value="topic">Тема</option></select></label>
+            <label>Раздел<select data-material-filter="section"><option value="">Все разделы</option></select></label>
+            <label>Тема<select data-material-filter="topic"><option value="">Все темы</option></select></label>
+            <label>Тип<select data-material-filter="type"><option value="">Все типы</option><option value="notes">Конспект</option><option value="section_plan">План по разделу</option><option value="additional">Дополнительный материал</option><option value="homework">Домашнее задание</option><option value="thematic_mock">Тематический пробник</option></select></label>
+          </div></details>
         </div>
         <p class="admin-message" data-material-message role="status" aria-live="polite"></p>
-        <div class="material-list" data-material-list></div>
+        <div class="material-list admin-surface" data-material-list></div>
         <div class="table-state" data-material-state>Загружаем материалы…</div>
       </section>
 
@@ -176,14 +226,6 @@
     </form>
   </dialog>
 
-  <dialog class="admin-dialog work-review-dialog" data-work-review-dialog aria-labelledby="work-review-title">
-    <div class="dialog-body">
-      <div class="dialog-heading"><h2 id="work-review-title" data-work-review-title>Проверка работы</h2><button class="close-button" type="button" data-close-work-review aria-label="Закрыть">×</button></div>
-      <div data-work-review-body></div>
-      <p class="form-message" data-work-review-message role="status" aria-live="polite"></p>
-    </div>
-  </dialog>
-
   <dialog class="admin-dialog" data-link-dialog>
     <div class="dialog-body">
       <div class="dialog-heading"><h2 data-link-title>Ссылка готова</h2><button type="button" class="close-button" data-close-link aria-label="Закрыть">×</button></div>
@@ -218,25 +260,25 @@
   </dialog>
 
   <dialog class="admin-dialog admin-conversation-dialog" data-conversation-dialog>
-    <div class="dialog-body conversation-dialog-body">
-      <div class="dialog-heading"><div><p class="dialog-kicker">Переписка по работе</p><h2 data-conversation-title>Сообщения</h2></div><button type="button" class="close-button" data-close-conversation aria-label="Закрыть">×</button></div>
+    <div class="dialog-body conversation-dialog-body" data-conversation-body>
+      <div class="dialog-heading"><div class="conversation-person"><span class="avatar" data-conversation-initials aria-hidden="true" hidden></span><h2 data-conversation-title>Сообщения</h2></div><button type="button" class="close-button" data-close-conversation aria-label="Закрыть">×</button></div>
       <div class="conversation-context" data-conversation-context></div>
       <div class="conversation-history" data-conversation-history aria-live="polite"></div>
       <form class="conversation-reply-form" data-conversation-form>
         <label for="admin-conversation-text">Ответ ученику</label>
-        <textarea id="admin-conversation-text" name="body" maxlength="6000" placeholder="Напишите ответ"></textarea>
+        <textarea id="admin-conversation-text" name="body" maxlength="6000" placeholder="Написать сообщение…"></textarea>
         <div class="conversation-attachment-control">
-          <label class="conversation-file-button" for="admin-conversation-file">Прикрепить файл<input id="admin-conversation-file" name="attachment" type="file" accept=".pdf,.docx,.jpg,.jpeg,.png"></label>
+          <label class="conversation-file-button" for="admin-conversation-file"><span data-admin-icon="paperclip"></span><span class="sr-only">Прикрепить файл</span><input id="admin-conversation-file" name="attachment" type="file" accept=".pdf,.docx,.jpg,.jpeg,.png"></label>
           <div class="conversation-selected-file" data-conversation-selected-file hidden><span><strong data-conversation-file-name></strong><small data-conversation-file-size></small></span><button type="button" data-remove-conversation-file>Убрать</button></div>
         </div>
         <p class="form-message" data-conversation-message role="status" aria-live="polite"></p>
-        <div class="dialog-actions"><button class="primary-button" type="submit">Ответить ученику</button></div>
+        <div class="dialog-actions"><button class="primary-button" type="submit"><span data-admin-icon="send"></span>Отправить</button></div>
       </form>
     </div>
   </dialog>
 
   <script src="/feedback-renderer.js?v=20261020-feedback-ui" defer></script>
-  <script src="/frontend-state.js?v=20261126-topic-review" defer></script>
-  <script src="/admin/admin.js?v=20261126-topic-review" defer></script>
+  <script src="/frontend-state.js?v=20261127-teacher" defer></script>
+  <script src="/admin/admin.js?v=20261127-teacher" defer></script>
 </body>
 </html>

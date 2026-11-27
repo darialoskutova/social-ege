@@ -70,13 +70,18 @@ test("007 test-editor migration is additive and snapshots attempts", () => {
   assert.doesNotMatch(testMigration, /^\s*(?:DROP|TRUNCATE|DELETE)\b/im);
 });
 
-test("teacher workspace starts with homework review and keeps the inbox and account operations", () => {
-  assert.match(adminHtml, /class="admin-tab is-active"[^>]*data-tab="homework"/);
-  assert.match(adminHtml, /data-tab="inbox"[^>]*>Входящие/);
+test("teacher workspace starts on the dashboard and keeps work review, inbox and account operations accessible", () => {
+  assert.match(adminHtml, /class="admin-tab is-active"[^>]*data-tab="home"/);
+  assert.match(adminHtml, /data-go-works="waiting"/);
+  assert.match(adminHtml, /data-tab="inbox"[^>]*aria-label="Входящие"/);
+  assert.match(adminHtml, /data-tab="tests"/);
+  assert.match(adminHtml, /data-panel="review"/);
+  assert.match(adminHtml, /data-panel="messages"/);
   assert.match(adminHtml, /data-panel="students"/);
   assert.match(adminHtml, /data-panel="schedule"/);
   assert.match(adminHtml, /data-panel="settings"/);
   assert.match(adminJs, /api\("\/inbox"\)/);
+  assert.match(adminJs, /api\("\/mock-submissions"\)/);
   assert.match(adminJs, /submissions\/\$\{work\.type\}\/\$\{work\.id\}\/review/);
   assert.doesNotMatch(adminHtml, /Этот раздел появится на следующем этапе/);
 });
