@@ -19,6 +19,7 @@ const expectedTables = [
   "mock_submissions",
   "schema_migrations",
   "student_lesson_checkmarks",
+  "student_next_lesson_notes",
   "student_study_plans",
   "student_recommendations",
   "study_schedule_events",

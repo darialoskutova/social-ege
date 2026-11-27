@@ -77,6 +77,42 @@ function eventKey(event) {
   return `${event.eventType}:${event.topicId}`;
 }
 
+function compareScheduleDates(current, planned) {
+  const grouped = new Map();
+  for (const [side, events] of [["before", current], ["after", planned]]) {
+    for (const event of events) {
+      const key = eventKey(event);
+      if (!grouped.has(key)) grouped.set(key, { before: [], after: [] });
+      grouped.get(key)[side].push(event);
+    }
+  }
+  const changes = [];
+  for (const { before, after } of grouped.values()) {
+    // Match unchanged dates first, including plans with more than one replacement lesson.
+    const moved = before.filter((event) => {
+      const unchanged = after.findIndex((candidate) => candidate.scheduledDate === event.scheduledDate);
+      if (unchanged === -1) return true;
+      after.splice(unchanged, 1);
+      return false;
+    });
+    for (let index = 0; index < Math.max(moved.length, after.length); index += 1) {
+      const source = moved[index];
+      const target = after[index];
+      const event = target || source;
+      const mock = event.mockId ? findMock(event.mockId, event.mockVersion) : null;
+      changes.push({
+        eventType: event.eventType,
+        topicId: event.topicId,
+        lessonPart: event.lessonPart,
+        mock: mock ? { title: mock.title } : null,
+        before: source?.scheduledDate || null,
+        after: target?.scheduledDate || null,
+      });
+    }
+  }
+  return changes.sort((left, right) => (left.before || left.after).localeCompare(right.before || right.after));
+}
+
 function generatedRow(event) {
   return [
     event.eventType,
@@ -345,14 +381,16 @@ async function previewStudentStudyPlan(pool, userId, settings, options = {}) {
   if (!existing) return { settings: validated, ...generated };
   const protectedKeys = preserveSubmitted ? await protectedEventKeys(pool, userId, fromDate) : new Set();
   const keptIds = new Set(keepIds);
-  const kept = (await readEvents(pool, userId)).map(serializeEvent).filter((event) => event.status === "scheduled"
-    && event.scheduledDate >= fromDate && (!generated || keptIds.has(event.id) || protectedKeys.has(eventKey(event))));
+  const current = (await readEvents(pool, userId)).map(serializeEvent).filter((event) => event.status === "scheduled"
+    && event.scheduledDate >= fromDate);
+  const kept = current.filter((event) => !generated || keptIds.has(event.id) || protectedKeys.has(eventKey(event)));
   const planned = (generated?.events || []).filter((event) => event.scheduledDate >= fromDate
     && !protectedKeys.has(eventKey(event)));
   const events = [...kept, ...planned].sort((left, right) => left.scheduledDate.localeCompare(right.scheduledDate));
   return {
     settings: validated,
     events,
+    dateChanges: compareScheduleDates(current, events),
     summary: summarizeStoredEvents(events, fromDate, validated.targetEndDate, generated?.summary?.warnings),
   };
 }

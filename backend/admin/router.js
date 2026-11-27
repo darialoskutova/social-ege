@@ -88,6 +88,7 @@ const eventChangeSchema = z.discriminatedUnion("action", [
 const recalculateSchema = z.object({ fromDate: dateSchema }).strict();
 const submissionTypeSchema = z.enum(["homework", "mock"]);
 const lessonCheckmarkSchema = z.object({ completed: z.boolean() }).strict();
+const nextLessonNoteSchema = z.object({ body: z.string().trim().max(500) }).strict();
 const reviewSchema = z.object({
   status: z.enum(["in_review", "needs_revision", "accepted"]),
   teacherComment: z.string().trim().max(4000).default(""),
@@ -735,7 +736,7 @@ function createAdminRouter(
         [id],
       );
       if (!studentResult.rows[0]) throw new HttpError(404, "student_not_found", "Ученик не найден");
-      const [plan, works, progressResult, attemptsResult, lessonResult] = await Promise.all([
+      const [plan, works, progressResult, attemptsResult, lessonResult, noteResult] = await Promise.all([
         studyPlanService.getStudyPlan(pool, id),
         loadAdminSubmissions(pool, { userId: id }),
         pool.query(
@@ -757,12 +758,14 @@ function createAdminRouter(
           [id],
         ),
         pool.query("SELECT topic_key FROM student_lesson_checkmarks WHERE user_id = $1", [id]),
+        pool.query("SELECT body FROM student_next_lesson_notes WHERE user_id = $1", [id]),
       ]);
       res.set("Cache-Control", "no-store").json({
         student: publicStudent(studentResult.rows[0]),
         studyPlan: plan,
         works,
         completedLessonTopics: lessonResult.rows.map((row) => row.topic_key),
+        nextLessonNote: noteResult.rows[0]?.body || "",
         progress: progressResult.rows.map((row) => ({
           topicId: row.topic_key,
           testCompletedAt: row.test_completed_at,
@@ -785,6 +788,29 @@ function createAdminRouter(
           submittedAt: row.submitted_at,
         })),
       });
+    }),
+  );
+
+  router.put(
+    "/students/:studentId/next-lesson-note",
+    asyncHandler(async (req, res) => {
+      const id = studentId(req.params.studentId);
+      const parsed = nextLessonNoteSchema.safeParse(req.body);
+      if (!parsed.success) throw new HttpError(400, "invalid_lesson_note", "Заметка должна содержать не больше 500 символов");
+      const { body } = parsed.data;
+      await withTransaction(pool, async (client) => {
+        await ensureAdminStudent(client, id);
+        if (body) {
+          await client.query(
+            `INSERT INTO student_next_lesson_notes (user_id, body) VALUES ($1, $2)
+             ON CONFLICT (user_id) DO UPDATE SET body = EXCLUDED.body`,
+            [id, body],
+          );
+        } else {
+          await client.query("DELETE FROM student_next_lesson_notes WHERE user_id = $1", [id]);
+        }
+      });
+      res.set("Cache-Control", "no-store").json({ nextLessonNote: body });
     }),
   );
 
@@ -939,13 +965,24 @@ function createAdminRouter(
     "/schedule",
     asyncHandler(async (req, res) => {
       const { rows } = await pool.query(
-        `SELECT e.id, e.user_id, e.event_type, e.topic_id, e.test_key, e.lesson_part,
+        `WITH next_lesson_notes AS (
+           SELECT lesson.id AS event_id, note.body
+             FROM student_next_lesson_notes AS note
+             JOIN LATERAL (
+               SELECT id FROM study_schedule_events
+                WHERE user_id = note.user_id AND event_type = 'lesson' AND status = 'scheduled'
+                  AND scheduled_date >= (NOW() AT TIME ZONE 'Europe/Moscow')::DATE
+                ORDER BY scheduled_date, id LIMIT 1
+             ) AS lesson ON TRUE
+         )
+         SELECT e.id, e.user_id, e.event_type, e.topic_id, e.test_key, e.lesson_part,
                 e.mock_id, e.mock_version, e.scheduled_date, e.original_scheduled_date,
                 e.deadline_at, e.status, e.source, e.change_note, e.created_at,
                 e.updated_at, e.cancelled_at, e.completed_at,
-                u.login, u.display_name
+                u.login, u.display_name, note.body AS next_lesson_note
            FROM study_schedule_events AS e
            JOIN users AS u ON u.id = e.user_id
+           LEFT JOIN next_lesson_notes AS note ON note.event_id = e.id
           WHERE e.status <> 'superseded' AND u.role = 'student'
           ORDER BY e.scheduled_date, e.id`,
       );
@@ -953,6 +990,7 @@ function createAdminRouter(
         events: rows.map((row) => ({
           ...studyPlanService.serializeEvent(row),
           student: { id: String(row.user_id), name: row.display_name, login: row.login },
+          ...(row.next_lesson_note ? { nextLessonNote: row.next_lesson_note } : {}),
         })),
       });
     }),

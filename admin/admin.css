@@ -242,6 +242,13 @@ button, select, textarea, input { font: inherit; }
 
 .student-detail-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding-bottom: 19px; border-bottom: 1px solid var(--line); }
 .student-detail-header h2 { margin: 12px 0 5px; font: 400 clamp(32px, 4vw, 46px)/1.04 var(--admin-serif); letter-spacing: -.035em; overflow-wrap: anywhere; }
+.student-lesson-note { padding: 15px 0; border-bottom: 1px solid var(--line); }
+.student-lesson-note > label { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 10px; margin-bottom: 7px; font-weight: 650; }
+.student-lesson-note small { color: var(--muted); font-size: 13px; font-weight: 400; }
+.student-lesson-note > div { display: flex; flex-wrap: wrap; align-items: start; gap: 8px; }
+.student-lesson-note textarea { flex: 1 1 240px; min-width: 0; min-height: 44px; padding: 9px 11px; color: var(--ink); border: 1px solid var(--control-border); border-radius: 8px; background: var(--paper); resize: vertical; }
+.student-lesson-note .form-message:empty { display: none; }
+.student-lesson-note .is-saved { color: var(--ok); }
 .student-detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; }
 .detail-block { padding: 24px 0; border-bottom: 1px solid var(--line); }
 .detail-block h3 { margin: 0 0 14px; font-size: 21px; }
@@ -343,6 +350,7 @@ button, select, textarea, input { font: inherit; }
 .schedule-row:first-child { border-top: 1px solid var(--line); }
 .schedule-date, .schedule-copy { display: grid; min-width: 0; gap: 3px; overflow-wrap: anywhere; }
 .schedule-copy .action-button { justify-self: start; }
+.schedule-lesson-note { margin: 3px 0 0; padding: 7px 9px; border-inline-start: 2px solid var(--line-strong); background: var(--paper-soft); font-size: 14px; white-space: pre-wrap; }
 .schedule-date span, .schedule-copy span { color: var(--muted); font-size: 13px; line-height: 1.4; }
 .schedule-row.is-cancelled { opacity: .65; }
 .schedule-row.is-cancelled .schedule-copy strong { text-decoration: line-through; }
@@ -442,6 +450,13 @@ button, select, textarea, input { font: inherit; }
 .study-plan-preview dl div { padding: 14px; background: var(--paper); }
 .study-plan-preview dt { color: var(--muted); font-size: 13px; }
 .study-plan-preview dd { margin: 5px 0 0; font-weight: 800; }
+.plan-date-changes { margin: 16px 0 0; }
+.plan-date-changes h4 { margin: 0 0 6px; font-size: 16px; }
+.plan-date-changes summary { padding: 10px 0; color: var(--blue); font-weight: 650; cursor: pointer; }
+.plan-date-change-list { list-style: none; margin: 0; padding: 0; }
+.plan-date-change-list li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 3px 16px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.plan-date-change-list li > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.plan-date-change-dates { color: var(--blue); font-weight: 650; }
 .study-plan-warning { margin: 14px 0 0; padding: 12px 14px; color: #742030; border-left: 4px solid var(--burgundy); background: #f9ebee; line-height: 1.5; }
 .study-plan-section-heading { display: flex; align-items: end; justify-content: space-between; gap: 22px; margin-bottom: 16px; }
 .study-plan-section-heading p { margin: 0; color: var(--muted); }

@@ -480,3 +480,26 @@ test("editing counts after the last lesson keeps existing deadlines", async () =
   assert.deepEqual(saved.summary, preview.summary);
   assert.deepEqual(pool.state.events, before);
 });
+
+test("preview reports changed lesson dates and deadlines while leaving identical and submitted events out", async () => {
+  const pool = fixture({ attempts: [{ user_id: "1", topic_key: "pol36" }] });
+  const preview = await previewStudentStudyPlan(pool, "1", mixedSettings, NOW);
+  const changes = preview.dateChanges.filter((event) => ["pol35", "pol36"].includes(event.topicId));
+  const change = (topicId, eventType, lessonPart = null) => changes.find((event) => event.topicId === topicId
+    && event.eventType === eventType && event.lessonPart === lessonPart);
+  assert.equal(change("pol35", "lesson", 1), undefined);
+  assert.equal(change("pol35", "lesson", 2).after, null);
+  assert.deepEqual(change("pol36", "lesson", 1), {
+    eventType: "lesson", topicId: "pol36", lessonPart: 1, mock: null,
+    before: "2026-10-17", after: "2026-10-15",
+  });
+  assert.equal(change("pol35", "homework_deadline").after, "2026-10-16");
+  assert.equal(change("pol36", "test_deadline"), undefined);
+  const after = await saveStudyPlan(pool, "1", mixedSettings, "9", NOW);
+  const restored = await previewStudentStudyPlan(pool, "1", { ...mixedSettings, topicLessonCounts: {} }, NOW);
+  const added = restored.dateChanges.find((event) => event.topicId === "pol35" && event.eventType === "lesson" && event.lessonPart === 2);
+  assert.equal(added.before, null);
+  assert.equal(added.after, "2026-10-15");
+  assert.deepEqual((await previewStudentStudyPlan(pool, "1", mixedSettings, NOW)).dateChanges, []);
+  assert.equal(after.nextLesson.scheduledDate, "2026-10-13");
+});

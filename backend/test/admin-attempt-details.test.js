@@ -34,6 +34,7 @@ function poolFixture(rows = [attemptRow()]) {
     [tokenHash(STUDENT_TOKEN), { id: 1, login: "student", display_name: "Ученица", role: "student" }],
   ]);
   const completedLessons = new Set();
+  let lessonNote = "";
   const auditLog = [];
   const submissionDate = new Date("2026-11-26T14:00:00Z");
   async function query(sql, values = []) {
@@ -53,6 +54,20 @@ function poolFixture(rows = [attemptRow()]) {
     };
     if (normalized.startsWith("SELECT topic_key FROM student_lesson_checkmarks")) {
       return { rows: [...completedLessons].map((key) => ({ topic_key: key })) };
+    }
+    if (normalized.startsWith("SELECT body FROM student_next_lesson_notes")) {
+      assert.equal(String(values[0]), "1");
+      return { rows: lessonNote ? [{ body: lessonNote }] : [] };
+    }
+    if (normalized.startsWith("INSERT INTO student_next_lesson_notes")) {
+      assert.equal(String(values[0]), "1");
+      lessonNote = values[1];
+      return { rowCount: 1 };
+    }
+    if (normalized.startsWith("DELETE FROM student_next_lesson_notes")) {
+      assert.equal(String(values[0]), "1");
+      lessonNote = "";
+      return { rowCount: 1 };
     }
     if (normalized.startsWith("INSERT INTO student_lesson_checkmarks")) {
       assert.deepEqual([String(values[0]), values[2]], ["1", "9"]);
@@ -204,4 +219,31 @@ test("teacher lesson ticks reject invalid sessions, origin, student, topic and m
   assert.equal((await markLesson(context, true, { topicId: "not-a-topic" })).status, 404);
   assert.equal((await markLesson(context, "true")).status, 400);
   assert.deepEqual(context.auditLog, []);
+});
+
+test("teacher can save and clear one private note in a student's card", async (t) => {
+  const context = await fixture(); t.after(context.close);
+  const note = (body, token = ADMIN_TOKEN, id = "1") => fetch(`${context.baseUrl}/api/admin/students/${id}/next-lesson-note`, {
+    method: "PUT",
+    headers: {
+      ...(token ? { cookie: `social_ege_session=${token}` } : {}),
+      origin: "https://social-ege.example",
+      "content-type": "application/json",
+    },
+    body: JSON.stringify({ body }),
+  });
+  const details = () => request(context, "/api/admin/students/1/details", ADMIN_TOKEN).then((response) => response.json());
+  assert.equal((await details()).nextLessonNote, "");
+  assert.equal((await note("Часть 2", null)).status, 401);
+  assert.equal((await note("Часть 2", STUDENT_TOKEN)).status, 403);
+  assert.equal((await request(context, "/api/admin/students/1/details", STUDENT_TOKEN)).status, 403);
+  assert.equal((await note("Часть 2", ADMIN_TOKEN, "2")).status, 404);
+  assert.equal((await note("а".repeat(501))).status, 400);
+  for (const body of ["Разобрать задание 18", "Повторить признаки\nПроверить примеры", ""]) {
+    const saved = await note(` ${body} `);
+    assert.equal(saved.status, 200);
+    assert.equal(saved.headers.get("cache-control"), "no-store");
+    assert.deepEqual(await saved.json(), { nextLessonNote: body });
+    assert.equal((await details()).nextLessonNote, body);
+  }
 });

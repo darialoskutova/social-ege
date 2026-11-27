@@ -835,6 +835,35 @@
     }
   }
 
+  async function saveStudentLessonNote(form) {
+    const id = activeStudentDetails?.student.id;
+    const field = form.elements.body;
+    const button = form.querySelector("button[type='submit']");
+    const status = form.querySelector("[data-next-lesson-note-message]");
+    if (!id || button.disabled) return;
+    button.disabled = true;
+    field.readOnly = true;
+    status.classList.remove("is-saved");
+    status.textContent = "Сохраняем…";
+    try {
+      const { nextLessonNote } = await api(`/students/${id}/next-lesson-note`, {
+        method: "PUT",
+        body: JSON.stringify({ body: field.value.trim() }),
+      });
+      if (activeStudentDetails?.student.id === id) activeStudentDetails.nextLessonNote = nextLessonNote;
+      field.defaultValue = nextLessonNote;
+      field.value = nextLessonNote;
+      status.classList.add("is-saved");
+      status.textContent = nextLessonNote ? "Заметка сохранена." : "Заметка удалена.";
+      void reloadSchedule().catch((error) => { scheduleMessage.textContent = error.message; });
+    } catch (error) {
+      status.textContent = error.message;
+    } finally {
+      field.readOnly = false;
+      button.disabled = field.value.trim() === field.defaultValue;
+    }
+  }
+
   function renderStudentDetail(payload) {
     activeStudentDetails = payload;
     const { student } = payload;
@@ -842,6 +871,14 @@
     studentDetail.hidden = false;
     studentDetail.innerHTML = `
       <div class="student-detail-header"><div><button class="action-button" type="button" data-close-student>← К списку</button><h2>${escapeHtml(student.name)}</h2><span class="student-login">${escapeHtml(student.login)}</span></div><div class="student-header-summary"><span class="status status-${student.status}">${statusNames[student.status] || escapeHtml(student.status)}</span><button class="checklist-summary" type="button" data-open-checklist><span>Отметки по курсу</span><strong data-checklist-percent></strong><span class="sr-only">Открыть чек-лист</span></button></div></div>
+      <form class="student-lesson-note" data-next-lesson-note-form>
+        <label for="next-lesson-note">Заметка к следующему занятию <small>Только для вас</small></label>
+        <div>
+          <textarea id="next-lesson-note" name="body" rows="2" maxlength="500" placeholder="Например, разобрать задание 18">${escapeHtml(payload.nextLessonNote)}</textarea>
+          <button class="secondary-button" type="submit" disabled>Сохранить</button>
+        </div>
+        <p class="form-message" data-next-lesson-note-message role="status"></p>
+      </form>
       <nav class="student-card-tabs" aria-label="Карточка ученика"><button type="button" data-student-tab="review">Темы на разбор</button><button type="button" data-student-tab="checklist">Чек-лист</button><button type="button" data-student-tab="overview">Обзор</button><button type="button" data-student-tab="plan">Учебный план</button><button type="button" data-student-tab="tests">Попытки тестов</button><button type="button" data-student-tab="works">Работы</button></nav>
       <div data-student-pane></div>`;
     updateChecklistTotals(payload);
@@ -1078,9 +1115,17 @@
     scheduleList.innerHTML = filtered.map((event) => `<article class="schedule-row ${event.status === "cancelled" ? "is-cancelled" : ""}" data-schedule-event="${event.id}" data-student-id="${event.student.id}">
       <div class="schedule-date"><strong>${dateOnly(event.scheduledDate)}</strong><span>${eventTypeNames[event.eventType]}</span></div>
       <div class="schedule-copy"><strong>${escapeHtml(event.student.name)}</strong><span>${escapeHtml(event.student.login)}</span><button class="action-button" type="button" data-open-schedule-student="${event.student.id}">Открыть карточку</button></div>
-      <div class="schedule-copy"><strong>${escapeHtml(eventTitle(event))}</strong><span>${event.status === "cancelled" ? "Отменено" : event.originalScheduledDate ? `Перенесено с ${dateOnly(event.originalScheduledDate)}` : "Запланировано"}</span></div>
+      <div class="schedule-copy"><strong>${escapeHtml(eventTitle(event))}</strong><span>${event.status === "cancelled" ? "Отменено" : event.originalScheduledDate ? `Перенесено с ${dateOnly(event.originalScheduledDate)}` : "Запланировано"}</span>
+        ${event.nextLessonNote && event.eventType === "lesson" && event.status === "scheduled" && event.scheduledDate >= today
+          ? `<p class="schedule-lesson-note" data-schedule-lesson-note><strong>Заметка</strong> ${escapeHtml(event.nextLessonNote)}</p>` : ""}
+      </div>
       <div class="schedule-actions">${scheduleActions(event)}</div>
     </article>`).join("");
+  }
+
+  async function reloadSchedule() {
+    scheduleEvents = (await api("/schedule")).events;
+    renderSchedule();
   }
 
   function renderAdminTests() {
@@ -1388,12 +1433,32 @@
     };
   }
 
+  function planDateChangesMarkup(changes) {
+    if (!changes) return "";
+    if (!changes.length) return '<p class="secondary-copy plan-date-changes">Переносов нет.</p>';
+    const rows = (entries) => `<ul class="plan-date-change-list">${entries.map((change) => {
+      const deadlineLabel = { test_deadline: "Срок теста", homework_deadline: "Срок ДЗ" }[change.eventType];
+      const title = deadlineLabel ? `${deadlineLabel} · ${topicName(change.topicId)}` : eventTitle(change);
+      const dates = change.before && change.after
+        ? `<time datetime="${change.before}">${dateOnly(change.before)}</time><span aria-label="перенос на"> → </span><time datetime="${change.after}">${dateOnly(change.after)}</time>`
+        : change.after ? `Добавлено · ${dateOnly(change.after)}` : `Убрано · ${dateOnly(change.before)}`;
+      return `<li><span>${escapeHtml(title)}</span><span class="plan-date-change-dates">${dates}</span></li>`;
+    }).join("")}</ul>`;
+    const remaining = changes.slice(4);
+    return `<div class="plan-date-changes">
+      <h4>Что изменится в расписании</h4>
+      ${rows(changes.slice(0, 4))}
+      ${remaining.length ? `<details><summary>Остальные изменения (${remaining.length})</summary>${rows(remaining)}</details>` : ""}
+    </div>`;
+  }
+
   function renderPlanPreview(preview) {
     const panel = document.querySelector("[data-study-plan-preview-panel]");
     const summary = preview.summary;
     const weekdays = (preview.settings.lessonWeekdays || []).map((weekday) => ["", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"][weekday]).join(" / ");
     panel.hidden = false;
-    panel.innerHTML = `<h3>Предварительный расчёт</h3><dl><div><dt>Учебные дни</dt><dd>${escapeHtml(weekdays)}</dd></div><div><dt>Первое занятие</dt><dd>${escapeHtml(summary.firstLessonDate)}</dd></div><div><dt>Ожидаемое завершение</dt><dd>${escapeHtml(summary.expectedEndDate)}</dd></div><div><dt>Тем в программе</dt><dd>${summary.topicCount}</dd></div><div><dt>Занятий</dt><dd>${summary.lessonCount}</dd></div><div><dt>Обязательных пробников</dt><dd>${summary.thematicMockCount}</dd></div></dl>${(summary.warnings || []).map((warning) => `<p class="study-plan-warning">${escapeHtml(warning.message)} Не хватает учебных слотов: ${warning.missingLessonSlots}.</p>`).join("")}`;
+    panel.innerHTML = `<h3>Предварительный расчёт</h3><dl><div><dt>Учебные дни</dt><dd>${escapeHtml(weekdays)}</dd></div><div><dt>Первое занятие</dt><dd>${dateOnly(summary.firstLessonDate)}</dd></div><div><dt>Ожидаемое завершение</dt><dd>${dateOnly(summary.expectedEndDate)}</dd></div><div><dt>Тем в программе</dt><dd>${summary.topicCount}</dd></div><div><dt>Занятий</dt><dd>${summary.lessonCount}</dd></div><div><dt>Обязательных пробников</dt><dd>${summary.thematicMockCount}</dd></div></dl>${(summary.warnings || []).map((warning) => `<p class="study-plan-warning">${escapeHtml(warning.message)} Не хватает учебных слотов: ${warning.missingLessonSlots}.</p>`).join("")}`;
+    panel.insertAdjacentHTML("beforeend", planDateChangesMarkup(preview.dateChanges));
   }
 
   function renderStudyPlanEvents(payload) {
@@ -1839,6 +1904,12 @@
     const accountButton = event.target.closest("[data-account-action]"); if (accountButton) performAccountAction(accountButton);
   });
   studentDetail.addEventListener("submit", async (event) => {
+    const note = event.target.closest("[data-next-lesson-note-form]");
+    if (note) {
+      event.preventDefault();
+      await saveStudentLessonNote(note);
+      return;
+    }
     const form = event.target.closest("[data-inline-conversation-form]");
     if (!form) return;
     event.preventDefault();
@@ -1855,6 +1926,13 @@
       await openAttempt(id);
       await reloadInbox();
     } catch (error) { status.textContent = error.message; button.disabled = false; }
+  });
+  studentDetail.addEventListener("input", (event) => {
+    const form = event.target.closest("[data-next-lesson-note-form]");
+    if (!form) return;
+    const field = form.elements.body;
+    form.querySelector("button[type='submit']").disabled = field.readOnly || field.value.trim() === field.defaultValue;
+    form.querySelector("[data-next-lesson-note-message]").textContent = "";
   });
   studentDetail.addEventListener("change", (event) => {
     if (event.target.matches("[data-lesson-checkmark]")) {
@@ -1886,7 +1964,7 @@
     button.disabled = true; scheduleMessage.textContent = "";
     try {
       await api(`/students/${row.dataset.studentId}/study-plan/events/${row.dataset.scheduleEvent}`, { method: "PATCH", body: JSON.stringify(body) });
-      scheduleEvents = (await api("/schedule")).events; renderSchedule();
+      await reloadSchedule();
       scheduleMessage.textContent = "Расписание обновлено.";
     } catch (error) { scheduleMessage.textContent = error.message; button.disabled = false; }
   });
@@ -2023,6 +2101,7 @@
       previewSignature = signature;
       renderPlanPreview(payload);
       status.textContent = "Расчёт готов. Проверьте даты перед сохранением.";
+      document.querySelector("[data-study-plan-preview-panel]").scrollIntoView({ block: "start" });
     } catch (error) {
       if (isCurrentStudyPlan(request)) status.textContent = error.message;
     }
@@ -2042,7 +2121,7 @@
         previewSignature = JSON.stringify(planFormValue());
         status.textContent = "Учебный план сохранён.";
       }
-      scheduleEvents = (await api("/schedule")).events; renderSchedule();
+      await reloadSchedule();
       const refreshed = await api("/students"); students = refreshed.students; renderStudents(); renderSettings(); updateFilterOptions();
     } catch (error) {
       if (isCurrentStudyPlan(request)) status.textContent = error.message;
@@ -2059,6 +2138,7 @@
     button.disabled = true;
     try {
       const payload = await api(`/students/${activePlanStudent.id}/study-plan/events/${row.dataset.planEvent}`, { method: "PATCH", body: JSON.stringify(body) });
+      void reloadSchedule().catch((error) => { scheduleMessage.textContent = error.message; });
       if (!isCurrentStudyPlan(request)) return;
       renderStudyPlanEvents(payload); document.querySelector("[data-study-plan-message]").textContent = payload.warnings?.join(" ") || "Расписание обновлено.";
     } catch (error) {
@@ -2080,7 +2160,7 @@
       applyStudyPlanForm(payload.plan);
       renderStudyPlanEvents(payload); if (payload.summary) renderPlanPreview({ settings: payload.plan, summary: payload.summary });
       document.querySelector("[data-study-plan-message]").textContent = payload.warnings?.map((warning) => warning.message || warning).join(" ") || "Будущее расписание пересчитано.";
-      scheduleEvents = (await api("/schedule")).events; renderSchedule();
+      await reloadSchedule();
     } catch (error) {
       if (isCurrentStudyPlan(request)) document.querySelector("[data-study-plan-message]").textContent = error.message;
     } finally { button.disabled = false; }
