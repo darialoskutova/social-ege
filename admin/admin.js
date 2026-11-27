@@ -53,6 +53,8 @@
   let activePanel = "home";
   let reviewReturn = "homework";
   let reviewTrigger = null;
+  let visibleWorkKeys = [];
+  let remainingReviewKeys = [];
   let inboxItems = [];
   let inboxCounts = { unseenTests: 0, unseenWorks: 0, unreadMessages: 0, total: 0 };
   let activeInboxKind = "all";
@@ -368,7 +370,10 @@
       <label>Комментарий ученику<textarea data-review-comment maxlength="4000" placeholder="Необязательно">${escapeHtml(item.teacherComment)}</textarea></label>
       ${statusField}
       ${errors ? `<details class="review-options"><summary>Замечания в журнал ошибок</summary>${errors}</details>` : ""}
-      <div class="submission-review-actions"><button class="primary-button" type="submit" data-save-review>Сохранить проверку</button></div>
+      <div class="submission-review-actions">
+        <button class="primary-button" type="submit" data-save-review>Сохранить проверку</button>
+        ${remainingReviewKeys.length ? '<button class="secondary-button" type="submit" data-save-review-next>Сохранить и открыть следующую</button>' : ""}
+      </div>
     </form>`;
   }
 
@@ -437,6 +442,7 @@
     const visible = allWorks.filter((work) => statuses[filter](work)
       && (!section || (work.type === "mock" ? work.mock?.focusSection : sectionsByTopic.get(work.topicId)) === section)
       && `${work.studentName} ${workTitle(work)}`.toLocaleLowerCase("ru").includes(query));
+    visibleWorkKeys = visible.map((work) => `${work.type}:${work.id}`);
     homeworkList.innerHTML = workRows(visible);
     homeworkList.hidden = !visible.length;
     homeworkState.hidden = Boolean(visible.length);
@@ -462,11 +468,13 @@
       mockSubmissions = (mocks.submissions || []).map((work) => ({ ...work, type: "mock" }));
       workQueueLoaded = true;
       renderHomeworkQueue();
+      return true;
     } catch (error) {
       homeworkState.hidden = true;
       homeworkMessage.textContent = error.message;
       homeworkMessage.hidden = false;
       if (!workQueueLoaded) document.querySelector("[data-dashboard-state]").textContent = error.message;
+      return false;
     } finally {
       button.disabled = false;
     }
@@ -482,8 +490,12 @@
     const work = findWork(type, id);
     if (!work) return;
     activeWorkReview = work;
-    reviewReturn = activePanel;
-    reviewTrigger = document.activeElement;
+    if (activePanel !== "review") {
+      reviewReturn = activePanel;
+      reviewTrigger = document.activeElement;
+      const index = activePanel === "homework" ? visibleWorkKeys.indexOf(`${type}:${id}`) : -1;
+      remainingReviewKeys = index === -1 ? [] : visibleWorkKeys.slice(index + 1);
+    }
     workReviewBody.innerHTML = `<div class="admin-surface review-identity"><div class="name-cell">${avatar(work.studentName)}<h2>${escapeHtml(work.studentName)}</h2></div>
       <div><strong class="work-review-topic">${escapeHtml(workTitle(work))}</strong><p class="secondary-copy">Редакция ${work.fileRevision} · ${dateTime(work.submittedAt || work.updatedAt)}</p></div>
       <div data-current-work-status>${workStatus(work)}</div></div>
@@ -1614,8 +1626,11 @@
     if (!work) return;
     const form = event.target;
     const button = form.querySelector("[data-save-review]");
+    const nextButton = form.querySelector("[data-save-review-next]");
+    const openNext = event.submitter === nextButton && Boolean(nextButton);
     if (button.disabled) return;
     button.disabled = true;
+    if (nextButton) nextButton.disabled = true;
     workReviewMessage.textContent = "Сохраняем…";
     workReviewMessage.classList.remove("is-saved");
     try {
@@ -1651,11 +1666,29 @@
       workReviewMessage.textContent = submission.reviewScorePercent == null
         ? "Проверка сохранена." : `Сохранено: ${submission.reviewScorePercent}%.`;
       workReviewMessage.classList.add("is-saved");
+      const queueRefresh = reloadHomeworkQueue();
       void Promise.allSettled([
         refreshWorkLists(),
-        reloadHomeworkQueue(),
         activeStudentDetails?.student.id === submission.studentId ? openStudent(submission.studentId) : null,
       ]);
+      if (openNext) {
+        if (!await queueRefresh) {
+          workReviewMessage.textContent = "Проверка сохранена. Не удалось обновить очередь работ.";
+          return;
+        }
+        // The saved work may no longer match the filter. Continue from its position in the original queue.
+        const visible = new Set(visibleWorkKeys);
+        remainingReviewKeys = remainingReviewKeys.filter((key) => visible.has(key));
+        const next = remainingReviewKeys.shift();
+        if (next) {
+          openWorkReview(...next.split(":"));
+          workReviewMessage.textContent = "Предыдущая работа сохранена.";
+          workReviewMessage.classList.add("is-saved");
+        } else {
+          nextButton.hidden = true;
+          workReviewMessage.textContent = "Проверка сохранена. Следующих работ по этим фильтрам нет.";
+        }
+      }
     } catch (error) {
       workReviewMessage.textContent = error.message;
       if (error.status === 409) {
@@ -1663,6 +1696,7 @@
       }
     } finally {
       button.disabled = false;
+      if (nextButton) nextButton.disabled = false;
     }
   });
   document.querySelector(".admin-main").addEventListener("click", (event) => {

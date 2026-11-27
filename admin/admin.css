@@ -185,7 +185,7 @@ button, select, textarea, input { font: inherit; }
 .submission-review label { display: grid; gap: 5px; color: var(--muted); font-size: 13px; font-weight: 750; }
 .submission-review select, .submission-review textarea, .submission-review input { width: 100%; padding: 9px 11px; color: var(--ink); border: 1px solid var(--control-border); border-radius: 8px; background: var(--paper); }
 .submission-review textarea { min-height: 78px; resize: vertical; line-height: 1.45; }
-.submission-review-actions { display: flex; justify-content: flex-end; }
+.submission-review-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .submission-review .review-score-field { justify-self: start; color: var(--ink); font-size: 15px; }
 .review-score-input { display: flex; align-items: center; gap: 8px; color: var(--muted); }
 .review-score-input input { width: 110px; font-size: 19px; font-weight: 800; }
