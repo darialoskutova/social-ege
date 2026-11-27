@@ -33,8 +33,12 @@ function poolFixture(rows = [attemptRow()]) {
     [tokenHash(ADMIN_TOKEN), { id: 9, login: "teacher", display_name: "Дарья", role: "admin" }],
     [tokenHash(STUDENT_TOKEN), { id: 1, login: "student", display_name: "Ученица", role: "student" }],
   ]);
-  return { async query(sql, values = []) {
+  const completedLessons = new Set();
+  const auditLog = [];
+  const submissionDate = new Date("2026-11-26T14:00:00Z");
+  async function query(sql, values = []) {
     const normalized = sql.replace(/\s+/g, " ").trim();
+    if (["BEGIN", "COMMIT", "ROLLBACK"].includes(normalized)) return {};
     if (normalized.includes("FROM auth_sessions AS s")) return { rows: sessions.has(values[0]) ? [sessions.get(values[0])] : [] };
     if (normalized.startsWith("SELECT id, user_id, topic_key") && normalized.includes("FROM test_attempts")) {
       return { rows: rows.filter((row) => String(row.id) === String(values[0]) && String(row.user_id) === String(values[1])) };
@@ -43,10 +47,31 @@ function poolFixture(rows = [attemptRow()]) {
       return { rows: String(values[0]) === "1" ? [{ id: 1, login: "student", display_name: "Ученица", first_name: "Ученица", last_name: "", middle_name: null, account_status: "active", created_at: new Date(), last_login_at: null, activated_at: null, disabled_at: null, archived_at: null }] : [] };
     }
     if (normalized.startsWith("SELECT s.id, s.user_id, s.topic_key") || normalized.startsWith("SELECT s.id, s.user_id, s.mock_id")) return { rows: [] };
-    if (normalized.startsWith("SELECT topic_key, test_completed_at")) return { rows: [] };
+    if (normalized.startsWith("SELECT id FROM users")) return { rows: String(values[0]) === "1" ? [{ id: 1 }] : [] };
+    if (normalized.startsWith("SELECT topic_key, test_completed_at")) return {
+      rows: [{ topic_key: "pol29", test_completed_at: submissionDate, homework_submitted_at: submissionDate, updated_at: submissionDate }],
+    };
+    if (normalized.startsWith("SELECT topic_key FROM student_lesson_checkmarks")) {
+      return { rows: [...completedLessons].map((key) => ({ topic_key: key })) };
+    }
+    if (normalized.startsWith("INSERT INTO student_lesson_checkmarks")) {
+      assert.deepEqual([String(values[0]), values[2]], ["1", "9"]);
+      if (completedLessons.has(values[1])) return { rowCount: 0 };
+      completedLessons.add(values[1]);
+      return { rowCount: 1 };
+    }
+    if (normalized.startsWith("DELETE FROM student_lesson_checkmarks")) {
+      assert.equal(String(values[0]), "1");
+      return { rowCount: Number(completedLessons.delete(values[1])) };
+    }
+    if (normalized.startsWith("INSERT INTO audit_log")) {
+      auditLog.push(values);
+      return { rowCount: 1 };
+    }
     if (normalized.startsWith("SELECT id, topic_key, test_key") && normalized.includes("ROW_NUMBER()")) return { rows };
     throw new Error(`Unexpected query: ${normalized}`);
-  } };
+  }
+  return { query, auditLog, async connect() { return { query, release() {} }; } };
 }
 
 async function fixture(rows = [attemptRow()]) {
@@ -60,13 +85,14 @@ async function fixture(rows = [attemptRow()]) {
   };
   const studyPlanService = { async getStudyPlan() { return { plan: null, events: [], nextLesson: null }; } };
   const app = express(); app.use(express.json()); app.use(cookieParser());
-  app.use("/api/admin", createAdminRouter(poolFixture(rows), config(), { directory: "/tmp/not-used", maxBytes: 1024 }, studyPlanService, testService));
+  const pool = poolFixture(rows);
+  app.use("/api/admin", createAdminRouter(pool, config(), { directory: "/tmp/not-used", maxBytes: 1024 }, studyPlanService, testService));
   app.use((error, req, res, next) => {
     if (error instanceof HttpError) { res.status(error.status).json({ error: { code: error.code, message: error.message } }); return; }
     next(error);
   });
   const server = await new Promise((resolve) => { const instance = app.listen(0, "127.0.0.1", () => resolve(instance)); });
-  return { versions, baseUrl: `http://127.0.0.1:${server.address().port}`, close: () => new Promise((resolve) => server.close(resolve)) };
+  return { versions, auditLog: pool.auditLog, baseUrl: `http://127.0.0.1:${server.address().port}`, close: () => new Promise((resolve) => server.close(resolve)) };
 }
 
 function request(context, path, token) {
@@ -138,4 +164,44 @@ test("student details list contains titles, sections and chronological attempt n
   assert.equal(payload.tests[0].title, "Политика. Политическая деятельность");
   assert.equal(payload.tests[0].sectionId, "politics");
   assert.equal(payload.tests[0].attemptNumber, 3);
+});
+
+function markLesson(context, completed, { token = ADMIN_TOKEN, origin = "https://social-ege.example", studentId = "1", topicId = "law56" } = {}) {
+  return fetch(`${context.baseUrl}/api/admin/students/${studentId}/lesson-checklist/${topicId}`, {
+    method: "PUT",
+    headers: { cookie: token ? `social_ege_session=${token}` : "", origin, "content-type": "application/json" },
+    body: JSON.stringify({ completed }),
+  });
+}
+
+test("teacher lesson ticks persist independently of submission timestamps and repeated saves are idempotent", async (t) => {
+  const context = await fixture(); t.after(context.close);
+  const details = async () => (await request(context, "/api/admin/students/1/details", ADMIN_TOKEN)).json();
+  const initial = await details();
+  assert.deepEqual(initial.completedLessonTopics, []);
+  assert.equal(initial.progress.length, 1);
+  for (const completed of [true, true, false, false]) {
+    const response = await markLesson(context, completed);
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("cache-control"), "no-store");
+    assert.deepEqual(await response.json(), { topicId: "law56", completed });
+    const current = await details();
+    assert.deepEqual(current.completedLessonTopics, completed ? ["law56"] : []);
+    assert.deepEqual(current.progress, initial.progress);
+    assert.deepEqual(current.tests, initial.tests);
+  }
+  assert.deepEqual(context.auditLog.map((values) => JSON.parse(values[4])), [
+    { topicId: "law56", completed: true }, { topicId: "law56", completed: false },
+  ]);
+});
+
+test("teacher lesson ticks reject invalid sessions, origin, student, topic and mark", async (t) => {
+  const context = await fixture(); t.after(context.close);
+  assert.equal((await markLesson(context, true, { token: null })).status, 401);
+  assert.equal((await markLesson(context, true, { token: STUDENT_TOKEN })).status, 403);
+  assert.equal((await markLesson(context, true, { origin: "https://other.example" })).status, 403);
+  assert.equal((await markLesson(context, true, { studentId: "2" })).status, 404);
+  assert.equal((await markLesson(context, true, { topicId: "not-a-topic" })).status, 404);
+  assert.equal((await markLesson(context, "true")).status, 400);
+  assert.deepEqual(context.auditLog, []);
 });

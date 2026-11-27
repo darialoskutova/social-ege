@@ -156,8 +156,28 @@
       || Number(left.topic.lesson) - Number(right.topic.lesson));
   }
 
+  function buildTeacherChecklist(topics, { progress = [], completedLessonTopics = [] } = {}) {
+    const byTopic = new Map(progress.map((entry) => [entry.topicId, entry]));
+    const lessons = new Set(completedLessonTopics);
+    const rows = topics.map((topic) => ({
+      topic,
+      lesson: lessons.has(topic.id),
+      homework: Boolean(byTopic.get(topic.id)?.homeworkSubmittedAt),
+      test: Boolean(byTopic.get(topic.id)?.testCompletedAt),
+    }));
+    const counts = {
+      lesson: rows.filter((row) => row.lesson).length,
+      homework: rows.filter((row) => row.homework).length,
+      test: rows.filter((row) => row.test).length,
+    };
+    const completed = counts.lesson + counts.homework + counts.test;
+    const total = rows.length * 3;
+    return { rows, counts, completed, total, percent: total ? Math.round(completed / total * 100) : null };
+  }
+
   return {
     buildCompletedAttemptResult,
+    buildTeacherChecklist,
     buildTopicResults,
     hashForRoute,
     latestMistakes,

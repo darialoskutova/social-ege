@@ -406,11 +406,12 @@ test("secure homework and mock uploads store real files with owner/admin access"
     const homeworkPayload = await homework.json();
     assert.equal(homeworkPayload.submission.fileCount, 1);
     assert.equal(homeworkPayload.submission.files.length, 1);
+    const secondHomeworkBytes = Buffer.concat([PDF, Buffer.from("second page")]);
     const secondHomeworkFile = await upload(
       server,
       `/api/learning/homework-submissions/${homeworkPayload.submission.id}/files`,
       studentA,
-      Buffer.concat([PDF, Buffer.from("second page")]),
+      secondHomeworkBytes,
       { "x-file-revision": String(homeworkPayload.submission.fileRevision) },
     );
     assert.equal(secondHomeworkFile.status, 201);
@@ -421,10 +422,23 @@ test("secure homework and mock uploads store real files with owner/admin access"
     const appendedStudentUrl = `${server.baseUrl}${appendedFile.downloadUrl}`;
     assert.equal((await fetch(appendedStudentUrl, { headers: { cookie: studentB } })).status, 404);
     assert.equal((await fetch(appendedStudentUrl, { headers: { cookie: studentA } })).status, 200);
-    assert.equal((await fetch(
-      `${server.baseUrl}/api/admin/homework-submissions/${homeworkPayload.submission.id}/files/${appendedFile.id}`,
-      { headers: { cookie: admin } },
-    )).status, 200);
+    const teacherQueue = await fetch(`${server.baseUrl}/api/admin/homework-submissions`, {
+      headers: { cookie: admin },
+    });
+    assert.equal(teacherQueue.status, 200);
+    const teacherWork = (await teacherQueue.json()).submissions.find((work) => work.id === homeworkPayload.submission.id);
+    assert.equal(teacherWork.files.length, 2);
+    for (const [index, file] of teacherWork.files.entries()) {
+      const url = `${server.baseUrl}${file.downloadUrl}`;
+      assert.match(file.downloadUrl, /^\/api\/admin\/homework-submissions\/\d+\/files\/\d+$/);
+      assert.equal((await fetch(url)).status, 401);
+      assert.equal((await fetch(url, { headers: { cookie: studentA } })).status, 403);
+      const downloaded = await fetch(url, { headers: { cookie: admin } });
+      assert.equal(downloaded.status, 200);
+      assert.equal(downloaded.headers.get("cache-control"), "private, no-store");
+      assert.match(downloaded.headers.get("content-disposition"), /^attachment;/);
+      assert.deepEqual(Buffer.from(await downloaded.arrayBuffer()), index === 0 ? PDF : secondHomeworkBytes);
+    }
     const homeworkList = await fetch(`${server.baseUrl}/api/learning/homework-submissions`, {
       headers: { cookie: studentA },
     });

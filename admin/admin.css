@@ -158,6 +158,9 @@ button, select, textarea, input { font: inherit; }
 .homework-filters .action-button { min-height: 44px; }
 .work-row-actions, .material-add-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .work-row-actions [data-open-work-review] { border-color: var(--blue); background: var(--honey); }
+.work-downloads { min-width: 0; max-width: 360px; }
+.work-downloads > summary { display: list-item; width: max-content; padding-inline: 11px; }
+.work-downloads .submission-files { margin-block-start: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; }
 .material-placement { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.4; }
 .conversation-unread { color: var(--burgundy); font-weight: 850; }
 .unified-inbox-card { min-width: 0; }
@@ -252,6 +255,32 @@ button, select, textarea, input { font: inherit; }
 .student-card-tabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 10px 0; border-bottom: 1px solid var(--line); }
 .student-card-tabs button { min-height: 44px; padding: 8px 12px; color: var(--muted); border: 1px solid transparent; border-radius: 8px; background: transparent; font-weight: 780; cursor: pointer; }
 .student-card-tabs button.is-active { color: var(--blue); border-color: var(--honey-border); background: var(--honey); }
+.student-header-summary { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: flex-end; gap: 8px 12px; }
+.checklist-summary { display: grid; gap: 4px; min-width: 150px; padding: 10px 14px; text-align: left; color: var(--ink); border: 1px solid var(--line-strong); border-radius: 8px; background: var(--paper-soft); cursor: pointer; font-size: 14px; }
+.checklist-summary strong { color: var(--blue-deep); font: 700 28px/1 var(--admin-serif); font-variant-numeric: tabular-nums; }
+.checklist-summary:hover { background: #f3dbd6; }
+.checklist-pane > .secondary-copy { margin: 0 0 16px; }
+.checklist-counts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; max-width: 550px; margin: 0; padding: 12px; border-block: 1px solid var(--line); }
+.checklist-counts dt { color: var(--muted); font-size: 14px; }
+.checklist-counts dd { margin: 4px 0 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.checklist-status { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; min-height: 22px; margin: 12px 0 4px; color: var(--muted); font-size: 14px; }
+.checklist-status [role="status"] { margin: 0; color: var(--burgundy); }
+.checklist-status .is-saved { color: var(--muted); }
+.checklist-section { border-block-end: 1px solid var(--line); }
+.checklist-section:last-child { border-block-end: 0; }
+.checklist-section > summary { min-height: 44px; padding: 12px 0; color: var(--blue-deep); font-weight: 700; cursor: pointer; }
+.checklist-table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.checklist-table :is(th, td) { padding: 5px 4px; border-top: 1px solid var(--line); text-align: center; }
+.checklist-table :is(th, td):first-child { text-align: start; overflow-wrap: anywhere; }
+.checklist-table thead th { color: var(--muted); font-size: 14px; }
+.checklist-table thead th:not(:first-child) { width: clamp(46px, 12vw, 112px); }
+.checklist-table tbody th { font-weight: 650; }
+.checklist-lesson-number { margin-inline-end: .5rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.checklist-lesson-toggle { display: grid; min-height: 44px; place-items: center; cursor: pointer; }
+.checklist-lesson-toggle input { width: 19px; height: 19px; margin: 0; accent-color: var(--blue); cursor: pointer; }
+.checklist-lesson-toggle input:disabled { cursor: wait; }
+.checklist-auto-mark { color: var(--muted); }
+.checklist-auto-mark.is-done { color: var(--ok); font-weight: 800; }
 .student-review-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(270px, .46fr); gap: 16px clamp(22px, 4vw, 56px); }
 .student-review-grid > section { min-width: 0; }
 .topic-review-description { max-width: 66ch; margin: 0 0 16px; color: var(--muted); font-size: 15px; line-height: 1.5; }
@@ -484,6 +513,7 @@ button, select, textarea, input { font: inherit; }
   .topic-review-row { grid-template-columns: 1fr; }
   .detail-block-wide { grid-column: auto; }
   .student-detail-header { flex-wrap: wrap; }
+  .student-header-summary { justify-content: flex-start; }
   .schedule-row { grid-template-columns: 1fr; gap: 8px; padding: 18px 0; }
   .schedule-actions { grid-column: auto; grid-template-columns: 1fr 1fr; }
   .schedule-actions input { grid-column: 1 / -1; }

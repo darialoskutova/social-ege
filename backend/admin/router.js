@@ -29,7 +29,7 @@ const {
   materialStatusSchema,
   materialTypeSchema,
 } = require("../materials/metadata");
-const { courseTopics, sectionRules } = require("../study-plan/course-catalog");
+const { courseTopics, findTopic, sectionRules } = require("../study-plan/course-catalog");
 const conversationService = require("../conversations/service");
 const inboxService = require("../inbox/service");
 const progressHubService = require("../progress-hub/service");
@@ -86,6 +86,7 @@ const eventChangeSchema = z.discriminatedUnion("action", [
 ]);
 const recalculateSchema = z.object({ fromDate: dateSchema }).strict();
 const submissionTypeSchema = z.enum(["homework", "mock"]);
+const lessonCheckmarkSchema = z.object({ completed: z.boolean() }).strict();
 const reviewSchema = z.object({
   status: z.enum(["in_review", "needs_revision", "accepted"]),
   teacherComment: z.string().trim().max(4000).default(""),
@@ -733,7 +734,7 @@ function createAdminRouter(
         [id],
       );
       if (!studentResult.rows[0]) throw new HttpError(404, "student_not_found", "Ученик не найден");
-      const [plan, works, progressResult, attemptsResult] = await Promise.all([
+      const [plan, works, progressResult, attemptsResult, lessonResult] = await Promise.all([
         studyPlanService.getStudyPlan(pool, id),
         loadAdminSubmissions(pool, { userId: id }),
         pool.query(
@@ -754,11 +755,13 @@ function createAdminRouter(
             ORDER BY submitted_at DESC, id DESC`,
           [id],
         ),
+        pool.query("SELECT topic_key FROM student_lesson_checkmarks WHERE user_id = $1", [id]),
       ]);
       res.set("Cache-Control", "no-store").json({
         student: publicStudent(studentResult.rows[0]),
         studyPlan: plan,
         works,
+        completedLessonTopics: lessonResult.rows.map((row) => row.topic_key),
         progress: progressResult.rows.map((row) => ({
           topicId: row.topic_key,
           testCompletedAt: row.test_completed_at,
@@ -781,6 +784,35 @@ function createAdminRouter(
           submittedAt: row.submitted_at,
         })),
       });
+    }),
+  );
+
+  router.put(
+    "/students/:studentId/lesson-checklist/:topicId",
+    asyncHandler(async (req, res) => {
+      const id = studentId(req.params.studentId);
+      const topic = findTopic(req.params.topicId);
+      if (!topic) throw new HttpError(404, "topic_not_found", "Тема не найдена");
+      const parsed = lessonCheckmarkSchema.safeParse(req.body);
+      if (!parsed.success) throw new HttpError(400, "invalid_lesson_checkmark", "Укажите статус урока");
+      const { completed } = parsed.data;
+      await withTransaction(pool, async (client) => {
+        await ensureAdminStudent(client, id);
+        const change = completed
+          ? await client.query(
+            `INSERT INTO student_lesson_checkmarks (user_id, topic_key, marked_by)
+             VALUES ($1, $2, $3) ON CONFLICT (user_id, topic_key) DO NOTHING`,
+            [id, topic.id, req.auth.user.id],
+          )
+          : await client.query(
+            "DELETE FROM student_lesson_checkmarks WHERE user_id = $1 AND topic_key = $2",
+            [id, topic.id],
+          );
+        if (change.rowCount) {
+          await auditTarget(client, req.auth.user.id, "student.lesson_marked", "student", id, { topicId: topic.id, completed });
+        }
+      });
+      res.set("Cache-Control", "no-store").json({ topicId: topic.id, completed });
     }),
   );
 

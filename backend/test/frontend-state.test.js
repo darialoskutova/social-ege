@@ -3,6 +3,29 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const state = require("../../frontend-state");
+const { courseTopics } = require("../study-plan/course-catalog");
+
+test("teacher checklist counts manually held lessons and actual submissions across the whole course", () => {
+  const date = "2026-11-26T14:00:00Z";
+  const checklist = state.buildTeacherChecklist(courseTopics, {
+    completedLessonTopics: ["soc1", "eco17", "law56", "eco17", "removed-topic"],
+    progress: [
+      { topicId: "soc1", homeworkSubmittedAt: date, testCompletedAt: date, homeworkScorePercent: 0, testPercent: 0 },
+      { topicId: "eco17", homeworkSubmittedAt: date, testCompletedAt: null },
+      { topicId: "pol29", homeworkSubmittedAt: null, testCompletedAt: date },
+      { topicId: "law56", homeworkSubmittedAt: null, testCompletedAt: null },
+    ],
+  });
+  assert.equal(checklist.rows.length, 56);
+  assert.equal(checklist.total, 168);
+  assert.equal(checklist.completed, 7);
+  assert.equal(checklist.percent, 4);
+  assert.deepEqual(checklist.counts, { lesson: 3, homework: 2, test: 2 });
+  const check = (id) => checklist.rows.find((row) => row.topic.id === id);
+  assert.deepEqual([check("soc1").lesson, check("soc1").homework, check("soc1").test], [true, true, true]);
+  assert.deepEqual([check("law56").lesson, check("law56").homework, check("law56").test], [true, false, false]);
+  assert.equal(state.buildTeacherChecklist(courseTopics).percent, 0);
+});
 
 test("teacher review uses both assessed parts and keeps a weak part visible even when the other score is high", () => {
   const topics = [

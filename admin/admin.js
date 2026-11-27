@@ -41,7 +41,7 @@
   const conversationDialog = document.querySelector("[data-conversation-dialog]");
   const conversationForm = document.querySelector("[data-conversation-form]");
   const feedbackRenderer = window.EGE_FEEDBACK_RENDERER;
-  const { rankTopicsForReview } = window.EGE_FRONTEND_STATE;
+  const { buildTeacherChecklist, rankTopicsForReview } = window.EGE_FRONTEND_STATE;
   const scoreNumber = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 2 });
 
   let students = [];
@@ -73,6 +73,7 @@
   const progressByStudent = new Map();
   const conversationThreads = new Map();
   const studentReviewFilters = new Map();
+  const pendingLessonCheckmarks = new Set();
   let activeConversation = null;
 
   const statusNames = {
@@ -184,10 +185,19 @@
     }];
   }
 
-  function submissionFilesMarkup(item) {
-    const files = submissionFiles(item);
+  function submissionFilesMarkup(files) {
     if (!files.length) return '<span class="secondary-copy">Файл не загружен</span>';
     return `<div class="submission-files">${files.map((file, index) => `<div class="submission-file"><div><strong>${escapeHtml(feedbackRenderer.displayFilename(file.fileName))}</strong><span class="secondary-copy">${file.sizeBytes === null || file.sizeBytes === undefined ? "Размер не указан" : formatBytes(file.sizeBytes)}${files.length > 1 ? ` · файл ${index + 1} из ${files.length}` : ""}</span></div>${file.downloadUrl ? `<a class="action-button" href="${escapeHtml(file.downloadUrl)}">Скачать</a>` : ""}</div>`).join("")}</div>`;
+  }
+
+  function homeworkDownloadsMarkup(item) {
+    if (item.type !== "homework") return "";
+    const files = submissionFiles(item).filter((file) => file.downloadUrl);
+    if (!files.length) return "";
+    if (files.length === 1) {
+      return `<a class="action-button" href="${escapeHtml(files[0].downloadUrl)}">Скачать работу</a>`;
+    }
+    return `<details class="work-downloads"><summary class="action-button">Файлы работы (${files.length})</summary>${submissionFilesMarkup(files)}</details>`;
   }
 
   function conversationFileMime(file) {
@@ -398,7 +408,7 @@
         <h2>${escapeHtml(item.studentName)}</h2><p>${escapeHtml(workTitle(item))}</p>
         <span>${dateTime(occurredAt)} · версия ${item.fileRevision} · ${submissionStatusNames[item.status] || escapeHtml(item.status)}${score}</span>
       </div>
-      <div class="work-row-actions">${workReviewButton(item)}<button class="action-button" type="button" data-open-work-conversation="${item.type}:${item.id}">Переписка</button></div>
+      <div class="work-row-actions">${homeworkDownloadsMarkup(item)}${workReviewButton(item)}<button class="action-button" type="button" data-open-work-conversation="${item.type}:${item.id}">Переписка</button></div>
     </article>`;
   }
 
@@ -476,7 +486,7 @@
       <div><strong class="work-review-topic">${escapeHtml(workTitle(work))}</strong><p class="secondary-copy">Редакция ${work.fileRevision} · ${dateTime(work.submittedAt || work.updatedAt)}</p></div>
       <div data-current-work-status>${workStatus(work)}</div></div>
       <div class="work-review-grid"><section class="admin-surface review-area"><h2>Загруженная работа</h2>
-        ${submissionFilesMarkup(work)}
+        ${submissionFilesMarkup(submissionFiles(work))}
         ${work.studentComment ? `<p class="submission-note"><strong>Комментарий ученика</strong> ${escapeHtml(work.studentComment)}</p>` : ""}
         <button class="action-button" type="button" data-open-work-conversation="${work.type}:${work.id}">Переписка и обратная связь</button>
       </section><section class="admin-surface review-area"><h2>Оценка работы</h2>${workReviewMarkup(work)}
@@ -617,7 +627,7 @@
       const status = submissionStatusNames[work.status] || escapeHtml(work.status);
       const score = work.reviewScorePercent == null ? "" : ` · ${work.reviewScorePercent}%`;
       return `<div class="detail-line detail-work-row"><div><strong>${title}</strong><span class="secondary-copy">${status} · версия ${work.fileRevision}${score}</span></div>
-        <div class="work-row-actions">${workReviewButton(work)}<button class="action-button" type="button" data-open-work-conversation="${key}">Переписка</button></div></div>`;
+        <div class="work-row-actions">${homeworkDownloadsMarkup(work)}${workReviewButton(work)}<button class="action-button" type="button" data-open-work-conversation="${key}">Переписка</button></div></div>`;
     }).join("")}</div>`;
   }
 
@@ -721,15 +731,106 @@
     renderReviewRecommendations();
   }
 
+  function updateChecklistTotals(details) {
+    const checklist = buildTeacherChecklist(courseTopics, details);
+    studentDetail.querySelector("[data-checklist-percent]").textContent = reviewPercent(checklist.percent);
+    for (const name of ["lesson", "homework", "test"]) {
+      const count = studentDetail.querySelector(`[data-checklist-count="${name}"]`);
+      if (count) count.textContent = `${checklist.counts[name]} / ${checklist.rows.length}`;
+    }
+    const total = studentDetail.querySelector("[data-checklist-total]");
+    if (total) total.textContent = `${checklist.completed} из ${checklist.total} отметок`;
+  }
+
+  function renderChecklistPane(pane, details) {
+    const checklist = buildTeacherChecklist(courseTopics, details);
+    const groups = new Map();
+    for (const row of checklist.rows) {
+      const sectionId = row.topic.sectionId;
+      if (!groups.has(sectionId)) groups.set(sectionId, []);
+      groups.get(sectionId).push(row);
+    }
+    const nextTopic = courseTopics.find((topic) => topic.id === details.studyPlan?.nextLesson?.topicId);
+    const firstSection = nextTopic?.sectionId || groups.keys().next().value;
+    const autoMark = (done) => `<span class="checklist-auto-mark${done ? " is-done" : ""}">
+      <span aria-hidden="true">${done ? "✓" : "—"}</span><span class="sr-only">${done ? "Отправлено" : "Ожидается"}</span></span>`;
+    pane.innerHTML = `<section class="detail-block checklist-pane">
+      <h3>Чек-лист курса</h3>
+      <p class="secondary-copy">Отмечайте проведённые уроки. Вторая часть и тест отмечаются автоматически после отправки.</p>
+      <dl class="checklist-counts">
+        <div><dt>Уроки</dt><dd data-checklist-count="lesson"></dd></div>
+        <div><dt>Вторая часть</dt><dd data-checklist-count="homework"></dd></div>
+        <div><dt>Тесты</dt><dd data-checklist-count="test"></dd></div>
+      </dl>
+      <p class="checklist-status"><span data-checklist-total></span><span class="form-message" data-checklist-message role="status"></span></p>
+      ${Array.from(groups, ([sectionId, rows]) => `<details class="checklist-section"${sectionId === firstSection ? " open" : ""}>
+        <summary>${escapeHtml(sectionNames[sectionId] || sectionId)}</summary>
+        <table class="checklist-table">
+          <thead><tr><th scope="col">Тема</th><th scope="col">Урок</th><th scope="col">ДЗ</th><th scope="col">Тест</th></tr></thead>
+          <tbody>${rows.map((row) => `<tr>
+            <th scope="row" id="checklist-topic-${row.topic.id}"><span class="checklist-lesson-number">${row.topic.lesson}</span>${escapeHtml(row.topic.title)}</th>
+            <td><label class="checklist-lesson-toggle"><span class="sr-only" id="checklist-lesson-${row.topic.id}">Урок по теме</span><input type="checkbox" aria-labelledby="checklist-lesson-${row.topic.id} checklist-topic-${row.topic.id}" data-lesson-checkmark="${row.topic.id}"${row.lesson ? " checked" : ""}${pendingLessonCheckmarks.has(`${details.student.id}:${row.topic.id}`) ? " disabled" : ""}></label></td>
+            <td>${autoMark(row.homework)}</td><td>${autoMark(row.test)}</td>
+          </tr>`).join("")}</tbody>
+        </table>
+      </details>`).join("")}
+    </section>`;
+    updateChecklistTotals(details);
+  }
+
+  async function saveLessonCheckmark(input) {
+    const details = activeStudentDetails;
+    const { id } = details.student;
+    const topicId = input.dataset.lessonCheckmark;
+    const message = studentDetail.querySelector("[data-checklist-message]");
+    const requested = input.checked;
+    const key = `${id}:${topicId}`;
+    if (pendingLessonCheckmarks.has(key)) return;
+    pendingLessonCheckmarks.add(key);
+    input.disabled = true;
+    message.classList.remove("is-saved");
+    message.textContent = "Сохраняем…";
+    let completed = !requested;
+    let failure = "";
+    try {
+      const result = await api(`/students/${id}/lesson-checklist/${encodeURIComponent(topicId)}`, {
+        method: "PUT", body: JSON.stringify({ completed: requested }),
+      });
+      completed = result.completed;
+    } catch (error) {
+      failure = error.message;
+    } finally {
+      pendingLessonCheckmarks.delete(key);
+    }
+    const current = activeStudentDetails?.student.id === id ? activeStudentDetails : null;
+    if (!current) return;
+    if (!failure) {
+      const lessons = new Set(current.completedLessonTopics);
+      if (completed) lessons.add(topicId);
+      else lessons.delete(topicId);
+      current.completedLessonTopics = [...lessons];
+      updateChecklistTotals(current);
+    }
+    const visibleInput = studentDetail.querySelector(`[data-lesson-checkmark="${CSS.escape(topicId)}"]`);
+    if (visibleInput) {
+      visibleInput.checked = completed;
+      visibleInput.disabled = false;
+      const visibleMessage = studentDetail.querySelector("[data-checklist-message]");
+      visibleMessage.classList.toggle("is-saved", !failure);
+      visibleMessage.textContent = failure || (completed ? "Урок отмечен." : "Отметка снята.");
+    }
+  }
+
   function renderStudentDetail(payload) {
     activeStudentDetails = payload;
     const { student } = payload;
     studentBrowse.hidden = true;
     studentDetail.hidden = false;
     studentDetail.innerHTML = `
-      <div class="student-detail-header"><div><button class="action-button" type="button" data-close-student>← К списку</button><h2>${escapeHtml(student.name)}</h2><span class="student-login">${escapeHtml(student.login)}</span></div><span class="status status-${student.status}">${statusNames[student.status] || escapeHtml(student.status)}</span></div>
-      <nav class="student-card-tabs" aria-label="Карточка ученика"><button type="button" data-student-tab="review">Темы на разбор</button><button type="button" data-student-tab="overview">Обзор</button><button type="button" data-student-tab="plan">Учебный план</button><button type="button" data-student-tab="tests">Попытки тестов</button><button type="button" data-student-tab="works">Работы</button></nav>
+      <div class="student-detail-header"><div><button class="action-button" type="button" data-close-student>← К списку</button><h2>${escapeHtml(student.name)}</h2><span class="student-login">${escapeHtml(student.login)}</span></div><div class="student-header-summary"><span class="status status-${student.status}">${statusNames[student.status] || escapeHtml(student.status)}</span><button class="checklist-summary" type="button" data-open-checklist><span>Отметки по курсу</span><strong data-checklist-percent></strong><span class="sr-only">Открыть чек-лист</span></button></div></div>
+      <nav class="student-card-tabs" aria-label="Карточка ученика"><button type="button" data-student-tab="review">Темы на разбор</button><button type="button" data-student-tab="checklist">Чек-лист</button><button type="button" data-student-tab="overview">Обзор</button><button type="button" data-student-tab="plan">Учебный план</button><button type="button" data-student-tab="tests">Попытки тестов</button><button type="button" data-student-tab="works">Работы</button></nav>
       <div data-student-pane></div>`;
+    updateChecklistTotals(payload);
     renderStudentPane(activeStudentTab);
     studentDetail.scrollIntoView({ behavior: "smooth", block: "start" });
   }
@@ -747,6 +848,10 @@
     const pane = studentDetail.querySelector("[data-student-pane]");
     if (name === "review") {
       renderStudentReviewPane(pane, student);
+      return;
+    }
+    if (name === "checklist") {
+      renderChecklistPane(pane, activeStudentDetails);
       return;
     }
     if (name === "overview") {
@@ -1589,6 +1694,11 @@
       return;
     }
     const tab = event.target.closest("[data-student-tab]"); if (tab) { renderStudentPane(tab.dataset.studentTab); return; }
+    if (event.target.closest("[data-open-checklist]")) {
+      renderStudentPane("checklist");
+      studentDetail.querySelector('[data-student-tab="checklist"]').focus();
+      return;
+    }
     const attempt = event.target.closest("[data-open-attempt]"); if (attempt) { await openAttempt(attempt.dataset.openAttempt); return; }
     const workConversation = event.target.closest("[data-open-work-conversation]");
     if (workConversation) {
@@ -1671,6 +1781,10 @@
     } catch (error) { status.textContent = error.message; button.disabled = false; }
   });
   studentDetail.addEventListener("change", (event) => {
+    if (event.target.matches("[data-lesson-checkmark]")) {
+      void saveLessonCheckmark(event.target);
+      return;
+    }
     if (event.target.matches("[data-topic-review-part], [data-topic-review-threshold]")) {
       const filters = studentReviewFilters.get(activeStudentDetails.student.id);
       filters.part = studentDetail.querySelector("[data-topic-review-part]").value;
