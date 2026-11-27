@@ -38,7 +38,9 @@ test("admin exposes preview, weekday selection and explicit future recalculation
   assert.match(adminHtml, /name="lessonWeekday" value="7"/);
   assert.match(adminHtml, /Закончить программу до/);
   assert.match(adminHtml, /Перестроить будущие занятия с даты/);
-  assert.match(adminHtml, /Сохранить изменения расписания/);
+  assert.match(adminHtml, /type="submit">Сохранить план<\/button>/);
+  assert.match(adminHtml, /Занятия по темам/);
+  assert.match(adminJs, /data-topic-lesson-count/);
   assert.match(adminJs, /study-plan\/preview/);
   assert.match(adminJs, /data-event-action/);
   assert.match(adminJs, /Пересчитать только будущие события/);

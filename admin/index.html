@@ -7,7 +7,7 @@
   <meta name="referrer" content="same-origin">
   <title>Панель преподавателя</title>
   <link rel="stylesheet" href="/account-pages.css">
-  <link rel="stylesheet" href="/admin/admin.css?v=20261127-checklist">
+  <link rel="stylesheet" href="/admin/admin.css?v=20261127-plan">
 </head>
 <body>
   <aside class="admin-sidebar" id="teacher-navigation">
@@ -248,8 +248,13 @@
           <div class="field"><label for="study-plan-effective">Начать с даты <small>— необязательно</small></label><input id="study-plan-effective" name="effectiveFrom" type="date"></div>
           <div class="field"><label for="study-plan-target">Закончить программу до <small>— ориентир</small></label><input id="study-plan-target" name="targetEndDate" type="date"></div>
         </div>
+        <section class="plan-topic-counts" aria-labelledby="plan-topic-counts-title">
+          <h3 id="plan-topic-counts-title">Занятия по темам</h3>
+          <p class="secondary-copy">Укажите, где достаточно одного занятия. Для остальных останется настройка по умолчанию.</p>
+          <div data-plan-topic-counts></div>
+        </section>
         <p class="form-message study-plan-form-message" data-study-plan-message role="status" aria-live="polite"></p>
-        <div class="dialog-actions study-plan-form-actions"><button class="secondary-button" type="button" data-study-plan-preview>Предварительный расчёт</button><button class="primary-button" type="submit">Сохранить изменения расписания</button></div>
+        <div class="dialog-actions study-plan-form-actions"><button class="secondary-button" type="button" data-study-plan-preview>Предварительный расчёт</button><button class="primary-button" type="submit">Сохранить план</button></div>
       </form>
       <section class="study-plan-preview" data-study-plan-preview-panel hidden aria-live="polite"></section>
       <section class="study-plan-current" data-study-plan-current hidden>
@@ -279,6 +284,6 @@
 
   <script src="/feedback-renderer.js?v=20261020-feedback-ui" defer></script>
   <script src="/frontend-state.js?v=20261127-checklist" defer></script>
-  <script src="/admin/admin.js?v=20261127-checklist" defer></script>
+  <script src="/admin/admin.js?v=20261127-plan" defer></script>
 </body>
 </html>

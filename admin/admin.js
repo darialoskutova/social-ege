@@ -30,6 +30,7 @@
   const generatedLink = document.querySelector("[data-generated-link]");
   const studyPlanDialog = document.querySelector("[data-study-plan-dialog]");
   const studyPlanForm = document.querySelector("[data-study-plan-form]");
+  const planTopicCounts = studyPlanForm.querySelector("[data-plan-topic-counts]");
   const testBrowser = document.querySelector("[data-test-browser]");
   const testList = document.querySelector("[data-test-list]");
   const testEditor = document.querySelector("[data-test-editor]");
@@ -60,6 +61,7 @@
   let courseSections = [];
   let activePlanStudent = null;
   let activeStudyPlan = null;
+  let studyPlanRequest = 0;
   let activeStudentDetails = null;
   let previewSignature = null;
   let adminTests = [];
@@ -1361,11 +1363,16 @@
   }
 
   function planFormValue() {
+    const topicLessonCounts = Object.fromEntries(
+      [...planTopicCounts.querySelectorAll("[data-topic-lesson-count]")].filter((select) => select.value)
+        .map((select) => [select.dataset.topicLessonCount, Number(select.value)]),
+    );
     return {
       startTopicId: studyPlanForm.elements.startTopicId.value,
       lessonWeekdays: [...studyPlanForm.querySelectorAll("input[name='lessonWeekday']:checked")].map((input) => Number(input.value)),
       effectiveFrom: studyPlanForm.elements.effectiveFrom.value || null,
       targetEndDate: studyPlanForm.elements.targetEndDate.value || null,
+      topicLessonCounts,
     };
   }
 
@@ -1379,6 +1386,10 @@
 
   function renderStudyPlanEvents(payload) {
     activeStudyPlan = payload;
+    if (activePlanStudent.id === activeStudentDetails?.student.id) {
+      activeStudentDetails.studyPlan = payload;
+      if (activeStudentTab === "plan") renderStudentPane("plan");
+    }
     const section = document.querySelector("[data-study-plan-current]");
     const container = document.querySelector("[data-study-plan-events]");
     section.hidden = !payload.plan;
@@ -1403,23 +1414,54 @@
     studyPlanForm.querySelectorAll("input[name='lessonWeekday']").forEach((input) => {
       input.checked = selectedDays.has(Number(input.value));
     });
+    const defaultCount = plan?.lessonsPerTopic || 2;
+    const expanded = new Set([...planTopicCounts.querySelectorAll("details[open]")].map((section) => section.dataset.planSection));
+    const label = (count) => count === 1 ? "1 занятие" : `${count} занятия`;
+    planTopicCounts.innerHTML = courseSections.map((section) => `<details data-plan-section="${section.id}"${expanded.has(section.id) ? " open" : ""}>
+      <summary>${escapeHtml(section.label)}</summary>
+      ${courseTopics.filter((topic) => topic.sectionId === section.id).map((topic) => {
+        const count = plan?.topicLessonCounts?.[topic.id];
+        const options = [1, 2].filter((value) => value !== defaultCount);
+        return `<label class="plan-topic-count">
+          <span>${escapeHtml(topicName(topic.id))}</span>
+          <select data-topic-lesson-count="${topic.id}">
+            <option value="">${label(defaultCount)}</option>
+            ${options.map((value) => `<option value="${value}"${value === count ? " selected" : ""}>${label(value)}</option>`).join("")}
+          </select>
+        </label>`;
+      }).join("")}
+    </details>`).join("");
+  }
+
+  function isCurrentStudyPlan(request) {
+    return request === studyPlanRequest && studyPlanDialog.open;
   }
 
   async function openStudyPlan(student) {
+    const request = ++studyPlanRequest;
     activePlanStudent = student;
+    activeStudyPlan = null;
     previewSignature = null;
     document.querySelector("[data-study-plan-title]").textContent = student.name;
     document.querySelector("[data-study-plan-message]").textContent = "Загружаем расписание…";
     document.querySelector("[data-study-plan-preview-panel]").hidden = true;
+    document.querySelector("[data-study-plan-current]").hidden = true;
+    planTopicCounts.replaceChildren();
+    const actions = studyPlanForm.querySelectorAll("button");
+    actions.forEach((button) => { button.disabled = true; });
     studyPlanForm.elements.startTopicId.innerHTML = courseTopics.map((topic) => `<option value="${escapeHtml(topic.id)}">Тема №${String(topic.lesson).padStart(2, "0")} — ${escapeHtml(topic.title)}</option>`).join("");
     studyPlanDialog.showModal();
     try {
       const payload = await api(`/students/${student.id}/study-plan`);
+      if (!isCurrentStudyPlan(request)) return;
       const plan = payload.plan;
       applyStudyPlanForm(plan);
       document.querySelector("[data-study-plan-message]").textContent = plan ? "Настройки загружены. Изменения пересчитывают только будущее." : "Расписание пока не настроено.";
       renderStudyPlanEvents(payload);
-    } catch (error) { document.querySelector("[data-study-plan-message]").textContent = error.message; }
+      actions.forEach((button) => { button.disabled = false; });
+    } catch (error) {
+      if (isCurrentStudyPlan(request)) document.querySelector("[data-study-plan-message]").textContent = error.message;
+    }
   }
 
   function activatePanel(name) {
@@ -1938,53 +1980,76 @@
   });
   document.querySelector("[data-study-plan-preview]").addEventListener("click", async () => {
     const status = document.querySelector("[data-study-plan-message]");
+    const request = studyPlanRequest;
     try {
       const values = planFormValue();
       const payload = await api(`/students/${activePlanStudent.id}/study-plan/preview`, { method: "POST", body: JSON.stringify(values) });
-      previewSignature = JSON.stringify(values); renderPlanPreview(payload);
+      const signature = JSON.stringify(values);
+      if (!isCurrentStudyPlan(request) || signature !== JSON.stringify(planFormValue())) return;
+      previewSignature = signature;
+      renderPlanPreview(payload);
       status.textContent = "Расчёт готов. Проверьте даты перед сохранением.";
-    } catch (error) { status.textContent = error.message; }
+    } catch (error) {
+      if (isCurrentStudyPlan(request)) status.textContent = error.message;
+    }
   });
   studyPlanForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     const status = document.querySelector("[data-study-plan-message]");
+    const request = studyPlanRequest;
     if (activeStudyPlan?.plan && !window.confirm("Пересчитать только будущие события? Прошлое и выполненные работы останутся без изменений.")) return;
     const submit = studyPlanForm.querySelector("button[type='submit']"); submit.disabled = true;
     try {
-      await api(`/students/${activePlanStudent.id}/study-plan`, { method: "PUT", body: JSON.stringify(planFormValue()) });
-      const payload = await api(`/students/${activePlanStudent.id}/study-plan`);
-      applyStudyPlanForm(payload.plan);
-      renderStudyPlanEvents(payload); if (payload.summary) renderPlanPreview({ settings: payload.plan, summary: payload.summary });
-      previewSignature = JSON.stringify(planFormValue()); status.textContent = "Учебный план сохранён.";
+      const payload = await api(`/students/${activePlanStudent.id}/study-plan`, { method: "PUT", body: JSON.stringify(planFormValue()) });
+      if (isCurrentStudyPlan(request)) {
+        applyStudyPlanForm(payload.plan);
+        renderStudyPlanEvents(payload);
+        if (payload.summary) renderPlanPreview({ settings: payload.plan, summary: payload.summary });
+        previewSignature = JSON.stringify(planFormValue());
+        status.textContent = "Учебный план сохранён.";
+      }
       scheduleEvents = (await api("/schedule")).events; renderSchedule();
       const refreshed = await api("/students"); students = refreshed.students; renderStudents(); renderSettings(); updateFilterOptions();
-    } catch (error) { status.textContent = error.message; }
-    finally { submit.disabled = false; }
+    } catch (error) {
+      if (isCurrentStudyPlan(request)) status.textContent = error.message;
+    } finally {
+      if (isCurrentStudyPlan(request)) submit.disabled = false;
+    }
   });
   document.querySelector("[data-study-plan-events]").addEventListener("click", async (event) => {
     const button = event.target.closest("button[data-event-action]"); if (!button) return;
+    const request = studyPlanRequest;
     const row = button.closest("[data-plan-event]"); const body = { action: button.dataset.eventAction };
     if (["move", "set_deadline", "replace"].includes(body.action)) body.date = row.querySelector("input[type='date']").value;
     if (body.action === "cancel" && !window.confirm("Отменить это занятие? Оно останется в истории.")) return;
     button.disabled = true;
     try {
       const payload = await api(`/students/${activePlanStudent.id}/study-plan/events/${row.dataset.planEvent}`, { method: "PATCH", body: JSON.stringify(body) });
+      if (!isCurrentStudyPlan(request)) return;
       renderStudyPlanEvents(payload); document.querySelector("[data-study-plan-message]").textContent = payload.warnings?.join(" ") || "Расписание обновлено.";
-    } catch (error) { document.querySelector("[data-study-plan-message]").textContent = error.message; button.disabled = false; }
+    } catch (error) {
+      if (isCurrentStudyPlan(request)) document.querySelector("[data-study-plan-message]").textContent = error.message;
+      button.disabled = false;
+    }
   });
   document.querySelector("[data-study-plan-recalculate]").addEventListener("click", async (event) => {
     const fromDate = document.getElementById("study-plan-recalculate-date").value;
     if (!fromDate || !window.confirm(`Пересчитать только будущие события начиная с ${fromDate}?`)) return;
-    event.currentTarget.disabled = true;
+    const request = studyPlanRequest;
+    const button = event.currentTarget;
+    button.disabled = true;
     try {
       await api(`/students/${activePlanStudent.id}/study-plan/recalculate`, { method: "POST", body: JSON.stringify({ fromDate }) });
+      if (!isCurrentStudyPlan(request)) return;
       const payload = await api(`/students/${activePlanStudent.id}/study-plan`);
+      if (!isCurrentStudyPlan(request)) return;
       applyStudyPlanForm(payload.plan);
       renderStudyPlanEvents(payload); if (payload.summary) renderPlanPreview({ settings: payload.plan, summary: payload.summary });
       document.querySelector("[data-study-plan-message]").textContent = payload.warnings?.map((warning) => warning.message || warning).join(" ") || "Будущее расписание пересчитано.";
       scheduleEvents = (await api("/schedule")).events; renderSchedule();
-    } catch (error) { document.querySelector("[data-study-plan-message]").textContent = error.message; }
-    finally { event.currentTarget.disabled = false; }
+    } catch (error) {
+      if (isCurrentStudyPlan(request)) document.querySelector("[data-study-plan-message]").textContent = error.message;
+    } finally { button.disabled = false; }
   });
 
   loadWorkspace();

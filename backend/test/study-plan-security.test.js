@@ -58,12 +58,12 @@ function serviceStub() {
       calls.push(["get", String(userId)]);
       return empty(userId);
     },
-    previewStudyPlan: (settings) => {
-      calls.push(["preview", settings.startTopicId]);
+    previewStudentStudyPlan: async (pool, userId, settings) => {
+      calls.push(["preview", String(userId), settings.topicLessonCounts]);
       return { settings, events: [], summary: { warnings: [] } };
     },
     saveStudyPlan: async (pool, userId, settings, actorId) => {
-      calls.push(["save", String(userId), String(actorId), settings.startTopicId]);
+      calls.push(["save", String(userId), String(actorId), settings.startTopicId, settings.topicLessonCounts]);
       return empty(userId);
     },
     changeStudyEvent: async () => empty(2),
@@ -167,4 +167,27 @@ test("admin can read and save a selected student's plan", async () => {
   } finally {
     await context.close();
   }
+});
+
+test("preview and save accept only real topics with one or two lessons", async (t) => {
+  const context = await serverFixture();
+  t.after(context.close);
+  const route = "/api/admin/students/2/study-plan";
+  const settings = { startTopicId: "law43", lessonWeekdays: [2, 4], topicLessonCounts: { law43: 1, law44: 2 } };
+  for (const topicLessonCounts of [{ broken: 1 }, { law43: 0 }, { law43: 3 }, { law43: "1" }]) {
+    const response = await request(context, route, {
+      token: ADMIN_TOKEN, method: "PUT", body: { ...settings, topicLessonCounts },
+    });
+    assert.equal(response.status, 400);
+  }
+  const denied = await request(context, route + "/preview", { token: STUDENT_TOKEN, method: "POST", body: settings });
+  assert.equal(denied.status, 403);
+  const preview = await request(context, route + "/preview", { token: ADMIN_TOKEN, method: "POST", body: settings });
+  assert.equal(preview.status, 200);
+  assert.deepEqual((await preview.json()).settings.topicLessonCounts, settings.topicLessonCounts);
+  const saved = await request(context, route, { token: ADMIN_TOKEN, method: "PUT", body: settings });
+  assert.equal(saved.status, 200);
+  assert.deepEqual(context.studyPlan.calls, [
+    ["preview", "2", settings.topicLessonCounts], ["save", "2", "9", "law43", settings.topicLessonCounts],
+  ]);
 });

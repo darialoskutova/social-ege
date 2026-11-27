@@ -3,12 +3,13 @@
 const { HttpError } = require("../lib/http-error");
 const { withTransaction } = require("../lib/transaction");
 const { findMock } = require("../learning/mock-catalog");
-const { findTopic, publicCourseCatalog } = require("./course-catalog");
+const { courseTopics, findTopic, mandatoryMockForSection, publicCourseCatalog } = require("./course-catalog");
 const {
   TIMEZONE,
   addDays,
   deadlineAt,
   generateStudyPlan,
+  nextStudyDate,
   todayInTimezone,
 } = require("./generator");
 
@@ -31,6 +32,7 @@ function serializePlan(row) {
     targetEndDate: dateOnly(row.target_end_date),
     lessonWeekdays: (row.lesson_weekdays || []).map(Number),
     lessonsPerTopic: Number(row.lessons_per_topic),
+    topicLessonCounts: row.topic_lesson_counts || {},
     timezone: row.timezone,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
@@ -91,7 +93,7 @@ function generatedRow(event) {
 async function ensureStudent(client, userId) {
   const { rows } = await client.query(
     `SELECT id FROM users
-      WHERE id = $1 AND role = 'student' AND account_status <> 'archived'`,
+      WHERE id = $1 AND role = 'student' AND account_status <> 'archived' FOR UPDATE`,
     [userId],
   );
   if (!rows[0]) throw new HttpError(404, "student_not_found", "Ученик не найден");
@@ -100,7 +102,7 @@ async function ensureStudent(client, userId) {
 async function readPlan(client, userId) {
   const { rows } = await client.query(
     `SELECT user_id, start_topic_id, effective_from, target_end_date,
-            lesson_weekdays, lessons_per_topic, timezone,
+            lesson_weekdays, lessons_per_topic, timezone, topic_lesson_counts,
             created_at, updated_at, generated_at
        FROM student_study_plans
       WHERE user_id = $1`,
@@ -161,20 +163,23 @@ async function protectedEventKeys(client, userId, fromDate) {
     `SELECT event_type, topic_id, lesson_part, mock_id, mock_version
        FROM study_schedule_events AS e
       WHERE e.user_id = $1
-        AND e.scheduled_date >= $2
         AND e.status <> 'superseded'
         AND (
-          e.status IN ('completed', 'cancelled')
-          OR (e.event_type = 'test_deadline' AND EXISTS (
-                SELECT 1 FROM test_attempts t
-                 WHERE t.user_id = e.user_id AND t.topic_key = e.topic_id))
-          OR (e.event_type = 'homework_deadline' AND EXISTS (
-                SELECT 1 FROM homework_submissions h
-                 WHERE h.user_id = e.user_id AND h.topic_key = e.topic_id))
-          OR (e.event_type = 'thematic_mock' AND EXISTS (
-                SELECT 1 FROM mock_submissions m
-                 WHERE m.user_id = e.user_id AND m.mock_id = e.mock_id
-                   AND m.mock_version = e.mock_version))
+          e.status = 'completed'
+          OR (e.scheduled_date < $2 AND e.status = 'scheduled')
+          OR (e.scheduled_date >= $2 AND (
+            e.status = 'cancelled'
+            OR (e.event_type = 'test_deadline' AND EXISTS (
+                  SELECT 1 FROM test_attempts t
+                   WHERE t.user_id = e.user_id AND t.topic_key = e.topic_id))
+            OR (e.event_type = 'homework_deadline' AND EXISTS (
+                  SELECT 1 FROM homework_submissions h
+                   WHERE h.user_id = e.user_id AND h.topic_key = e.topic_id))
+            OR (e.event_type = 'thematic_mock' AND EXISTS (
+                  SELECT 1 FROM mock_submissions m
+                   WHERE m.user_id = e.user_id AND m.mock_id = e.mock_id
+                     AND m.mock_version = e.mock_version))
+          ))
         )`,
     [userId, fromDate],
   );
@@ -187,12 +192,13 @@ async function protectedEventKeys(client, userId, fromDate) {
   })));
 }
 
-async function supersedeMutableFuture(client, userId, fromDate, { preserveSubmitted = true } = {}) {
+async function supersedeMutableFuture(client, userId, fromDate, { preserveSubmitted = true, keepIds = [] } = {}) {
   await client.query(
     `UPDATE study_schedule_events AS e
         SET status = 'superseded', updated_at = NOW(),
             change_note = CASE WHEN change_note = '' THEN 'future_recalculation' ELSE change_note END
       WHERE e.user_id = $1 AND e.scheduled_date >= $2 AND e.status = 'scheduled'
+        AND NOT (e.id = ANY($3::BIGINT[]))
         ${preserveSubmitted ? `AND NOT (
           (e.event_type = 'test_deadline' AND EXISTS (
              SELECT 1 FROM test_attempts t
@@ -205,7 +211,7 @@ async function supersedeMutableFuture(client, userId, fromDate, { preserveSubmit
               WHERE m.user_id = e.user_id AND m.mock_id = e.mock_id
                 AND m.mock_version = e.mock_version))
         )` : ""}`,
-    [userId, fromDate],
+    [userId, fromDate, keepIds],
   );
 }
 
@@ -259,67 +265,114 @@ async function writeAudit(client, actorId, action, userId, metadata = {}) {
   );
 }
 
+async function firstFutureLesson(client, userId, fromDate) {
+  const { rows } = await client.query(
+    `SELECT topic_id, lesson_part FROM study_schedule_events
+      WHERE user_id = $1 AND event_type = 'lesson' AND status = 'scheduled'
+        AND scheduled_date >= $2::DATE
+      ORDER BY scheduled_date, id LIMIT 1`,
+    [userId, fromDate],
+  );
+  return rows[0] || null;
+}
+
+async function generateRemainingPlan(client, userId, settings, firstFuture, fromDate, options) {
+  const topicId = firstFuture.topic_id;
+  let startLessonPart = Number(firstFuture.lesson_part);
+  const lastPart = settings.topicLessonCounts[topicId] ?? settings.lessonsPerTopic;
+  const events = options.preservePriorDeadlines === false ? [] : await readEvents(client, userId);
+  const pastLessons = events.filter((event) => event.event_type === "lesson"
+    && (event.status === "completed" || (event.status === "scheduled" && dateOnly(event.scheduled_date) < fromDate)));
+  if (startLessonPart > lastPart && !pastLessons.some((event) => event.topic_id === topicId && Number(event.lesson_part) === lastPart)) {
+    startLessonPart = lastPart;
+  }
+  const generated = generateStudyPlan({
+    ...settings,
+    startTopicId: topicId,
+    effectiveFrom: settings.effectiveFrom > fromDate ? settings.effectiveFrom : fromDate,
+  }, { ...options, startLessonPart });
+
+  // Deadlines from taught topics outside the regenerated schedule still belong to the student.
+  const futureTopics = new Set(generated.events.filter((event) => event.eventType === "lesson").map((event) => event.topicId));
+  const taughtTopics = new Set(pastLessons.map((event) => event.topic_id).filter((id) => !futureTopics.has(id)));
+  const taughtMocks = new Set(courseTopics.flatMap((topic, index) => {
+    if (!taughtTopics.has(topic.id) || courseTopics[index + 1]?.sectionId === topic.sectionId) return [];
+    const mock = mandatoryMockForSection(topic.sectionId);
+    return mock ? [`${mock.mockId}:${mock.contentVersion}`] : [];
+  }));
+  const keepIds = events.filter((event) => event.status === "scheduled" && dateOnly(event.scheduled_date) >= fromDate
+    && ((taughtTopics.has(event.topic_id) && ["test_deadline", "homework_deadline"].includes(event.event_type))
+      || (event.event_type === "thematic_mock" && taughtMocks.has(`${event.mock_id}:${event.mock_version}`))))
+    .map((event) => String(event.id));
+  return { generated, keepIds };
+}
+
+async function prepareStudyPlanUpdate(client, userId, settings, existing, options) {
+  const { settings: validated, ...newPlan } = previewStudyPlan({
+    ...settings,
+    lessonsPerTopic: settings.lessonsPerTopic ?? existing?.lessons_per_topic,
+    topicLessonCounts: settings.topicLessonCounts ?? existing?.topic_lesson_counts,
+  }, options);
+  const today = todayInTimezone(validated.timezone, options.now);
+  if (existing && options.recalculateFrom && options.recalculateFrom < today) {
+    throw new HttpError(409, "past_recalculation_forbidden", "Прошедшие события нельзя пересчитать");
+  }
+  const fromDate = existing ? (options.recalculateFrom || today) : "0001-01-01";
+  if (!existing) return { validated, fromDate, generated: newPlan, keepIds: [], preserveSubmitted: true };
+
+  const startTopicChanged = validated.startTopicId !== existing.start_topic_id;
+  const firstFuture = startTopicChanged
+    ? { topic_id: validated.startTopicId, lesson_part: 1 }
+    : await firstFutureLesson(client, userId, fromDate);
+  const remaining = firstFuture
+    ? await generateRemainingPlan(client, userId, {
+      ...validated, effectiveFrom: settings.effectiveFrom,
+    }, firstFuture, fromDate, { ...options, preservePriorDeadlines: !startTopicChanged })
+    : { generated: null, keepIds: [] };
+  if (remaining.generated && (startTopicChanged || dateOnly(settings.effectiveFrom) !== dateOnly(existing.effective_from))) {
+    validated.effectiveFrom = remaining.generated.settings.effectiveFrom;
+  } else {
+    validated.effectiveFrom = dateOnly(existing.effective_from);
+  }
+  return { validated, fromDate, ...remaining, preserveSubmitted: !startTopicChanged };
+}
+
+async function previewStudentStudyPlan(pool, userId, settings, options = {}) {
+  const existing = await readPlan(pool, userId);
+  const { validated, fromDate, generated, keepIds, preserveSubmitted } = await prepareStudyPlanUpdate(
+    pool, userId, settings, existing, options,
+  );
+  if (!existing) return { settings: validated, ...generated };
+  const protectedKeys = preserveSubmitted ? await protectedEventKeys(pool, userId, fromDate) : new Set();
+  const keptIds = new Set(keepIds);
+  const kept = (await readEvents(pool, userId)).map(serializeEvent).filter((event) => event.status === "scheduled"
+    && event.scheduledDate >= fromDate && (!generated || keptIds.has(event.id) || protectedKeys.has(eventKey(event))));
+  const planned = (generated?.events || []).filter((event) => event.scheduledDate >= fromDate
+    && !protectedKeys.has(eventKey(event)));
+  const events = [...kept, ...planned].sort((left, right) => left.scheduledDate.localeCompare(right.scheduledDate));
+  return {
+    settings: validated,
+    events,
+    summary: summarizeStoredEvents(events, fromDate, validated.targetEndDate, generated?.summary?.warnings),
+  };
+}
+
 async function saveStudyPlan(pool, userId, settings, actorId, options = {}) {
-  const validated = generateStudyPlan(settings, options);
   return withTransaction(pool, async (client) => {
     await ensureStudent(client, userId);
     const existing = await readPlan(client, userId);
-    const today = todayInTimezone(TIMEZONE, options.now);
-    if (existing && options.recalculateFrom && options.recalculateFrom < today) {
-      throw new HttpError(409, "past_recalculation_forbidden", "Прошедшие события нельзя пересчитать");
-    }
-    const fromDate = existing
-      ? (options.recalculateFrom || today)
-      : "0001-01-01";
-    let generated = validated;
-    let startTopicChanged = false;
-    let effectiveFrom = validated.settings.effectiveFrom;
-    if (existing) {
-      const { rows } = await client.query(
-        `SELECT topic_id, lesson_part FROM study_schedule_events
-          WHERE user_id = $1 AND event_type = 'lesson' AND status = 'scheduled'
-            AND scheduled_date >= $2::DATE
-          ORDER BY scheduled_date, id LIMIT 1`,
-        [userId, fromDate],
-      );
-      const firstFuture = rows[0] || null;
-      startTopicChanged = validated.settings.startTopicId !== existing.start_topic_id;
-      const requestedEffectiveChanged = dateOnly(settings.effectiveFrom) !== dateOnly(existing.effective_from);
-      if (!firstFuture && !startTopicChanged) {
-        generated = null;
-        effectiveFrom = dateOnly(existing.effective_from);
-      } else {
-        const requestedStart = settings.effectiveFrom || fromDate;
-        const generationStart = requestedStart > fromDate ? requestedStart : fromDate;
-        generated = generateStudyPlan({
-          ...settings,
-          startTopicId: startTopicChanged ? validated.settings.startTopicId : firstFuture.topic_id,
-          effectiveFrom: generationStart,
-          lessonWeekdays: validated.settings.lessonWeekdays,
-          lessonsPerTopic: validated.settings.lessonsPerTopic,
-          timezone: validated.settings.timezone,
-        }, {
-          ...options,
-          startLessonPart: startTopicChanged ? 1 : Number(firstFuture.lesson_part),
-        });
-        effectiveFrom = (startTopicChanged || requestedEffectiveChanged)
-          ? generated.settings.effectiveFrom
-          : dateOnly(existing.effective_from);
-      }
-    }
-    const protectedKeys = existing && !startTopicChanged
+    const { validated, fromDate, generated, keepIds, preserveSubmitted } = await prepareStudyPlanUpdate(
+      client, userId, settings, existing, options,
+    );
+    const protectedKeys = existing && preserveSubmitted
       ? await protectedEventKeys(client, userId, fromDate)
       : new Set();
-    if (existing) {
-      await supersedeMutableFuture(client, userId, fromDate, {
-        preserveSubmitted: !startTopicChanged,
-      });
-    }
+    if (existing && generated) await supersedeMutableFuture(client, userId, fromDate, { keepIds, preserveSubmitted });
     await client.query(
       `INSERT INTO student_study_plans (
          user_id, start_topic_id, effective_from, target_end_date,
-         lesson_weekdays, lessons_per_topic, timezone, generated_at
-       ) VALUES ($1, $2, $3::DATE, $4::DATE, $5::SMALLINT[], $6, $7, NOW())
+         lesson_weekdays, lessons_per_topic, timezone, topic_lesson_counts, generated_at
+       ) VALUES ($1, $2, $3::DATE, $4::DATE, $5::SMALLINT[], $6, $7, $8::JSONB, NOW())
        ON CONFLICT (user_id) DO UPDATE SET
          start_topic_id = EXCLUDED.start_topic_id,
          effective_from = EXCLUDED.effective_from,
@@ -327,10 +380,11 @@ async function saveStudyPlan(pool, userId, settings, actorId, options = {}) {
          lesson_weekdays = EXCLUDED.lesson_weekdays,
          lessons_per_topic = EXCLUDED.lessons_per_topic,
          timezone = EXCLUDED.timezone,
+         topic_lesson_counts = EXCLUDED.topic_lesson_counts,
          updated_at = NOW(), generated_at = NOW()`,
-      [userId, validated.settings.startTopicId, effectiveFrom,
-        validated.settings.targetEndDate, validated.settings.lessonWeekdays,
-        validated.settings.lessonsPerTopic, validated.settings.timezone],
+      [userId, validated.startTopicId, validated.effectiveFrom,
+        validated.targetEndDate, validated.lessonWeekdays,
+        validated.lessonsPerTopic, validated.timezone, JSON.stringify(validated.topicLessonCounts)],
     );
     const inserted = generated
       ? await insertGeneratedEvents(client, userId, generated.events, fromDate, protectedKeys)
@@ -378,9 +432,11 @@ async function hasSubmission(client, userId, event) {
   return false;
 }
 
-async function updateRelatedDeadline(client, userId, event, newDate, timezone) {
+async function updateRelatedDeadline(client, userId, event, newDate, plan, today) {
   const warnings = [];
   if (event.event_type !== "lesson") return warnings;
+  const lessonCount = plan.topic_lesson_counts?.[event.topic_id] ?? Number(plan.lessons_per_topic);
+  const timezone = plan.timezone;
   if (Number(event.lesson_part) === 1) {
     const { rows: nextRows } = await client.query(
       `SELECT scheduled_date FROM study_schedule_events
@@ -389,10 +445,11 @@ async function updateRelatedDeadline(client, userId, event, newDate, timezone) {
         ORDER BY scheduled_date, id LIMIT 1`,
       [userId, event.id, newDate],
     );
-    if (!nextRows[0]) {
+    const nextDate = dateOnly(nextRows[0]?.scheduled_date)
+      || (lessonCount === 1 ? nextStudyDate(addDays(newDate, 1), plan.lesson_weekdays.map(Number)) : null);
+    if (!nextDate) {
       warnings.push("После переноса не найдено следующее занятие для расчёта дедлайна теста.");
     } else {
-      const nextDate = dateOnly(nextRows[0].scheduled_date);
       const testDate = addDays(nextDate, -1);
       const protectedResult = await client.query(
         "SELECT 1 FROM test_attempts WHERE user_id = $1 AND topic_key = $2 LIMIT 1",
@@ -404,13 +461,13 @@ async function updateRelatedDeadline(client, userId, event, newDate, timezone) {
               SET scheduled_date = $3::DATE, deadline_at = $4::TIMESTAMPTZ,
                   updated_at = NOW(), source = 'manual'
             WHERE user_id = $1 AND topic_id = $2 AND event_type = 'test_deadline'
-              AND status = 'scheduled'`,
-          [userId, event.topic_id, testDate, deadlineAt(testDate, timezone)],
+              AND status = 'scheduled' AND scheduled_date >= $5::DATE`,
+          [userId, event.topic_id, testDate, deadlineAt(testDate, timezone), today],
         );
       }
     }
   }
-  if (Number(event.lesson_part) === 2) {
+  if (Number(event.lesson_part) === lessonCount) {
     const homeworkDate = addDays(newDate, 3);
     const protectedResult = await client.query(
       "SELECT 1 FROM homework_submissions WHERE user_id = $1 AND topic_key = $2 LIMIT 1",
@@ -422,8 +479,8 @@ async function updateRelatedDeadline(client, userId, event, newDate, timezone) {
             SET scheduled_date = $3::DATE, deadline_at = $4::TIMESTAMPTZ,
                 updated_at = NOW(), source = 'manual'
           WHERE user_id = $1 AND topic_id = $2 AND event_type = 'homework_deadline'
-            AND status = 'scheduled'`,
-        [userId, event.topic_id, homeworkDate, deadlineAt(homeworkDate, timezone)],
+            AND status = 'scheduled' AND scheduled_date >= $5::DATE`,
+        [userId, event.topic_id, homeworkDate, deadlineAt(homeworkDate, timezone), today],
       );
     }
   }
@@ -489,7 +546,7 @@ async function changeStudyEvent(pool, userId, eventId, change, actorId, options 
          ) VALUES ($1, 'lesson', $2, $3, $4::DATE, 'scheduled', 'manual', $5)`,
         [userId, event.topic_id, event.lesson_part, change.date, `replacement_for:${event.id}`],
       );
-      warnings.push(...await updateRelatedDeadline(client, userId, event, change.date, plan.timezone));
+      warnings.push(...await updateRelatedDeadline(client, userId, event, change.date, plan, today));
     } else {
       const newDate = change.date;
       const newDeadline = event.event_type === "lesson" ? null : deadlineAt(newDate, plan.timezone);
@@ -502,7 +559,7 @@ async function changeStudyEvent(pool, userId, eventId, change, actorId, options 
         [eventId, userId, newDate, newDeadline,
           change.action === "set_deadline" ? "deadline_changed_by_teacher" : "moved_by_teacher"],
       );
-      warnings.push(...await updateRelatedDeadline(client, userId, event, newDate, plan.timezone));
+      warnings.push(...await updateRelatedDeadline(client, userId, event, newDate, plan, today));
     }
     await writeAudit(client, actorId, `study_event.${change.action}`, userId, { eventId: String(eventId), date: change.date || null });
     return { ...(await getStudyPlan(client, userId, options)), warnings };
@@ -518,27 +575,15 @@ async function recalculateStudyPlan(pool, userId, fromDate, actorId, options = {
     if (fromDate < today) {
       throw new HttpError(409, "past_recalculation_forbidden", "Прошедшие события нельзя пересчитать");
     }
-    const { rows } = await client.query(
-      `SELECT topic_id, lesson_part FROM study_schedule_events
-        WHERE user_id = $1 AND event_type = 'lesson' AND status = 'scheduled'
-          AND scheduled_date >= $2::DATE
-        ORDER BY scheduled_date, id LIMIT 1`,
-      [userId, fromDate],
-    );
-    const firstFuture = rows[0];
+    const firstFuture = await firstFutureLesson(client, userId, fromDate);
     if (!firstFuture) {
       return { ...(await getStudyPlan(client, userId, options)), summary: null, warnings: ["После выбранной даты нет будущих занятий для пересчёта."] };
     }
-    const generated = generateStudyPlan({
-      startTopicId: firstFuture.topic_id,
-      effectiveFrom: fromDate,
-      targetEndDate: dateOnly(planRow.target_end_date),
-      lessonWeekdays: planRow.lesson_weekdays,
-      lessonsPerTopic: Number(planRow.lessons_per_topic),
-      timezone: planRow.timezone,
-    }, { ...options, startLessonPart: Number(firstFuture.lesson_part) });
+    const { generated, keepIds } = await generateRemainingPlan(client, userId, {
+      ...serializePlan(planRow), effectiveFrom: fromDate,
+    }, firstFuture, fromDate, options);
     const protectedKeys = await protectedEventKeys(client, userId, fromDate);
-    await supersedeMutableFuture(client, userId, fromDate);
+    await supersedeMutableFuture(client, userId, fromDate, { keepIds });
     const inserted = await insertGeneratedEvents(client, userId, generated.events, fromDate, protectedKeys);
     await client.query(
       "UPDATE student_study_plans SET generated_at = NOW(), updated_at = NOW() WHERE user_id = $1",
@@ -560,6 +605,7 @@ module.exports = {
   changeStudyEvent,
   getStudyPlan,
   previewStudyPlan,
+  previewStudentStudyPlan,
   publicCourseCatalog,
   recalculateStudyPlan,
   saveStudyPlan,

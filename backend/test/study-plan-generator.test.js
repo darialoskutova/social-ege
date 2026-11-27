@@ -140,3 +140,20 @@ test("recalculation can resume from part 2 and rebuild its dependent deadlines",
   assert.equal(topicEvents(result, "pol35", "test_deadline")[0].scheduledDate, "2026-10-19");
   assert.equal(topicEvents(result, "pol35", "homework_deadline")[0].scheduledDate, "2026-10-23");
 });
+
+test("individual topics use one or two slots and deadlines follow the updated lesson dates", () => {
+  const result = plan({
+    startTopicId: "pol41",
+    topicLessonCounts: { pol41: 1, law43: 1 },
+  });
+  assert.deepEqual(result.events.filter((event) => event.eventType === "lesson").slice(0, 5)
+    .map((event) => [event.topicId, event.lessonPart, event.scheduledDate]), [
+    ["pol41", 1, "2026-10-13"],
+    ["pol42", 1, "2026-10-15"], ["pol42", 2, "2026-10-17"],
+    ["law43", 1, "2026-10-20"],
+    ["law44", 1, "2026-10-22"],
+  ]);
+  assert.equal(topicEvents(result, "pol41", "test_deadline")[0].scheduledDate, "2026-10-14");
+  assert.equal(topicEvents(result, "pol41", "homework_deadline")[0].scheduledDate, "2026-10-16");
+  assert.equal(result.events.find((event) => event.mockId === "politics-1").scheduledDate, "2026-10-20");
+});

@@ -71,8 +71,9 @@ const dateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((value) => {
     && date.getUTCDate() === day;
 });
 const studyPlanSchema = z.object({
-  startTopicId: z.string().regex(/^[a-z0-9_-]{1,100}$/),
+  startTopicId: z.string().refine((id) => Boolean(findTopic(id))),
   lessonWeekdays: z.array(z.number().int().min(1).max(7)).min(1).max(7),
+  topicLessonCounts: z.record(z.string().refine((id) => Boolean(findTopic(id))), z.union([z.literal(1), z.literal(2)])).optional(),
   effectiveFrom: dateSchema.nullable().optional(),
   targetEndDate: dateSchema.nullable().optional(),
   recalculateFrom: dateSchema.optional(),
@@ -974,16 +975,9 @@ function createAdminRouter(
       const parsed = studyPlanSchema.safeParse(req.body);
       if (!parsed.success) throw new HttpError(400, "invalid_study_plan", "Проверьте настройки учебного плана");
       await ensureAdminStudent(pool, id);
-      let preview;
-      try {
-        preview = studyPlanService.previewStudyPlan({
-          ...parsed.data,
-          lessonsPerTopic: 2,
-          timezone: "Europe/Moscow",
-        });
-      } catch {
-        throw new HttpError(400, "invalid_study_plan", "Проверьте настройки учебного плана");
-      }
+      const preview = await studyPlanService.previewStudentStudyPlan(
+        pool, id, parsed.data, { recalculateFrom: parsed.data.recalculateFrom },
+      );
       res.set("Cache-Control", "no-store").json(preview);
     }),
   );
@@ -994,20 +988,9 @@ function createAdminRouter(
       const id = studentId(req.params.studentId);
       const parsed = studyPlanSchema.safeParse(req.body);
       if (!parsed.success) throw new HttpError(400, "invalid_study_plan", "Проверьте настройки учебного плана");
-      try {
-        studyPlanService.previewStudyPlan({
-          ...parsed.data,
-          lessonsPerTopic: 2,
-          timezone: "Europe/Moscow",
-        });
-      } catch {
-        throw new HttpError(400, "invalid_study_plan", "Проверьте настройки учебного плана");
-      }
-      const result = await studyPlanService.saveStudyPlan(pool, id, {
-        ...parsed.data,
-        lessonsPerTopic: 2,
-        timezone: "Europe/Moscow",
-      }, req.auth.user.id, { recalculateFrom: parsed.data.recalculateFrom });
+      const result = await studyPlanService.saveStudyPlan(
+        pool, id, parsed.data, req.auth.user.id, { recalculateFrom: parsed.data.recalculateFrom },
+      );
       res.set("Cache-Control", "no-store").json(result);
     }),
   );

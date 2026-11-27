@@ -93,8 +93,14 @@ function generateStudyPlan(settings, options = {}) {
   if (!Number.isInteger(lessonsPerTopic) || lessonsPerTopic < 1 || lessonsPerTopic > 3) {
     throw new Error("Lessons per topic must be between 1 and 3");
   }
+  const topicLessonCounts = settings.topicLessonCounts || {};
+  for (const [topicId, count] of Object.entries(topicLessonCounts)) {
+    if (!findTopic(topicId) || (count !== 1 && count !== 2)) {
+      throw new Error("Invalid topic lesson count");
+    }
+  }
   const startLessonPart = Number(options.startLessonPart || 1);
-  if (!Number.isInteger(startLessonPart) || startLessonPart < 1 || startLessonPart > lessonsPerTopic) {
+  if (!Number.isInteger(startLessonPart) || startLessonPart < 1 || startLessonPart > 3) {
     throw new Error("Invalid start lesson part");
   }
   const today = options.today || todayInTimezone(timezone, options.now);
@@ -109,8 +115,9 @@ function generateStudyPlan(settings, options = {}) {
 
   selectedTopics.forEach((topic, topicIndex) => {
     const firstPart = topicIndex === 0 ? startLessonPart : 1;
+    const lastPart = topicLessonCounts[topic.id] ?? lessonsPerTopic;
     const lessonEvents = [];
-    for (let part = firstPart; part <= lessonsPerTopic; part += 1) {
+    for (let part = firstPart; part <= lastPart; part += 1) {
       const scheduledDate = nextStudyDate(cursor, weekdays);
       const lesson = eventBase("lesson", scheduledDate, topic);
       lesson.lessonPart = part;
@@ -156,10 +163,7 @@ function generateStudyPlan(settings, options = {}) {
       - { lesson: 0, test_deadline: 1, homework_deadline: 2, thematic_mock: 3 }[right.eventType]));
 
   const lessonEvents = events.filter((event) => event.eventType === "lesson");
-  const completionDate = events.reduce(
-    (latest, event) => event.scheduledDate > latest ? event.scheduledDate : latest,
-    firstLessonDate,
-  );
+  const completionDate = events.at(-1)?.scheduledDate || null;
   const missingLessonSlots = settings.targetEndDate
     ? lessonEvents.filter((event) => event.scheduledDate > settings.targetEndDate).length
     : 0;
@@ -181,13 +185,14 @@ function generateStudyPlan(settings, options = {}) {
       targetEndDate: settings.targetEndDate || null,
       lessonWeekdays: weekdays,
       lessonsPerTopic,
+      topicLessonCounts,
       timezone,
     },
     events,
     summary: {
-      firstLessonDate,
+      firstLessonDate: lessonEvents[0]?.scheduledDate || null,
       expectedEndDate: completionDate,
-      topicCount: selectedTopics.length,
+      topicCount: new Set(lessonEvents.map((event) => event.topicId)).size,
       lessonCount: lessonEvents.length,
       thematicMockCount: events.filter((event) => event.eventType === "thematic_mock").length,
       missingLessonSlots,

@@ -5,6 +5,7 @@ const assert = require("node:assert/strict");
 const {
   changeStudyEvent,
   previewStudyPlan,
+  previewStudentStudyPlan,
   recalculateStudyPlan,
   saveStudyPlan,
 } = require("../study-plan/service");
@@ -109,8 +110,9 @@ function fixture(overrides = {}) {
     }
     if (normalized.startsWith("SELECT event_type, topic_id, lesson_part")) {
       return { rows: state.events.filter((event) => event.user_id === String(values[0])
-        && event.scheduled_date >= values[1] && event.status !== "superseded"
-        && (["completed", "cancelled"].includes(event.status) || submitted(event))) };
+        && event.status !== "superseded"
+        && (event.status === "completed" || (event.scheduled_date < values[1] && event.status === "scheduled")
+          || (event.scheduled_date >= values[1] && (event.status === "cancelled" || submitted(event))))) };
     }
     if (normalized.startsWith("SELECT 1 FROM test_attempts")) {
       return { rows: state.attempts.some((item) => item.user_id === String(values[0]) && item.topic_key === values[1]) ? [{ "?column?": 1 }] : [] };
@@ -126,7 +128,8 @@ function fixture(overrides = {}) {
       state.events.forEach((event) => {
         if (event.user_id === String(values[0]) && event.scheduled_date >= values[1]
           && event.status === "scheduled"
-          && (!normalized.includes("AND NOT (") || !submitted(event))) event.status = "superseded";
+          && !values[2].includes(String(event.id))
+          && (!normalized.includes("SELECT 1 FROM test_attempts") || !submitted(event))) event.status = "superseded";
       });
       return { rows: [] };
     }
@@ -153,14 +156,14 @@ function fixture(overrides = {}) {
     }
     if (normalized.startsWith("UPDATE study_schedule_events") && normalized.includes("event_type = 'test_deadline'")) {
       state.events.filter((event) => event.user_id === String(values[0]) && event.topic_id === values[1]
-        && event.event_type === "test_deadline" && event.status === "scheduled").forEach((event) => {
+        && event.event_type === "test_deadline" && event.status === "scheduled" && event.scheduled_date >= values[4]).forEach((event) => {
         event.scheduled_date = values[2]; event.deadline_at = values[3]; event.source = "manual";
       });
       return { rows: [] };
     }
     if (normalized.startsWith("UPDATE study_schedule_events") && normalized.includes("event_type = 'homework_deadline'")) {
       state.events.filter((event) => event.user_id === String(values[0]) && event.topic_id === values[1]
-        && event.event_type === "homework_deadline" && event.status === "scheduled").forEach((event) => {
+        && event.event_type === "homework_deadline" && event.status === "scheduled" && event.scheduled_date >= values[4]).forEach((event) => {
         event.scheduled_date = values[2]; event.deadline_at = values[3]; event.source = "manual";
       });
       return { rows: [] };
@@ -192,6 +195,7 @@ function fixture(overrides = {}) {
         lesson_weekdays: values[4],
         lessons_per_topic: values[5],
         timezone: values[6],
+        topic_lesson_counts: JSON.parse(values[7]),
         created_at: state.plan?.created_at || new Date(),
         updated_at: new Date(),
         generated_at: new Date(),
@@ -393,4 +397,86 @@ test("preview is pure and does not mutate stored plan or events", () => {
   }, NOW);
   assert.equal(preview.settings.startTopicId, "law43");
   assert.equal(JSON.stringify(pool.state), snapshot);
+});
+
+const mixedSettings = {
+  startTopicId: "pol35",
+  effectiveFrom: "2026-10-13",
+  lessonWeekdays: [2, 4, 6],
+  topicLessonCounts: { pol35: 1 },
+};
+
+test("shortening a topic after its first lesson protects history and future deadlines; preview matches save", async () => {
+  const pool = fixture();
+  const options = { now: new Date("2026-10-15T09:00:00Z") };
+  const past = structuredClone(pool.state.events.slice(0, 2));
+  const homework = structuredClone(pool.state.events[3]);
+  const snapshot = structuredClone(pool.state);
+  const preview = await previewStudentStudyPlan(pool, "1", mixedSettings, options);
+  assert.deepEqual(pool.state, snapshot);
+  const saved = await saveStudyPlan(pool, "1", mixedSettings, "9", options);
+  assert.equal(saved.nextLesson.topicId, "pol36");
+  assert.equal(saved.nextLesson.scheduledDate, "2026-10-15");
+  assert.equal(saved.summary.lessonCount, preview.summary.lessonCount);
+  assert.equal(saved.summary.firstLessonDate, preview.summary.firstLessonDate);
+  assert.deepEqual(saved.plan.topicLessonCounts, { pol35: 1 });
+  assert.deepEqual(pool.state.events.slice(0, 2), past);
+  assert.equal(pool.state.events[2].status, "superseded");
+  assert.deepEqual(pool.state.events[3], homework);
+  assert.equal(saved.events.filter((event) => event.topicId === "pol35" && event.eventType === "test_deadline").length, 1);
+  await recalculateStudyPlan(pool, "1", "2026-10-15", "9", options);
+  assert.deepEqual(pool.state.events[3], homework);
+});
+
+test("a cancelled first lesson still leaves one planned class when shortening the topic", async () => {
+  const pool = fixture();
+  pool.state.events[0].status = "cancelled";
+  const options = { now: new Date("2026-10-15T09:00:00Z") };
+  const saved = await saveStudyPlan(pool, "1", mixedSettings, "9", options);
+  assert.equal(saved.nextLesson.topicId, "pol35");
+  assert.equal(saved.nextLesson.lessonPart, 1);
+  assert.equal(saved.nextLesson.scheduledDate, "2026-10-15");
+  assert.equal(pool.state.events[0].status, "cancelled");
+});
+
+test("lesson counts survive subsequent edits and recalculation and can be reset explicitly", async () => {
+  const pool = fixture();
+  const saved = await saveStudyPlan(pool, "1", mixedSettings, "9", NOW);
+  const lessonCount = (result) => result.events.filter((event) => event.topicId === "pol35"
+    && event.eventType === "lesson" && event.status === "scheduled").length;
+  assert.equal(lessonCount(saved), 1);
+  const recalculated = await recalculateStudyPlan(pool, "1", "2026-10-13", "9", NOW);
+  assert.equal(lessonCount(recalculated), 1);
+  const edited = await saveStudyPlan(pool, "1", { ...mixedSettings, topicLessonCounts: undefined }, "9", NOW);
+  assert.equal(lessonCount(edited), 1);
+  const reset = await saveStudyPlan(pool, "1", { ...mixedSettings, topicLessonCounts: {} }, "9", NOW);
+  assert.equal(lessonCount(reset), 2);
+  assert.deepEqual(reset.plan.topicLessonCounts, {});
+});
+
+test("rescheduling the only lesson moves the homework deadline for that topic", async () => {
+  const pool = fixture();
+  const saved = await saveStudyPlan(pool, "1", mixedSettings, "9", NOW);
+  const moved = await changeStudyEvent(pool, "1", saved.nextLesson.id, { action: "move", date: "2026-10-14" }, "9", NOW);
+  const deadline = moved.events.find((event) => event.topicId === "pol35" && event.eventType === "homework_deadline");
+  assert.equal(deadline.scheduledDate, "2026-10-17");
+});
+
+test("editing counts after the last lesson keeps existing deadlines", async () => {
+  const pool = fixture({
+    plan: { ...fixture().state.plan, start_topic_id: "law56" },
+    events: [
+      baseEvent(1, "lesson", "law56", "2026-10-13", { lessonPart: 1, status: "completed" }),
+      baseEvent(2, "homework_deadline", "law56", "2026-10-16", { deadlineAt: "2026-10-16T20:59:00Z" }),
+    ],
+  });
+  const settings = { ...mixedSettings, startTopicId: "law56", topicLessonCounts: { law56: 1 } };
+  const options = { now: new Date("2026-10-15T09:00:00Z") };
+  const before = structuredClone(pool.state.events);
+  const preview = await previewStudentStudyPlan(pool, "1", settings, options);
+  const saved = await saveStudyPlan(pool, "1", settings, "9", options);
+  assert.equal(saved.nextLesson, null);
+  assert.equal(saved.nextDeadline.id, "2");
+  assert.deepEqual(saved.summary, preview.summary);
+  assert.deepEqual(pool.state.events, before);
 });

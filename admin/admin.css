@@ -422,6 +422,13 @@ button, select, textarea, input { font: inherit; }
 .study-plan-form { display: grid; gap: 16px; padding-block: 22px; border-block: 1px solid var(--line); }
 .study-plan-fields { display: grid; grid-template-columns: minmax(260px, 1.5fr) minmax(280px, 1fr) repeat(2, minmax(170px, .7fr)); gap: 18px; align-items: end; }
 .study-plan-fields select, .study-plan-fields input[type="date"], .study-plan-recalculate input, .study-plan-event-actions input { width: 100%; min-height: 44px; padding: 8px 10px; color: var(--ink); border: 1px solid var(--control-border); border-radius: 8px; background: var(--paper); }
+.plan-topic-counts h3 { margin: 0 0 6px; color: var(--blue-deep); font: 400 25px/1.2 var(--admin-serif); }
+.plan-topic-counts p { margin: 0 0 12px; }
+.plan-topic-counts details { border-block-start: 1px solid var(--line); }
+.plan-topic-counts summary { min-height: 42px; padding: 9px 4px; color: var(--blue-deep); font-weight: 650; cursor: pointer; }
+.plan-topic-count { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 230px); align-items: center; gap: 8px 16px; padding: 7px 12px; background: var(--paper-soft); }
+.plan-topic-count span { overflow-wrap: anywhere; }
+.plan-topic-count select { width: 100%; min-width: 0; min-height: 44px; padding: 7px 10px; color: var(--ink); border: 1px solid var(--control-border); border-radius: 8px; background: var(--paper); }
 .weekday-fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
 .weekday-fieldset legend { margin-bottom: 8px; font-weight: 750; }
 .weekday-options { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -726,4 +733,5 @@ button, select, textarea, input { font: inherit; }
   .surface-heading h2 { font-size: 24px; }
   .quiet-button { padding-inline: 5px; font-size: 13px; }
   .thread-row { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .plan-topic-count { grid-template-columns: minmax(0, 1fr); }
 }
