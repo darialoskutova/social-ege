@@ -3556,3 +3556,210 @@ html[data-theme="dark"] #appView .reference-suggestions button:hover { backgroun
         padding: 13px;
     }
 }
+
+/* Match feedback colors across tests, the error journal and practice. */
+#appView {
+    --answer-correct-bg: #e2f2e8;
+    --answer-correct-ink: #205c40;
+    --answer-correct-line: #99c7ab;
+    --answer-wrong-bg: #f7e4e5;
+    --answer-wrong-ink: #823943;
+    --answer-wrong-line: #d6a6ad;
+    --answer-pending-bg: #f8edcf;
+    --answer-pending-ink: #6d521a;
+    --answer-pending-line: #dcc68e;
+}
+
+html[data-theme="dark"] #appView {
+    --answer-correct-bg: #1d4034;
+    --answer-correct-ink: #b9ebcb;
+    --answer-correct-line: #4d8a71;
+    --answer-wrong-bg: #492e39;
+    --answer-wrong-ink: #ffcbd0;
+    --answer-wrong-line: #a06772;
+    --answer-pending-bg: #433a27;
+    --answer-pending-ink: #f7dfa4;
+    --answer-pending-line: #917944;
+}
+
+#appView .topic-row-status[data-topic-steps] {
+    display: inline-flex;
+    justify-self: end;
+    padding: 4px 9px;
+    border: 1px solid var(--answer-line);
+    border-radius: 7px;
+    background: var(--answer-bg);
+    color: var(--answer-ink);
+    font-size: 13px;
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+#appView [data-answer-state="correct"],
+#appView [data-topic-steps="2"] {
+    --answer-bg: var(--answer-correct-bg);
+    --answer-ink: var(--answer-correct-ink);
+    --answer-line: var(--answer-correct-line);
+}
+
+#appView [data-answer-state="wrong"],
+#appView [data-topic-steps="0"] {
+    --answer-bg: var(--answer-wrong-bg);
+    --answer-ink: var(--answer-wrong-ink);
+    --answer-line: var(--answer-wrong-line);
+}
+
+#appView [data-topic-steps="1"] {
+    --answer-bg: var(--answer-pending-bg);
+    --answer-ink: var(--answer-pending-ink);
+    --answer-line: var(--answer-pending-line);
+}
+
+#appView [data-answer-state],
+html[data-theme="dark"] #appView [data-answer-state] {
+    background: var(--answer-bg);
+    color: var(--answer-ink);
+    border-color: var(--answer-line);
+}
+
+#appView .answer-state-label {
+    display: inline-flex;
+    flex: 0 1 auto;
+    align-items: baseline;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 750;
+    color: inherit;
+}
+#appView .answer-state-label > span { font-size: 1.15em; }
+#appView .test-answer-option [type] + span,
+#appView .test-correction-option [type] + span { min-width: 0; overflow-wrap: anywhere; }
+#appView .test-answer-option[data-answer-state],
+#appView .test-correction-option[data-answer-state] {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: baseline;
+    gap: 3px 8px;
+}
+#appView .test-answer-option[data-answer-state] .answer-state-label,
+#appView .test-correction-option[data-answer-state] .answer-state-label { grid-column: 2; }
+#appView #lessonPage .test-answer-review .test-correct-answer[data-answer-state],
+#appView #lessonPage .correction-answer-key,
+#appView .game-answer-key {
+    display: block;
+    margin-block-start: 8px;
+    padding: 6px 9px;
+    border: 1px solid var(--answer-line);
+    border-radius: 6px;
+    color: var(--answer-ink);
+}
+#appView #lessonPage .answer-option-review {
+    display: grid;
+    gap: 4px;
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 0;
+}
+#appView .answer-option-review li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 8px;
+    border-radius: 6px;
+    padding: 5px 9px;
+}
+#appView .test-correction-result:empty { display: none; }
+#appView .test-correction-result[data-answer-state] { padding: 4px 9px; }
+
+#appView #gameStage :is(button, input)[data-answer-state]:disabled {
+    opacity: 1;
+    color: var(--answer-ink);
+    background: var(--answer-bg);
+    border-color: var(--answer-line);
+    -webkit-text-fill-color: var(--answer-ink);
+}
+#appView #gameStage :is(.game-answer, .matching-card) {
+    overflow-wrap: anywhere;
+    text-align: start;
+}
+#appView #gameStage :is(.game-answer, .matching-card) .answer-state-label {
+    display: flex;
+    margin-top: 5px;
+}
+#appView #gameStage .game-stage-label {
+    margin: 8px 0 2px;
+    color: var(--cabinet-secondary, var(--muted));
+    font-size: 14px;
+    font-weight: 750;
+}
+#appView #gameStage .game-answers > :is(.matching-board, .dual-case, .term-constructor, .sequence-trail, .sequence-pieces, .game-finish) {
+    grid-column: 1 / -1;
+}
+#appView #gameStage .game-answers > :is(.dual-check, .game-inline-reset) {
+    grid-column: 1 / -1;
+    justify-self: start;
+    min-height: 44px;
+}
+#appView #gameStage .dual-check:disabled { display: none; }
+#appView #gameStage .dual-case .game-answer { font-size: 14px; }
+#appView #gameStage .matching-column {
+    grid-auto-rows: minmax(44px, auto);
+    align-content: start;
+}
+#appView #gameStage .matching-card { min-height: 54px; font-size: 14px; }
+#appView #gameStage .sequence-trail span[data-answer-state] {
+    background: var(--answer-bg);
+    border-color: var(--answer-line);
+    color: var(--answer-ink);
+}
+#appView #gameStage .sequence-trail .answer-state-label {
+    flex-basis: 100%;
+    margin: 0;
+    background: transparent;
+}
+#appView #gameStage .sequence-trail .answer-state-label span { padding: 0; background: transparent; }
+#appView #gameStage .game-finish {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 12px 20px;
+    align-items: center;
+    text-align: start;
+}
+#appView #gameStage .game-finish .game-finish-mark { margin: 0; }
+#appView #gameStage .game-finish h2 { font-size: clamp(21px, 3vw, 30px); }
+#appView #gameStage .game-finish .game-previous-score { font-size: 13px; }
+#appView #gameStage .game-review-summary {
+    grid-column: 1 / -1;
+    min-width: 0;
+    margin-top: 4px;
+    padding-block: 16px 4px;
+    border-top: 1px solid var(--line, currentColor);
+}
+#appView #gameStage .game-review-summary h3 { font-size: 17px; margin: 0 0 10px; }
+#appView #gameStage .game-review-topics {
+    display: flex;
+    flex-wrap: wrap;
+    list-style: none;
+    gap: 6px 8px;
+    padding: 0;
+    margin: 0 0 15px;
+}
+#appView #gameStage .game-review-topics li { border: 1px solid var(--line, currentColor); padding: 4px 8px; border-radius: 6px; }
+#appView #gameStage .game-review-summary summary { cursor: pointer; font-weight: 750; padding-block: 8px; }
+#appView #gameStage .game-review-summary ol { padding-inline-start: 20px; }
+#appView #gameStage .game-review-summary ol li { margin-block: 12px; overflow-wrap: anywhere; }
+#appView #gameStage .game-review-summary ol li > span { display: block; margin: 4px 0; font-size: 13px; }
+#appView #gameStage .game-review-summary ol li > div { padding: 6px 9px; border-radius: 6px; }
+
+@media (max-width: 560px) {
+    #appView .topic-row { grid-template-columns: 38px minmax(0, 1fr) auto; gap: 8px; }
+    #appView .topic-row-status[data-topic-steps] { grid-column: 3; padding-inline: 6px; }
+    #appView #gameStage .matching-board { grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr); gap: 7px; }
+    #appView #gameStage .matching-column h3 { font-size: 12px; letter-spacing: 0; }
+    #appView #gameStage .matching-card { padding: 8px; font-size: 13px; }
+    #appView #gameStage .game-finish { grid-template-columns: minmax(0, 1fr); }
+}
+#appView #lessonPage :is(input, select)[data-answer-state]:disabled {
+    opacity: 1;
+    -webkit-text-fill-color: var(--answer-ink);
+}

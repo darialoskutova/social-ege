@@ -10800,7 +10800,7 @@
         }
     </style>
     <link rel="stylesheet" href="landing.css?v=20260925-full-header">
-    <link rel="stylesheet" href="cabinet.css?v=20261126-progress-info">
+    <link rel="stylesheet" href="cabinet.css?v=20261204-student-practice">
 </head>
 <body>
 
@@ -12058,13 +12058,13 @@
                             </div>
                             <div class="game-mode-grid">
                                 <button class="game-mode-card game-mode-card--speed" type="button" data-game-mode="speed">
-                                    <span class="game-mode-label">01 · на время</span><strong>Соединение на время</strong><small>Соедини 15 терминов с точными признаками</small><span class="game-mode-art"><img src="картинки/cursor.jpg" alt=""></span>
+                                    <span class="game-mode-label">01 · на время</span><strong>Соединение на время</strong><small>Собери пары на трёх досках с таймером или без</small><span class="game-mode-art"><img src="картинки/cursor.jpg" alt=""></span>
                                 </button>
                                 <button class="game-mode-card game-mode-card--terms" type="button" data-game-mode="terms">
                                     <span class="game-mode-label">02 · по темам</span><strong>Пропуски в конспекте</strong><small>Восстанови 15 фрагментов из разных тем</small><span class="game-mode-art"><img src="картинки/finger.jpg" alt=""></span>
                                 </button>
                                 <button class="game-mode-card game-mode-card--fact" type="button" data-game-mode="fact">
-                                    <span class="game-mode-label">03 · 15 утверждений</span><strong>Правда или ложь</strong><small>Реши, верно ли каждое сложное утверждение</small><span class="game-mode-art"><img src="картинки/meh.jpg" alt=""></span>
+                                    <span class="game-mode-label">03 · 15 утверждений</span><strong>Правда или ложь</strong><small>Проверь 15 утверждений или сыграй в блиц</small><span class="game-mode-art"><img src="картинки/meh.jpg" alt=""></span>
                                 </button>
                                 <button class="game-mode-card game-mode-card--state" type="button" data-game-mode="constitution">
                                     <span class="game-mode-label">04 · право</span><strong>Конституционный раунд</strong><small>Вставь пропуски в положения Конституции РФ</small><span class="game-mode-art"><img src="картинки/dragon.jpg" alt=""></span>
@@ -12079,7 +12079,7 @@
                                     <span class="game-mode-label">07 · точный ответ</span><strong>Термин-конструктор</strong><small>Вспомни понятие без вариантов ответа</small><span class="game-mode-art"><img src="картинки/chudak.jpg" alt=""></span>
                                 </button>
                                 <button class="game-mode-card game-mode-card--economy" type="button" data-game-mode="economyCase">
-                                    <span class="game-mode-label">08 · два шага</span><strong>Экономический детектив</strong><small>Определи явление и докажи вывод</small><span class="game-mode-art"><img src="картинки/roblox.jpg" alt=""></span>
+                                    <span class="game-mode-label">08 · два шага</span><strong>Экономический детектив</strong><small>Разбери ситуации или пройди турнир из трёх раундов</small><span class="game-mode-art"><img src="картинки/roblox.jpg" alt=""></span>
                                 </button>
                             </div>
                         </div>
@@ -12243,9 +12243,10 @@
                                 </header>
                                 <div class="game-progress-line"><span id="gameProgressBar"></span></div>
                                 <div class="game-question-meta"><span id="gameQuestionCount">Вопрос 1 из 8</span><span id="gameScore">0 баллов</span></div>
-                                <h2 id="gameQuestion">Текст вопроса</h2>
+                                <p class="game-stage-label" id="gameStageLabel" hidden></p>
+                                <h2 id="gameQuestion" tabindex="-1">Текст вопроса</h2>
                                 <div class="game-answers" id="gameAnswers"></div>
-                                <div class="game-feedback" id="gameFeedback" hidden></div>
+                                <div class="game-feedback" id="gameFeedback" role="status" hidden></div>
                                 <button class="button game-next" type="button" id="gameNextButton" hidden>Следующий вопрос</button>
                             </article>
                         </div>
@@ -12322,7 +12323,8 @@
     <script src="data/test-image-transcriptions.js?v=20260930-1"></script>
     <script src="data/practice-games.js?v=20260904-2"></script>
     <script src="data/thematic-mocks.js?v=20271009-1"></script>
-    <script src="frontend-state.js?v=20261125-progress"></script>
+    <script src="frontend-state.js?v=20261204-submission-steps"></script>
+    <script src="practice-rounds.js"></script>
     <script src="feedback-renderer.js?v=20261020-feedback-ui"></script>
     <script>
         const topics = window.EGE_COURSE_TOPICS || [];
@@ -12333,6 +12335,7 @@
         const toast = document.getElementById("toast");
         const testImageTranscriptions = window.EGE_TEST_IMAGE_TRANSCRIPTIONS?.questions || {};
         const frontendState = window.EGE_FRONTEND_STATE;
+        const practiceRounds = window.EGE_PRACTICE_ROUNDS;
         const feedbackRenderer = window.EGE_FEEDBACK_RENDERER;
         const testsByLesson = new Map();
         const topicSubjectLabels = {
@@ -12687,19 +12690,8 @@
         let currentTestReview = null;
         let toastTimer;
         let activeGameKey = null;
-        let activeGameQuestions = [];
-        let activeGameSectionIndex = 0;
-        let gameQuestionIndex = 0;
-        let gameScoreValue = 0;
-        let gameAnswered = false;
+        let gameRun = null;
         let gameTimerId = null;
-        let gameTimeLeft = 0;
-        let gameSequenceSelection = [];
-        let gameDualSelection = {};
-        let matchingSelectedTerm = null;
-        let matchingSelectedDefinition = null;
-        let matchingSolved = new Set();
-        let matchingMistakes = 0;
         let testDraftSaveTimer = null;
         let testDraftSavePromise = Promise.resolve();
         let currentOralQuestion = null;
@@ -12834,6 +12826,7 @@
 
         function showView(id) {
             const safeId = id === "appView" && !authenticatedUser ? "loginView" : id;
+            if (safeId !== "appView") stopGameTimer();
             views.forEach((view) => {
                 view.hidden = view.id !== safeId;
             });
@@ -12846,6 +12839,7 @@
             if (name === "admin" && !["teacher", "admin"].includes(authenticatedUser?.role)) {
                 name = "dashboard";
             }
+            if (name !== "practice") stopGameTimer();
             currentPage = name;
             const targetId = name + "Page";
             pages.forEach((page) => {
@@ -13026,301 +13020,360 @@
         }
 
         function openPracticeGame(gameKey) {
-            startPracticeGame(gameKey);
+            const game = practiceGames[gameKey];
+            const modes = practiceRounds.modes[gameKey];
+            if (!game) return;
+            activeGameKey = gameKey;
+            if (!modes) {
+                startPracticeGame(gameKey);
+                return;
+            }
+            document.getElementById("gameSectionsLabel").textContent = "Интерактивные игры";
+            document.getElementById("gameSectionsTitle").textContent = game.title;
+            document.getElementById("gameSectionsImage").src = game.image;
+            document.getElementById("gameSectionGrid").innerHTML = modes.map((mode) => `
+                <button class="game-section-card" type="button" data-game-section="${mode.id}">
+                    <strong>${escapeHtml(mode.label)}</strong><small>${escapeHtml(mode.description)}</small>
+                    <b aria-hidden="true">→</b>
+                </button>`).join("");
+            showPracticePanel("gameSectionsHub");
         }
 
-        function startPracticeGame(gameKey) {
+        function startPracticeGame(gameKey, mode = "standard") {
             const game = practiceGames[gameKey];
             if (!game) return;
             activeGameKey = gameKey;
-            activeGameSectionIndex = 0;
-            activeGameQuestions = game.questions || [];
-            gameQuestionIndex = 0;
-            gameScoreValue = 0;
-            gameAnswered = false;
-            gameSequenceSelection = [];
-            gameDualSelection = {};
-            matchingSelectedTerm = null;
-            matchingSelectedDefinition = null;
-            matchingSolved = new Set();
-            matchingMistakes = 0;
+            const round = practiceRounds.buildRun(practiceGames, gameKey, mode);
+            gameRun = {
+                ...round, mode, index: 0, answered: false, finished: false, score: 0, streak: 0, bestStreak: 0,
+                sequence: [], dual: {}, mistakes: [], board: 0, pair: {}, solved: new Set(), pairMistakes: 0,
+            };
             document.getElementById("gameModeLabel").textContent = game.label;
-            document.getElementById("gameTitle").textContent = game.title;
+            const roundTitles = { tournament: "Турнир по экономике", blitz: "Блиц: правда или ложь", relaxed: "Найдите пары" };
+            document.getElementById("gameTitle").textContent = roundTitles[mode] || game.title;
             document.getElementById("gameBackButton").textContent = game.returnView === "constitutionHub"
-                ? "← К разделу Конституции"
-                : "← К восьми играм";
+                ? "← К разделу Конституции" : practiceRounds.modes[gameKey] ? "← К выбору раунда" : "← К восьми играм";
             showPracticePanel("gameStage");
+            document.getElementById("gameTimer").hidden = !round.seconds;
             renderGameQuestion();
+            if (round.seconds) {
+                const run = gameRun;
+                const deadline = Date.now() + round.seconds * 1000;
+                const tick = () => {
+                    const seconds = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+                    document.getElementById("gameTimerValue").textContent = seconds;
+                    document.getElementById("gameTimer").style.setProperty("--timer-offset", `${(1 - seconds / run.seconds) * 138.23}`);
+                    if (!seconds && run === gameRun) renderGameFinish(true);
+                };
+                tick();
+                gameTimerId = setInterval(tick, 125);
+            }
         }
 
-        function shuffledEntries(values, offset = 0) {
-            if (values.length < 2) return [...values];
-            const shift = (offset * 4 + 3) % values.length;
-            return values.map((value, index) => ({ value, index }))
-                .slice(shift)
-                .concat(values.map((value, index) => ({ value, index })).slice(0, shift))
-                .reverse();
+        function renderGameStatus() {
+            const run = gameRun;
+            const matching = run.boards.length > 0;
+            const total = run.questions.length;
+            const played = matching ? run.solved.size : run.index + Number(run.answered);
+            const score = matching ? `Ошибки: ${run.pairMistakes}` : run.mode === "blitz"
+                ? `Верно: ${run.score} · Серия: ${run.streak}` : `Верно: ${run.score}`;
+            document.getElementById("gameQuestionCount").textContent = matching
+                ? `Доска ${run.board + 1} из ${run.boards.length} · Пар ${played} из ${total}`
+                : `Вопрос ${Math.min(run.index + 1, total)} из ${total}`;
+            document.getElementById("gameScore").textContent = score;
+            document.getElementById("gameProgressBar").style.width = `${Math.round(played / total * 100)}%`;
         }
 
         function renderMatchingGame() {
-            const game = practiceGames[activeGameKey];
-            const definitions = shuffledEntries(activeGameQuestions.map((pair) => pair.match), 2);
-            document.getElementById("gameQuestionCount").textContent = `${matchingSolved.size} из ${activeGameQuestions.length} пар`;
-            document.getElementById("gameScore").textContent = `Ошибки: ${matchingMistakes}`;
-            document.getElementById("gameProgressBar").style.width = `${Math.round((matchingSolved.size / activeGameQuestions.length) * 100)}%`;
-            document.getElementById("gameQuestion").textContent = "Сначала выберите термин, затем — его точное определение";
+            const board = gameRun.boards[gameRun.board];
+            const definitions = practiceRounds.shuffle(board.map(({ question }, index) => ({ index, value: question.match })));
+            document.getElementById("gameQuestion").textContent = "Найдите определение для каждого термина";
             document.getElementById("gameAnswers").innerHTML = `
                 <div class="matching-board">
-                    <div class="matching-column"><h3>Термины</h3>${activeGameQuestions.map((pair, index) => `
-                        <button class="matching-card" type="button" data-match-side="term" data-match-id="${index}">${escapeHtml(pair.term)}</button>
+                    <div class="matching-column"><h3>Термины</h3>${board.map(({ question }, index) => `
+                        <button class="matching-card" type="button" data-match-side="term" data-match-id="${index}" aria-pressed="false">${escapeHtml(question.term)}</button>
                     `).join("")}</div>
-                    <div class="matching-column"><h3>Признаки</h3>${definitions.map((entry) => `
-                        <button class="matching-card" type="button" data-match-side="definition" data-match-id="${entry.index}">${escapeHtml(entry.value)}</button>
+                    <div class="matching-column"><h3>Определения</h3>${definitions.map(({ value, index }) => `
+                        <button class="matching-card" type="button" data-match-side="definition" data-match-id="${index}" aria-pressed="false">${escapeHtml(value)}</button>
                     `).join("")}</div>
                 </div>`;
-            document.getElementById("gameFeedback").hidden = true;
-            document.getElementById("gameNextButton").hidden = true;
-            const timer = document.getElementById("gameTimer");
-            timer.hidden = false;
-            gameTimeLeft = game.seconds;
-            updateGameTimer();
-            gameTimerId = setInterval(() => {
-                gameTimeLeft -= 1;
-                updateGameTimer();
-                if (gameTimeLeft <= 0) {
-                    gameScoreValue = matchingSolved.size;
-                    renderGameFinish();
-                }
-            }, 1000);
-        }
-
-        function renderClozeTitle(value) {
-            return escapeHtml(value).replace("___", '<span class="game-blank">________</span>');
         }
 
         function renderGameQuestion() {
-            stopGameTimer();
-            const game = practiceGames[activeGameKey];
-            if (!game) return;
-            if (game.format === "matching") {
+            const run = gameRun;
+            const entry = run.questions[run.index];
+            const stage = document.getElementById("gameStageLabel");
+            stage.hidden = !run.stages.length;
+            stage.textContent = run.stages.length ? `Раунд ${entry.stage + 1} из ${run.stages.length} · ${run.stages[entry.stage]}` : "";
+            document.getElementById("gameFeedback").hidden = true;
+            document.getElementById("gameNextButton").hidden = true;
+            run.answered = false;
+            renderGameStatus();
+            if (run.boards.length) {
                 renderMatchingGame();
                 return;
             }
-            if (gameQuestionIndex >= activeGameQuestions.length) {
-                renderGameFinish();
-                return;
-            }
 
-            const question = activeGameQuestions[gameQuestionIndex];
-            const timer = document.getElementById("gameTimer");
-            const progress = Math.round((gameQuestionIndex / activeGameQuestions.length) * 100);
-            gameAnswered = false;
-            document.getElementById("gameQuestionCount").textContent = `Вопрос ${gameQuestionIndex + 1} из ${activeGameQuestions.length}`;
-            document.getElementById("gameScore").textContent = `${gameScoreValue} ${gameScoreValue === 1 ? "балл" : "баллов"}`;
-            document.getElementById("gameProgressBar").style.width = `${progress}%`;
-            document.getElementById("gameQuestion").innerHTML = ["cloze", "constitution"].includes(game.format)
-                ? renderClozeTitle(question.question)
+            const { question, format } = entry;
+            const prompt = document.getElementById("gameQuestion");
+            prompt.innerHTML = ["cloze", "constitution"].includes(format)
+                ? escapeHtml(question.question).replace("___", '<span class="game-blank" aria-label="пропуск">________</span>')
                 : escapeHtml(question.question);
-
-            if (game.format === "sequence") {
-                const pieces = shuffledEntries(question.sequence, gameQuestionIndex);
-                document.getElementById("gameAnswers").innerHTML = `
+            const answers = document.getElementById("gameAnswers");
+            if (format === "sequence") {
+                const pieces = practiceRounds.shuffle(question.sequence.map((value, index) => ({ value, index })));
+                answers.innerHTML = `
                     <div class="sequence-trail" id="gameSequenceTrail"><span>Нажимайте на карточки по порядку</span></div>
-                    <div class="sequence-pieces">${pieces.map((entry) => `
-                        <button class="game-answer sequence-piece" type="button" data-sequence-part="${entry.index}">${escapeHtml(entry.value)}</button>
+                    <div class="sequence-pieces">${pieces.map(({ index, value }) => `
+                        <button class="game-answer sequence-piece" type="button" data-sequence-part="${index}">${escapeHtml(value)}</button>
                     `).join("")}</div>
                     <button class="game-inline-reset" type="button" data-sequence-reset>Сбросить порядок</button>`;
-            } else if (game.format === "input") {
-                document.getElementById("gameAnswers").innerHTML = `
+            } else if (format === "input") {
+                answers.innerHTML = `
                     <div class="term-constructor">
                         <label for="gameTextAnswer">Точный термин</label>
                         <div><input id="gameTextAnswer" type="text" autocomplete="off" placeholder="Введите ответ"><button class="button button--small" type="button" data-check-game-text>Проверить</button></div>
                     </div>`;
-                requestAnimationFrame(() => document.getElementById("gameTextAnswer")?.focus());
-            } else if (game.format === "dual") {
-                gameDualSelection = {};
-                document.getElementById("gameAnswers").innerHTML = `
+            } else if (format === "dual") {
+                answers.innerHTML = `
                     <div class="dual-case">${question.groups.map((group, groupIndex) => `
                         <section class="dual-case-group"><h3>${escapeHtml(group.label)}</h3><div>${group.options.map((option, optionIndex) => `
-                            <button class="game-answer" type="button" data-dual-group="${groupIndex}" data-dual-option="${optionIndex}">${escapeHtml(option)}</button>
+                            <button class="game-answer" type="button" data-dual-group="${groupIndex}" data-dual-option="${optionIndex}" aria-pressed="false">${escapeHtml(option)}</button>
                         `).join("")}</div></section>
                     `).join("")}</div>
-                    <button class="button button--small dual-check" type="button" data-check-dual>Проверить две версии</button>`;
+                    <button class="button button--small dual-check" type="button" data-check-dual>Проверить оба ответа</button>`;
             } else {
-                document.getElementById("gameAnswers").innerHTML = question.options.map((option, index) => `
+                answers.innerHTML = question.options.map((option, index) => `
                     <button class="game-answer" type="button" data-game-answer="${index}">${escapeHtml(option)}</button>
                 `).join("");
             }
-            document.getElementById("gameFeedback").hidden = true;
-            document.getElementById("gameNextButton").hidden = true;
-            timer.hidden = !game.timed;
-
-            if (game.timed) {
-                gameTimeLeft = game.seconds;
-                updateGameTimer();
-                gameTimerId = setInterval(() => {
-                    gameTimeLeft -= 1;
-                    updateGameTimer();
-                    if (gameTimeLeft <= 0) finishGameQuestion(null, true);
-                }, 1000);
-            }
         }
 
-        function updateGameTimer() {
-            const game = practiceGames[activeGameKey];
-            if (!game || !game.timed) return;
-            const elapsed = game.seconds - gameTimeLeft;
-            document.getElementById("gameTimerValue").textContent = gameTimeLeft;
-            document.getElementById("gameTimer").style.setProperty("--timer-offset", `${(elapsed / game.seconds) * 138.23}`);
-        }
-
-        function finishGameQuestion(selectedIndex, timedOut = false) {
-            if (gameAnswered) return;
-            gameAnswered = true;
-            stopGameTimer();
-            const game = practiceGames[activeGameKey];
-            const question = activeGameQuestions[gameQuestionIndex];
-            const isCorrect = selectedIndex === question.correct;
-            if (isCorrect) gameScoreValue += 1;
-
-            document.querySelectorAll("#gameAnswers .game-answer").forEach((button, index) => {
-                button.disabled = true;
-                if (index === question.correct) button.classList.add("is-correct");
-                if (selectedIndex !== null && index === selectedIndex && !isCorrect) button.classList.add("is-wrong");
-            });
-
+        function setGameFeedback(text, state, expected = "") {
             const feedback = document.getElementById("gameFeedback");
+            feedback.textContent = text;
+            if (state) feedback.dataset.answerState = state;
+            else delete feedback.dataset.answerState;
+            if (expected) {
+                feedback.insertAdjacentHTML("beforeend", `<span class="game-answer-key" data-answer-state="correct">Правильный ответ: ${escapeHtml(expected)}</span>`);
+            }
             feedback.hidden = false;
-            feedback.textContent = `${timedOut ? "Время вышло. " : isCorrect ? "Верно. " : "Неверно. "}${question.explanation}`;
-            document.getElementById("gameScore").textContent = `${gameScoreValue} ${gameScoreValue === 1 ? "балл" : "баллов"}`;
-            const nextButton = document.getElementById("gameNextButton");
-            nextButton.textContent = gameQuestionIndex === activeGameQuestions.length - 1 ? "Показать результат" : "Следующий вопрос";
-            nextButton.hidden = false;
         }
 
-        function finishCustomGameQuestion(isCorrect, explanation) {
-            if (gameAnswered) return;
-            gameAnswered = true;
-            if (isCorrect) gameScoreValue += 1;
+        function finishGameQuestion(selectedIndex) {
+            const run = gameRun;
+            if (run.answered || run.finished) return;
+            const question = run.questions[run.index].question;
+            document.querySelectorAll("#gameAnswers [data-game-answer]").forEach((button) => {
+                const index = Number(button.dataset.gameAnswer);
+                if (index === question.correct) showAnswerState(button, "correct");
+                if (index === selectedIndex && index !== question.correct) showAnswerState(button, "wrong");
+            });
+            finishCustomGameQuestion(selectedIndex === question.correct);
+        }
+
+        function finishCustomGameQuestion(isCorrect) {
+            const run = gameRun;
+            if (run.answered || run.finished) return;
+            run.answered = true;
+            if (isCorrect) {
+                run.score += 1;
+                run.streak += 1;
+                run.bestStreak = Math.max(run.streak, run.bestStreak);
+            } else {
+                run.streak = 0;
+                run.mistakes.push(run.questions[run.index]);
+            }
             document.querySelectorAll("#gameAnswers button, #gameAnswers input").forEach((control) => {
                 control.disabled = true;
             });
-            const feedback = document.getElementById("gameFeedback");
-            feedback.hidden = false;
-            feedback.textContent = `${isCorrect ? "Верно. " : "Неверно. "}${explanation}`;
-            document.getElementById("gameScore").textContent = `${gameScoreValue} ${gameScoreValue === 1 ? "балл" : "баллов"}`;
-            const nextButton = document.getElementById("gameNextButton");
-            nextButton.textContent = gameQuestionIndex === activeGameQuestions.length - 1 ? "Показать результат" : "Следующий вопрос";
-            nextButton.hidden = false;
+            const entry = run.questions[run.index];
+            setGameFeedback(`${isCorrect ? "Верно." : "Неверно."} ${entry.question.explanation}`, isCorrect ? "correct" : "wrong",
+                isCorrect ? "" : practiceRounds.answerText(entry));
+            renderGameStatus();
+            const next = document.getElementById("gameNextButton");
+            const nextEntry = run.questions[run.index + 1];
+            next.textContent = !nextEntry ? "Показать результат"
+                : nextEntry.stage !== entry.stage ? "Следующий раунд" : "Следующий вопрос";
+            next.hidden = false;
+            next.focus({ preventScroll: true });
         }
 
         function handleSequencePart(partIndex, button) {
-            if (gameAnswered || gameSequenceSelection.includes(partIndex)) return;
-            gameSequenceSelection.push(partIndex);
+            const run = gameRun;
+            if (run.answered || run.finished || run.sequence.includes(partIndex)) return;
+            run.sequence.push(partIndex);
             button.classList.add("is-selected");
             button.disabled = true;
-            const question = activeGameQuestions[gameQuestionIndex];
-            document.getElementById("gameSequenceTrail").innerHTML = gameSequenceSelection
-                .map((index, order) => `<span><b>${order + 1}</b>${escapeHtml(question.sequence[index])}</span>`)
-                .join("");
-            if (gameSequenceSelection.length === question.sequence.length) {
-                const isCorrect = gameSequenceSelection.every((value, index) => value === index);
-                finishCustomGameQuestion(isCorrect, question.explanation);
-            }
+            const { sequence } = run.questions[run.index].question;
+            const complete = run.sequence.length === sequence.length;
+            document.getElementById("gameSequenceTrail").innerHTML = run.sequence.map((index, order) => {
+                const state = index === order ? "correct" : "wrong";
+                return `<span${complete ? ` data-answer-state="${state}"` : ""}><b>${order + 1}</b>${escapeHtml(sequence[index])}
+                    ${complete ? answerLabelMarkup(state, state === "correct" ? "На своём месте" : "Не на своём месте") : ""}</span>`;
+            }).join("");
+            if (complete) finishCustomGameQuestion(run.sequence.every((value, index) => value === index));
         }
 
         function checkTextGameAnswer() {
-            if (gameAnswered) return;
+            const run = gameRun;
+            if (run.answered || run.finished) return;
             const input = document.getElementById("gameTextAnswer");
-            const question = activeGameQuestions[gameQuestionIndex];
             const submitted = normalizeTestAnswer(input.value);
             if (!submitted) {
                 input.focus();
                 return;
             }
-            const isCorrect = question.answers.some((answer) => normalizeTestAnswer(answer) === submitted);
-            input.classList.add(isCorrect ? "is-correct" : "is-wrong");
-            finishCustomGameQuestion(isCorrect, `${question.explanation}${isCorrect ? "" : ` Правильный ответ: ${question.answers[0]}.`}`);
+            const { answers } = run.questions[run.index].question;
+            const isCorrect = answers.some((answer) => normalizeTestAnswer(answer) === submitted);
+            showAnswerState(input, isCorrect ? "correct" : "wrong");
+            finishCustomGameQuestion(isCorrect);
         }
 
         function checkDualGameAnswer() {
-            if (gameAnswered) return;
-            const question = activeGameQuestions[gameQuestionIndex];
-            if (Object.keys(gameDualSelection).length !== question.groups.length) {
-                document.getElementById("gameFeedback").textContent = "Сначала выберите по одному ответу в каждом блоке.";
-                document.getElementById("gameFeedback").hidden = false;
+            const run = gameRun;
+            if (run.answered || run.finished) return;
+            const { groups } = run.questions[run.index].question;
+            if (Object.keys(run.dual).length !== groups.length) {
+                setGameFeedback("Выберите по одному ответу в каждом блоке.");
                 return;
             }
-            const isCorrect = question.groups.every((group, index) => gameDualSelection[index] === group.correct);
-            question.groups.forEach((group, groupIndex) => {
+            groups.forEach((group, groupIndex) => {
                 document.querySelectorAll(`[data-dual-group="${groupIndex}"]`).forEach((button) => {
-                    const optionIndex = Number(button.dataset.dualOption);
-                    if (optionIndex === group.correct) button.classList.add("is-correct");
-                    if (optionIndex === gameDualSelection[groupIndex] && optionIndex !== group.correct) button.classList.add("is-wrong");
+                    const option = Number(button.dataset.dualOption);
+                    if (option === group.correct) showAnswerState(button, "correct");
+                    else if (option === run.dual[groupIndex]) showAnswerState(button, "wrong");
                 });
             });
-            finishCustomGameQuestion(isCorrect, question.explanation);
+            finishCustomGameQuestion(groups.every((group, index) => run.dual[index] === group.correct));
         }
 
         function handleMatchingCard(button) {
+            const run = gameRun;
+            if (run.finished || run.answered) return;
+            const board = run.boards[run.board];
             const side = button.dataset.matchSide;
             const id = Number(button.dataset.matchId);
-            if (matchingSolved.has(id)) return;
-            document.querySelectorAll(`[data-match-side="${side}"]`).forEach((card) => card.classList.remove("is-selected"));
-            button.classList.add("is-selected");
-            if (side === "term") matchingSelectedTerm = id;
-            else matchingSelectedDefinition = id;
-            if (matchingSelectedTerm === null || matchingSelectedDefinition === null) return;
+            const field = document.getElementById("gameAnswers");
+            field.querySelectorAll(".matching-card:not(:disabled)").forEach((card) => {
+                delete card.dataset.answerState;
+                card.querySelector(".answer-state-label")?.remove();
+                if (card.dataset.matchSide === side) {
+                    card.classList.toggle("is-selected", card === button);
+                    card.setAttribute("aria-pressed", String(card === button));
+                }
+            });
+            run.pair[side] = id;
+            if (run.pair.term === undefined || run.pair.definition === undefined) return;
 
-            const termCard = document.querySelector(`[data-match-side="term"][data-match-id="${matchingSelectedTerm}"]`);
-            const definitionCard = document.querySelector(`[data-match-side="definition"][data-match-id="${matchingSelectedDefinition}"]`);
-            if (matchingSelectedTerm === matchingSelectedDefinition) {
-                matchingSolved.add(matchingSelectedTerm);
-                termCard.classList.add("is-matched");
-                definitionCard.classList.add("is-matched");
-                termCard.disabled = true;
-                definitionCard.disabled = true;
-                document.getElementById("gameFeedback").textContent = "Пара собрана верно.";
+            const term = board[run.pair.term];
+            const termCard = field.querySelector(`[data-match-side="term"][data-match-id="${run.pair.term}"]`);
+            const definitionCard = field.querySelector(`[data-match-side="definition"][data-match-id="${run.pair.definition}"]`);
+            field.querySelectorAll(".matching-card.is-selected").forEach((card) => {
+                card.classList.remove("is-selected");
+                card.setAttribute("aria-pressed", "false");
+            });
+            if (run.pair.term === run.pair.definition) {
+                run.solved.add(term);
+                [termCard, definitionCard].forEach((card) => {
+                    showAnswerState(card, "correct", "Пара найдена");
+                    card.disabled = true;
+                });
+                setGameFeedback("Пара найдена.", "correct");
             } else {
-                matchingMistakes += 1;
-                termCard.classList.add("is-wrong");
-                definitionCard.classList.add("is-wrong");
-                document.getElementById("gameFeedback").textContent = "Эти карточки не образуют пару.";
-                setTimeout(() => {
-                    termCard?.classList.remove("is-wrong", "is-selected");
-                    definitionCard?.classList.remove("is-wrong", "is-selected");
-                }, 450);
+                run.pairMistakes += 1;
+                run.mistakes.push(term);
+                showAnswerState(termCard, "wrong", "Пара не совпала");
+                showAnswerState(definitionCard, "wrong", "Неверное определение");
+                const correctCard = field.querySelector(`[data-match-side="definition"][data-match-id="${run.pair.term}"]`);
+                showAnswerState(correctCard, "correct", "Верное определение");
+                setGameFeedback("Эти карточки не образуют пару.", "wrong", practiceRounds.answerText(term));
             }
-            document.getElementById("gameFeedback").hidden = false;
-            matchingSelectedTerm = null;
-            matchingSelectedDefinition = null;
-            document.getElementById("gameQuestionCount").textContent = `${matchingSolved.size} из ${activeGameQuestions.length} пар`;
-            document.getElementById("gameScore").textContent = `Ошибки: ${matchingMistakes}`;
-            document.getElementById("gameProgressBar").style.width = `${Math.round((matchingSolved.size / activeGameQuestions.length) * 100)}%`;
-            if (matchingSolved.size === activeGameQuestions.length) {
-                gameScoreValue = Math.max(0, activeGameQuestions.length - matchingMistakes);
-                setTimeout(renderGameFinish, 350);
-            }
+            run.pair = {};
+            renderGameStatus();
+            if (!board.every((entry) => run.solved.has(entry))) return;
+            run.answered = true;
+            const next = document.getElementById("gameNextButton");
+            next.textContent = run.board + 1 === run.boards.length ? "Показать результат" : "Следующая доска";
+            next.hidden = false;
+            next.focus({ preventScroll: true });
         }
 
-        function renderGameFinish() {
+        function advanceGame() {
+            const run = gameRun;
+            if (!run?.answered || run.finished) return;
+            if (run.boards.length) {
+                if (++run.board >= run.boards.length) renderGameFinish();
+                else renderGameQuestion();
+                return;
+            }
+            if (++run.index >= run.questions.length) {
+                renderGameFinish();
+                return;
+            }
+            run.sequence = [];
+            run.dual = {};
+            renderGameQuestion();
+            document.getElementById("gameQuestion").focus({ preventScroll: true });
+        }
+
+        function renderGameFinish(timedOut = false) {
+            const run = gameRun;
+            if (run.finished) return;
+            run.finished = true;
             stopGameTimer();
-            const game = practiceGames[activeGameKey];
-            const percent = Math.round((gameScoreValue / activeGameQuestions.length) * 100);
+            const matching = run.boards.length > 0;
+            const correct = matching ? run.solved.size : run.score;
+            const answered = matching ? correct : Math.min(run.index + Number(run.answered), run.questions.length);
+            const total = run.questions.length;
+            const mistakes = matching ? run.pairMistakes : answered - correct;
+            const pending = matching ? run.questions.filter((entry) => !run.solved.has(entry)) : run.questions.slice(answered);
+            const review = [...new Set([...run.mistakes, ...pending])];
+            const wrong = new Set(run.mistakes);
+            const topicTitles = new Set(review.map((entry) => topics.find((topic) => Number(topic.lesson) === entry.topicNumber)?.title).filter(Boolean));
+            const score = matching && !timedOut ? Math.max(0, correct - mistakes) : correct;
+            const percent = Math.round(correct / total * 100);
+            const gameTitle = document.getElementById("gameQuestion");
             document.getElementById("gameTimer").hidden = true;
-            document.getElementById("gameProgressBar").style.width = "100%";
-            document.getElementById("gameQuestionCount").textContent = "Игра завершена";
-            document.getElementById("gameScore").textContent = `${gameScoreValue} из ${activeGameQuestions.length}`;
-            document.getElementById("gameQuestion").textContent = "Результат";
+            document.getElementById("gameStageLabel").hidden = true;
+            document.getElementById("gameProgressBar").style.width = `${Math.round(answered / total * 100)}%`;
+            document.getElementById("gameQuestionCount").textContent = timedOut ? "Время вышло" : "Игра завершена";
+            document.getElementById("gameScore").textContent = `${correct} из ${total}`;
+            gameTitle.textContent = "Результат";
             document.getElementById("gameFeedback").hidden = true;
             document.getElementById("gameNextButton").hidden = true;
+
+            const storageKey = authenticatedUser?.id ? `ege-practice-result:${authenticatedUser.id}:${activeGameKey}:${run.mode}` : "";
+            let previous = null;
+            if (storageKey) {
+                try {
+                    previous = JSON.parse(localStorage.getItem(storageKey));
+                    localStorage.setItem(storageKey, JSON.stringify({ correct, total }));
+                } catch {
+                    // The round still works when browser storage is unavailable.
+                }
+            }
+            const previousResult = Number.isInteger(previous?.correct) && Number.isInteger(previous?.total)
+                ? `<p class="game-previous-score">Прошлый раунд в этом браузере: ${previous.correct} из ${previous.total}</p>` : "";
             document.getElementById("gameAnswers").innerHTML = `
                 <div class="game-finish">
                     <div class="game-finish-mark">${percent}%</div>
-                    <h2>${gameScoreValue} из ${activeGameQuestions.length}</h2>
-                    <p>${percent >= 80 ? "Отличный результат." : percent >= 50 ? "Хорошая база — можно пройти ещё раз." : "Повтори материал и попробуй ещё раз."}</p>
-                    <button class="button button--small" type="button" data-restart-game>Пройти ещё раз</button>
-                </div>`;
+                    <div><h2>${matching ? "Пар найдено" : "Верных ответов"}: ${correct} из ${total}</h2>
+                    <p>Ошибок: ${mistakes}${pending.length ? ` · Без ответа: ${pending.length}` : ""}
+                        ${matching ? ` · Баллы: ${score}` : ""}
+                        ${run.mode === "blitz" ? ` · Лучшая серия: ${run.bestStreak}` : ""}</p>
+                    ${previousResult}
+                    <button class="button button--small" type="button" data-restart-game>Сыграть ещё раз</button></div>
+                </div>
+                ${review.length ? `<section class="game-review-summary">
+                    ${topicTitles.size ? `<h3>Темы для повторения</h3><ul class="game-review-topics">${[...topicTitles].map((title) => `<li>${escapeHtml(title)}</li>`).join("")}</ul>` : ""}
+                    <details><summary>Разобрать ответы · ${review.length}</summary><ol>${review.map((entry) => `<li>
+                        <strong>${escapeHtml(entry.question.question || entry.question.term)}</strong>
+                        <span>${wrong.has(entry) ? "Была ошибка" : "Без ответа"}</span>
+                        <div data-answer-state="correct">${escapeHtml(practiceRounds.answerText(entry))}</div>
+                    </li>`).join("")}</ol></details>
+                </section>` : ""}`;
+            gameTitle.focus({ preventScroll: true });
         }
 
         function showToast(message) {
@@ -13374,7 +13427,7 @@
                         <span>
                             <h3>${escapeHtml(topic.title)}</h3>
                         </span>
-                        <span class="topic-row-status ${state.completed === 2 ? "is-complete" : ""}">${state.completed === 2 ? "Тема завершена" : `${state.completed} / 2`}</span>
+                        <span class="topic-row-status" data-topic-steps="${state.completed}">${state.completed} из 2</span>
                         <span class="topic-row-arrow" aria-hidden="true">→</span>
                     </button>
                 `;
@@ -13530,10 +13583,54 @@
                 : normalized;
         }
 
+        function answerLabelMarkup(state, label) {
+            return `<small class="answer-state-label"><span aria-hidden="true">${state === "correct" ? "✓" : "×"}</span> ${escapeHtml(label)}</small>`;
+        }
+
+        function showAnswerState(element, state, label = state === "correct" ? "Верный ответ" : "Неверный ответ") {
+            element.dataset.answerState = state;
+            if (element.matches("input, select")) return;
+            element.querySelector(".answer-state-label")?.remove();
+            element.insertAdjacentHTML("beforeend", answerLabelMarkup(state, label));
+        }
+
+        function clearAnswerStates(container) {
+            container.querySelectorAll("[data-answer-state]").forEach((element) => delete element.dataset.answerState);
+            container.querySelectorAll(".answer-state-label").forEach((element) => element.remove());
+        }
+
+        function renderChoiceStates(container, optionSelector, accepted, controlSelector = "input") {
+            container.querySelectorAll(optionSelector).forEach((option) => {
+                const control = option.querySelector(controlSelector);
+                const key = normalizeTestAnswer(control.value);
+                if (accepted.includes(key)) {
+                    showAnswerState(option, "correct", control.checked ? "Выбрано верно" : "Верный вариант");
+                } else if (control.checked) {
+                    showAnswerState(option, "wrong", "Выбрано неверно");
+                }
+            });
+        }
+
+        function reviewSelectChoices(select, accepted) {
+            const options = [...select.options].filter((option) => option.value);
+            const marked = options.flatMap((option) => {
+                const correct = accepted.includes(normalizeTestAnswer(option.value));
+                if (!option.selected && !correct) return [];
+                const state = correct ? "correct" : "wrong";
+                const label = correct ? (option.selected ? "Выбрано верно" : "Верный вариант") : "Выбрано неверно";
+                return [`<li data-answer-state="${state}"><span>${escapeHtml(option.textContent)}</span>${answerLabelMarkup(state, label)}</li>`];
+            });
+            if (marked.length) {
+                select.insertAdjacentHTML("afterend", `<ul class="answer-option-review">${marked.join("")}</ul>`);
+            }
+        }
+
         function clearTestReview(form, shouldReset = true) {
             currentTestReview = null;
             if (shouldReset) form.reset();
             form.dataset.reviewed = "false";
+            clearAnswerStates(form);
+            form.querySelectorAll(".answer-option-review").forEach((list) => list.remove());
             form.querySelectorAll("input, select").forEach((control) => {
                 control.disabled = false;
                 control.classList.remove("is-correct", "is-wrong");
@@ -13574,22 +13671,19 @@
                 if (!article) return;
                 const accepted = review.acceptedAnswers.map(normalizeTestAnswer);
 
-                article.querySelectorAll(".test-answer-option").forEach((option) => {
-                    const input = option.querySelector("input");
-                    const isAccepted = accepted.includes(normalizeTestAnswer(input.value));
-                    if (isAccepted) option.classList.add("is-correct-answer");
-                    if (input.checked && !isAccepted) option.classList.add("is-selected-wrong");
-                });
-
+                renderChoiceStates(article, ".test-answer-option", accepted);
                 article.querySelectorAll(".test-text-answer, .test-select-answer").forEach((control) => {
-                    control.classList.add(review.isCorrect ? "is-correct" : "is-wrong");
+                    const state = review.isCorrect ? "correct" : "wrong";
+                    control.classList.add(state === "correct" ? "is-correct" : "is-wrong");
+                    showAnswerState(control, state);
+                    if (control.matches("select")) reviewSelectChoices(control, accepted);
                 });
 
-                const answerText = review.acceptedAnswers.join(review.acceptedAnswers.length > 1 ? "; " : "");
+                const answerText = review.acceptedAnswers.join("; ");
                 article.insertAdjacentHTML("beforeend", `
-                    <div class="test-answer-review ${review.isCorrect ? "is-correct" : "is-wrong"}">
+                    <div class="test-answer-review" data-answer-state="${review.isCorrect ? "correct" : "wrong"}">
                         <strong>${review.isCorrect ? "Верно" : "Неверно"}</strong>
-                        ${review.isCorrect ? "" : `<div><span class="test-correct-answer">Правильный ответ: ${escapeHtml(answerText)}</span></div>`}
+                        ${review.isCorrect || !answerText ? "" : `<div><span class="test-correct-answer" data-answer-state="correct">Правильный ответ: ${escapeHtml(answerText)}</span></div>`}
                     </div>`);
             });
 
@@ -13638,6 +13732,12 @@
             corrections.hidden = false;
         }
 
+        function clearCorrectionFeedback(card) {
+            clearAnswerStates(card);
+            card.classList.remove("is-corrected", "is-still-wrong");
+            card.querySelectorAll(".answer-option-review, .correction-answer-key").forEach((element) => element.remove());
+        }
+
         function checkTestCorrections() {
             if (!currentTest || !currentTestReview) return;
             const correctionFormData = new FormData(document.getElementById("authorTestForm"));
@@ -13658,9 +13758,19 @@
                 const isCorrect = comparison === "set"
                     ? submitted.length === accepted.length && submitted.every((value, index) => value === accepted[index])
                     : submitted.some((value) => accepted.includes(value));
+                clearCorrectionFeedback(card);
+                renderChoiceStates(card, ".test-correction-option", (answerReview.acceptedAnswers || []).map(normalizeTestAnswer));
+                card.querySelectorAll("select, input[type='text']").forEach((control) => {
+                    showAnswerState(control, isCorrect ? "correct" : "wrong");
+                    if (control.matches("select")) reviewSelectChoices(control, (answerReview.acceptedAnswers || []).map(normalizeTestAnswer));
+                });
+                const correctionResult = card.querySelector(".test-correction-result");
+                if (!isCorrect && (answerReview.acceptedAnswers || []).length) {
+                    correctionResult.insertAdjacentHTML("afterend", `<div class="correction-answer-key test-correct-answer" data-answer-state="correct">Правильный ответ: ${escapeHtml(answerReview.acceptedAnswers.join("; "))}</div>`);
+                }
+                showAnswerState(correctionResult, isCorrect ? "correct" : "wrong", isCorrect ? "Исправлено" : "Пока неверно");
                 card.classList.toggle("is-corrected", isCorrect);
                 card.classList.toggle("is-still-wrong", !isCorrect);
-                card.querySelector(".test-correction-result").textContent = isCorrect ? "Исправлено" : "Пока неверно";
                 if (isCorrect) correctedCount += 1;
             });
 
@@ -13712,7 +13822,9 @@
             `).join("");
             form.hidden = false;
             unavailable.hidden = true;
-            form.querySelector('button[type="submit"]').textContent = "Отправить тест";
+            const submitButton = form.querySelector('button[type="submit"]');
+            submitButton.disabled = false;
+            submitButton.textContent = "Отправить тест";
             const testState = frontendState.selectTestState(test.id, learningState.testDrafts, learningState.testAttempts);
             if (testState.kind === "draft") {
                 const restoredAnswers = restoreTestDraft(test, form);
@@ -13832,14 +13944,27 @@
             return testsByLesson.get(testLesson) || null;
         }
 
+        function reflectTopicSubmission(topic, progress, submission) {
+            if (progress) {
+                learningState.progress[topic.id] = frontendState.mergeTopicSubmissionProgress(learningState.progress[topic.id], progress);
+            }
+            if (submission) {
+                learningState.works = learningState.works.filter((work) => work.topicId !== topic.id);
+                learningState.works.unshift({ ...submission, topicTitle: topic.title });
+                renderStudentWorks();
+            }
+            renderTopicProgress();
+            renderTopics(currentSubject);
+            renderDashboardProgress();
+            if (currentPage === "progress") renderProgressHub();
+        }
+
         function getTopicProgress(topic) {
             const test = getTopicTest(topic);
             const progress = learningState.progress[topic.id] || {};
-            const testSubmitted = Boolean(test && progress.testCompletedAt);
-            const homeworkSubmitted = Boolean(progress.homeworkSubmittedAt);
+            const { testSubmitted, homeworkSubmitted, completed } = frontendState.topicSubmissionSteps(progress);
             const scored = learningState.progressHub.overview?.topicProgress?.find((item) => item.topicId === topic.id);
             const homeworkScorePercent = scored?.homeworkScorePercent ?? null;
-            const progressPercent = scored?.progressPercent ?? (testSubmitted ? 50 : 0);
 
             return {
                 test,
@@ -13849,8 +13974,7 @@
                 homeworkStatus: scored?.homeworkStatus || null,
                 homeworkRevision: scored?.homeworkRevision ?? null,
                 homeworkScoredRevision: scored?.homeworkScoredRevision ?? null,
-                progressPercent,
-                completed: progressPercent === 100 ? 2 : progressPercent > 0 ? 1 : 0
+                completed
             };
         }
 
@@ -14060,7 +14184,7 @@
                 }
             ];
             const mood = moodByProgress[state.completed];
-            document.getElementById("topicProgressValue").textContent = `${state.progressPercent.toLocaleString("ru-RU")}%`;
+            document.getElementById("topicProgressValue").textContent = `${state.completed} из 2`;
             document.getElementById("topicProgressMessage").textContent = mood.message;
             document.getElementById("topicProgressMoodImage").src = mood.src;
             document.getElementById("topicProgressMoodImage").alt = mood.alt;
@@ -14640,15 +14764,15 @@
             const options = question?.options || [];
             const chosen = submitted.map(normalizeTestAnswer);
             const acceptedValues = accepted.map(normalizeTestAnswer);
-            const setOptions = question?.type === "checkbox" && mistake.comparison === "set"
-                && acceptedValues.length && acceptedValues.every((value) => options.some((option) => normalizeTestAnswer(option) === value));
+            const reviewOptions = acceptedValues.length && acceptedValues.every((value) => options.some((option) => normalizeTestAnswer(option) === value));
             const optionList = options.length ? `<ol class="ph-answer-options">${options.map((option) => {
                 const value = normalizeTestAnswer(option);
                 const selected = chosen.includes(value);
                 const correct = acceptedValues.includes(value);
-                const state = setOptions && (selected || correct) ? (correct ? (selected ? "correct" : "missed") : "wrong") : "";
+                const state = reviewOptions && (selected || correct) ? (correct ? (selected ? "correct" : "missed") : "wrong") : "";
                 const label = { correct: "Выбрано верно", missed: "Верный, пропущен", wrong: "Выбрано неверно" }[state];
-                return `<li${state ? ` class="is-${state}"` : ""}><span>${escapeHtml(option)}</span>${label ? `<small>${label}</small>` : ""}</li>`;
+                const appearance = state === "wrong" ? "wrong" : "correct";
+                return `<li${state ? ` data-answer-state="${appearance}"` : ""}><span>${escapeHtml(option)}</span>${label ? answerLabelMarkup(appearance, label) : ""}</li>`;
             }).join("")}</ol>` : "";
             const fallbackLabel = row?.title || "Задание из попытки";
             const heading = question ? testQuestionHeadingMarkup(question)
@@ -14658,8 +14782,8 @@
             return `<article class="ph-journal-question">${heading}
                 ${question ? renderQuestionImage(question, { useTranscription: version === 1, showMissing: false }) : ""}
                 ${optionList}
-                <dl><div><dt>Твой ответ</dt><dd>${submitted.length ? escapeHtml(submitted.join("; ")) : "Нет ответа"}</dd></div>
-                ${accepted.length ? `<div><dt>Правильный ответ</dt><dd>${escapeHtml(accepted.join("; "))}</dd></div>` : ""}</dl>
+                <dl><div data-answer-state="wrong"><dt>Твой ответ</dt><dd>${submitted.length ? escapeHtml(submitted.join("; ")) : "Нет ответа"}</dd></div>
+                ${accepted.length ? `<div data-answer-state="correct"><dt>Правильный ответ</dt><dd>${escapeHtml(accepted.join("; "))}</dd></div>` : ""}</dl>
                 ${meta || statusAction ? `<footer>${meta}${statusAction}</footer>` : ""}
             </article>`;
         }
@@ -14948,8 +15072,14 @@
             const [testsPayload, progressPayload, attemptsPayload, draftsPayload, homeworkPayload, mockPayload, messagesPayload, studyPlanPayload, materialsPayload, unreadPayload, progressHubPayload] = payloads;
             testsByLesson.clear();
             (testsPayload.tests || []).forEach((test) => testsByLesson.set(Number(test.lesson), test));
+            const ownerId = authenticatedUser?.id;
+            const progress = learningState.ownerId === ownerId ? { ...learningState.progress } : {};
+            (progressPayload.progress || []).forEach((item) => {
+                progress[item.topicId] = frontendState.mergeTopicSubmissionProgress(progress[item.topicId], item);
+            });
             learningState = {
-                progress: Object.fromEntries((progressPayload.progress || []).map((item) => [item.topicId, item])),
+                ownerId,
+                progress,
                 testAttempts: attemptsPayload.attempts || [],
                 testDrafts: Object.fromEntries((draftsPayload.drafts || []).map((item) => [item.testId, item])),
                 works: (homeworkPayload.submissions || []).map((item) => ({
@@ -14986,6 +15116,7 @@
         }
 
         async function fetchLearningData() {
+            const userId = authenticatedUser?.id;
             const payloads = await Promise.all([
                 learningRequest("/tests"),
                 learningRequest("/progress"),
@@ -14999,7 +15130,7 @@
                 learningRequest("/conversations/unread").catch(() => ({ conversations: [], unreadCount: 0 })),
                 learningRequest("/progress-hub")
             ]);
-            applyLearningPayloads(payloads);
+            if (authenticatedUser?.id === userId) applyLearningPayloads(payloads);
         }
 
         function legacyTopicForTest(testId) {
@@ -15458,7 +15589,7 @@
 
             const gameSectionButton = event.target.closest("[data-game-section]");
             if (gameSectionButton) {
-                startPracticeGame(activeGameKey, Number(gameSectionButton.dataset.gameSection));
+                startPracticeGame(activeGameKey, gameSectionButton.dataset.gameSection);
                 return;
             }
 
@@ -15476,7 +15607,7 @@
 
             const sequenceReset = event.target.closest("[data-sequence-reset]");
             if (sequenceReset) {
-                gameSequenceSelection = [];
+                gameRun.sequence = [];
                 renderGameQuestion();
                 return;
             }
@@ -15490,9 +15621,11 @@
             const dualOption = event.target.closest("[data-dual-group]");
             if (dualOption) {
                 const groupIndex = Number(dualOption.dataset.dualGroup);
-                gameDualSelection[groupIndex] = Number(dualOption.dataset.dualOption);
-                document.querySelectorAll(`[data-dual-group="${groupIndex}"]`).forEach((button) => button.classList.remove("is-selected"));
-                dualOption.classList.add("is-selected");
+                gameRun.dual[groupIndex] = Number(dualOption.dataset.dualOption);
+                document.querySelectorAll(`[data-dual-group="${groupIndex}"]`).forEach((button) => {
+                    button.classList.toggle("is-selected", button === dualOption);
+                    button.setAttribute("aria-pressed", String(button === dualOption));
+                });
                 return;
             }
 
@@ -15510,14 +15643,15 @@
 
             const restartGameButton = event.target.closest("[data-restart-game]");
             if (restartGameButton) {
-                startPracticeGame(activeGameKey);
+                startPracticeGame(activeGameKey, gameRun.mode);
                 return;
             }
 
             const gameBackButton = event.target.closest("#gameBackButton");
             if (gameBackButton) {
                 const game = practiceGames[activeGameKey];
-                showPracticePanel(game ? game.returnView : "gamesHub");
+                if (practiceRounds.modes[activeGameKey]) openPracticeGame(activeGameKey);
+                else showPracticePanel(game?.returnView || "gamesHub");
                 return;
             }
 
@@ -15778,12 +15912,7 @@
             document.body.classList.toggle("menu-open");
         });
 
-        document.getElementById("gameNextButton").addEventListener("click", () => {
-            gameQuestionIndex += 1;
-            gameSequenceSelection = [];
-            gameDualSelection = {};
-            renderGameQuestion();
-        });
+        document.getElementById("gameNextButton").addEventListener("click", advanceGame);
 
         document.addEventListener("keydown", (event) => {
             if (event.key === "Enter" && event.target.id === "gameTextAnswer") {
@@ -15888,6 +16017,12 @@
 
         document.getElementById("authorTestForm").addEventListener("input", (event) => {
             if (!event.target.matches("input, select")) return;
+            const correction = event.target.closest("[data-correction-question-id]");
+            if (correction) {
+                clearCorrectionFeedback(correction);
+                document.getElementById("testCorrectionStatus").textContent = "";
+                return;
+            }
             clearTimeout(testDraftSaveTimer);
             testDraftSaveTimer = setTimeout(saveCurrentTestDraft, 220);
         });
@@ -15911,7 +16046,12 @@
                 return;
             }
 
+            const topic = currentTopic;
+            const test = currentTest;
+            const userId = authenticatedUser?.id;
+            const isDisplayedTest = () => currentTopic === topic && currentTest === test;
             const submitButton = event.currentTarget.querySelector('button[type="submit"]');
+            if (submitButton.disabled) return;
             clearTimeout(testDraftSaveTimer);
             submitButton.disabled = true;
             submitButton.textContent = "Проверяем…";
@@ -15926,21 +16066,25 @@
                 if (!value.trim()) continue;
                 (submittedAnswers[name] ||= []).push(value);
             }
+            if (authenticatedUser?.id !== userId) return;
+            let attempt;
             try {
                 const payload = await learningRequest("/test-attempts", {
                     method: "POST",
                     body: {
-                        topicId: currentTopic.id,
-                        testId: currentTest.id,
+                        topicId: topic.id,
+                        testId: test.id,
                         submittedAnswers
                     }
                 });
+                if (authenticatedUser?.id !== userId) return;
                 result = payload.result;
-                learningState.testAttempts.unshift(payload.attempt);
-                learningState.progress[currentTopic.id] = payload.progress;
-                clearCurrentTestDraft(currentTest);
-                showTestConversationPrompt(payload.attempt);
+                attempt = payload.attempt;
+                learningState.testAttempts.unshift(attempt);
+                clearCurrentTestDraft(test);
+                reflectTopicSubmission(topic, payload.progress);
             } catch {
+                if (authenticatedUser?.id !== userId || !isDisplayedTest()) return;
                 submitButton.disabled = false;
                 submitButton.textContent = "Отправить тест";
                 document.getElementById("testAnswerStatus").textContent = "Не удалось сохранить результат. Ответы остались на странице — попробуй отправить ещё раз.";
@@ -15948,6 +16092,9 @@
                 return;
             }
 
+            void refreshProgressHub().catch(() => {});
+            if (!isDisplayedTest()) return;
+            showTestConversationPrompt(attempt);
             if (result) {
                 document.getElementById("testResultPoints").textContent = `${result.earnedPoints} / ${result.totalPoints}`;
                 document.getElementById("testResultPercent").textContent = `${result.percent}%`;
@@ -15967,11 +16114,6 @@
 
             submitButton.disabled = false;
             submitButton.textContent = result ? "Пройти ещё раз" : "Отправить ещё раз";
-            renderProgressHub();
-            void refreshProgressHub().catch(() => {});
-            renderTopicProgress();
-            renderTopics(currentSubject);
-            renderDashboardProgress();
             showToast(result
                 ? `Тест проверен: ${result.earnedPoints} из ${result.totalPoints} баллов.`
                 : "Тест отправлен и отмечен в прогрессе темы.");
@@ -15980,6 +16122,9 @@
         document.getElementById("uploadForm").addEventListener("submit", async (event) => {
             event.preventDefault();
             const form = event.currentTarget;
+            const topic = currentTopic;
+            const userId = authenticatedUser?.id;
+            const comment = document.getElementById("studentComment").value.trim();
             const files = [...document.getElementById("answerFile").files];
             if (!files.length) {
                 showToast("Сначала выбери файлы с выполненной работой.");
@@ -16010,6 +16155,7 @@
             let progress = null;
             try {
                 for (const [index, file] of files.entries()) {
+                    if (authenticatedUser?.id !== userId) return;
                     submitButton.textContent = `Загружаем ${index + 1} из ${files.length}…`;
                     const firstFile = index === 0;
                     const endpoint = firstFile
@@ -16021,8 +16167,8 @@
                         "x-file-name": encodeURIComponent(file.name)
                     };
                     if (firstFile) {
-                        headers["x-topic-id"] = encodeURIComponent(currentTopic.id);
-                        headers["x-student-comment"] = encodeURIComponent(document.getElementById("studentComment").value.trim());
+                        headers["x-topic-id"] = encodeURIComponent(topic.id);
+                        headers["x-student-comment"] = encodeURIComponent(comment);
                     } else {
                         headers["x-file-revision"] = String(latestSubmission.fileRevision);
                     }
@@ -16034,33 +16180,27 @@
                     });
                     const payload = await response.json().catch(() => ({}));
                     if (!response.ok) throw new Error(payload.error?.message || `Не удалось загрузить файл «${file.name}»`);
+                    if (authenticatedUser?.id !== userId) return;
                     latestSubmission = payload.submission;
                     if (payload.progress) progress = payload.progress;
                     uploadedCount += 1;
                 }
-                learningState.works = learningState.works.filter((work) => work.topicId !== currentTopic.id);
-                learningState.works.unshift({ ...latestSubmission, topicTitle: currentTopic.title });
-                if (progress) learningState.progress[currentTopic.id] = progress;
-                form.reset();
-                document.getElementById("fileLabel").textContent = "Выбрать файлы с выполненной работой";
-                document.getElementById("answerFileList").replaceChildren();
-                document.getElementById("answerFileList").hidden = true;
-                renderTopicProgress();
-                renderTopics(currentSubject);
-                renderDashboardProgress();
-                renderStudentWorks();
+                reflectTopicSubmission(topic, progress, latestSubmission);
+                void refreshProgressHub().catch(() => {});
+                if (currentTopic === topic) {
+                    form.reset();
+                    document.getElementById("fileLabel").textContent = "Выбрать файлы с выполненной работой";
+                    document.getElementById("answerFileList").replaceChildren();
+                    document.getElementById("answerFileList").hidden = true;
+                }
                 showToast(files.length === 1
                     ? "ДЗ отправлено преподавателю."
                     : `Все файлы отправлены преподавателю: ${files.length}.`);
             } catch (error) {
+                if (authenticatedUser?.id !== userId) return;
                 if (latestSubmission) {
-                    learningState.works = learningState.works.filter((work) => work.topicId !== currentTopic.id);
-                    learningState.works.unshift({ ...latestSubmission, topicTitle: currentTopic.title });
-                    if (progress) learningState.progress[currentTopic.id] = progress;
-                    renderTopicProgress();
-                    renderTopics(currentSubject);
-                    renderDashboardProgress();
-                    renderStudentWorks();
+                    reflectTopicSubmission(topic, progress, latestSubmission);
+                    void refreshProgressHub().catch(() => {});
                 }
                 showToast(uploadedCount
                     ? `Загружено ${uploadedCount} из ${files.length}. ${error.message || "Проверь соединение и повтори отправку."}`

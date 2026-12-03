@@ -156,6 +156,22 @@
       || Number(left.topic.lesson) - Number(right.topic.lesson));
   }
 
+  function topicSubmissionSteps(progress = {}) {
+    const testSubmitted = Boolean(progress.testCompletedAt);
+    const homeworkSubmitted = Boolean(progress.homeworkSubmittedAt);
+    return { testSubmitted, homeworkSubmitted, completed: Number(testSubmitted) + Number(homeworkSubmitted) };
+  }
+
+  function mergeTopicSubmissionProgress(previous, incoming) {
+    // Concurrent submissions can return in reverse order. Submission timestamps are sticky on the server.
+    return {
+      ...previous,
+      ...incoming,
+      testCompletedAt: previous?.testCompletedAt || incoming.testCompletedAt,
+      homeworkSubmittedAt: previous?.homeworkSubmittedAt || incoming.homeworkSubmittedAt,
+    };
+  }
+
   function buildTeacherChecklist(topics, { progress = [], completedLessonTopics = [] } = {}) {
     const byTopic = new Map(progress.map((entry) => [entry.topicId, entry]));
     const lessons = new Set(completedLessonTopics);
@@ -181,9 +197,11 @@
     buildTopicResults,
     hashForRoute,
     latestMistakes,
+    mergeTopicSubmissionProgress,
     rankTopicsForReview,
     routeFromHash,
     selectTestState,
     startupViewFor,
+    topicSubmissionSteps,
   };
 }));

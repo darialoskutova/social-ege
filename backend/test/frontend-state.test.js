@@ -168,3 +168,18 @@ test("O/P: retry intent does not mutate or remove previous attempt history", () 
   assert.equal(JSON.stringify(attempts), before);
   assert.equal(attempts.length, 2);
 });
+
+test("topic steps count persisted submissions regardless of points, grade, or review status", () => {
+  const timestamp = "2026-12-04T12:00:00Z";
+  assert.equal(state.topicSubmissionSteps().completed, 0);
+  const testOnly = { topicId: "soc1", testCompletedAt: timestamp, homeworkSubmittedAt: null };
+  const homeworkOnly = { topicId: "soc1", homeworkSubmittedAt: timestamp, testCompletedAt: null };
+  assert.deepEqual(state.topicSubmissionSteps(testOnly), { completed: 1, testSubmitted: true, homeworkSubmitted: false });
+  assert.deepEqual(state.topicSubmissionSteps(homeworkOnly), { completed: 1, testSubmitted: false, homeworkSubmitted: true });
+  for (const [first, last] of [[testOnly, homeworkOnly], [homeworkOnly, testOnly]]) {
+    const merged = state.mergeTopicSubmissionProgress(first, last);
+    const reloaded = { ...merged, homeworkStatus: "submitted", homeworkScorePercent: null, progressPercent: 50 };
+    assert.deepEqual(state.topicSubmissionSteps(reloaded), { completed: 2, testSubmitted: true, homeworkSubmitted: true });
+  }
+  assert.equal(state.topicSubmissionSteps({ ...homeworkOnly, homeworkScorePercent: 100 }).completed, 1);
+});
