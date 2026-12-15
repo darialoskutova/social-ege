@@ -14,6 +14,10 @@ const { readUploadConfig } = require("./learning/file-storage");
 const { HttpError } = require("./lib/http-error");
 const { readMaterialConfig } = require("./materials/service");
 const { readConversationAttachmentConfig } = require("./conversations/attachments");
+const { readTelegramConfig } = require("./notifications/config");
+const { configureNotifications } = require("./notifications/outbox");
+const { createTelegramRouter } = require("./notifications/router");
+const { startTelegramWorker } = require("./notifications/telegram-worker");
 
 require("dotenv").config({
   path: path.resolve(__dirname, ".env"),
@@ -28,6 +32,12 @@ const authConfig = readAuthConfig();
 const uploadConfig = readUploadConfig();
 const materialConfig = readMaterialConfig();
 const conversationAttachmentConfig = readConversationAttachmentConfig();
+const telegramConfig = readTelegramConfig();
+configureNotifications({
+  enabled: telegramConfig.enabled,
+  publicOrigin: authConfig.publicOrigin,
+  deadlineReminderHours: telegramConfig.deadlineReminderHours,
+});
 
 function firstConfigured(...names) {
   for (const name of names) {
@@ -112,6 +122,8 @@ app.use("/api/learning", createLearningRouter(
   materialConfig, conversationAttachmentConfig,
 ));
 
+app.use("/api/notifications/telegram", createTelegramRouter(pool, authConfig, telegramConfig));
+
 app.use((req, res) => {
   res.status(404).json({ error: { code: "not_found", message: "Ресурс не найден" } });
 });
@@ -148,8 +160,11 @@ const server = app.listen(port, host, () => {
   console.log(`social-ege backend listening on ${host}:${port}`);
 });
 
+const telegramWorker = telegramConfig.enabled ? startTelegramWorker(pool, telegramConfig) : null;
+
 async function shutdown(signal) {
   console.log(`Received ${signal}; shutting down`);
+  telegramWorker?.stop();
   server.close(async (serverError) => {
     try {
       await pool.end();

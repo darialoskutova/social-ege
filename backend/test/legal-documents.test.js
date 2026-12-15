@@ -20,17 +20,17 @@ function price(source, format) {
 }
 
 test("A-E: landing and offer expose the same current prices", () => {
-  const expected = { individual: 3000, pair: 2000, group: 1500, support: 4000 };
-  const landingPrices = Object.fromEntries(
-    Object.keys(expected).map((format) => [format, price(indexHtml, format)]),
+  const expected = { individual: 4000, group: 1500, support: 4000 };
+  const read = (source) => Object.fromEntries(
+    Object.keys(expected).map((format) => [format, price(source, format)]),
   );
-  const offerPrices = Object.fromEntries(
-    Object.keys(expected).map((format) => [format, price(offerHtml, format)]),
-  );
-
-  assert.deepEqual(landingPrices, expected);
-  assert.deepEqual(offerPrices, expected);
-  assert.deepEqual(offerPrices, landingPrices);
+  assert.deepEqual(read(indexHtml), expected);
+  assert.deepEqual(read(offerHtml), expected);
+  // Exactly these three formats are sold; the group is limited to 4 people.
+  assert.equal(indexHtml.match(/data-price-format=/g).length, 3);
+  assert.equal(offerHtml.match(/data-price-format=/g).length, 3);
+  assert.match(indexHtml, /До&nbsp;4 человек/);
+  assert.match(offerHtml, /в группе до 4 человек/);
 });
 
 test("privacy policy matches structured identity and conditional homework file uploads", () => {

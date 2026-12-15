@@ -86,7 +86,8 @@ test("student and admin pages load the renderer before their application scripts
 test("student feedback and filenames use the shared safe renderer", () => {
   assert.match(frontend, /feedbackRenderer\.formatFeedbackMarkdown\(work\.teacherComment\)/);
   assert.match(frontend, /feedbackRenderer\.formatFeedbackMarkdown\(message\.reply\)/);
-  assert.match(frontend, /feedbackRenderer\.displayFilename\(work\.fileName\)/);
+  assert.match(frontend, /feedbackRenderer\.displayFilename\(file\.fileName\)/);
+  assert.match(frontend, /homeworkFileNames\(work\)/);
   assert.doesNotMatch(frontend, /Комментарий Дарьи:<\/strong>\s*\$\{escapeHtml\(work\.teacherComment\)/);
 });
 

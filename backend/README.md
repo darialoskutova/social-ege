@@ -202,8 +202,10 @@ the authenticated session and rejects unexpected fields such as `user_id`.
 - `POST /api/learning/test-attempts`
 - `GET /api/learning/homework-submissions`
 - `POST /api/learning/homework-submissions`
-- `POST /api/learning/homework-submissions/file` — real PDF/JPEG/PNG upload
+- `POST /api/learning/homework-submissions/file` — first PDF/JPEG/PNG file of a submission revision
+- `POST /api/learning/homework-submissions/:id/files` — append another file to the same revision (maximum 10 files)
 - `GET /api/learning/homework-submissions/:id/file` — owner-only download
+- `GET /api/learning/homework-submissions/:id/files/:fileId` — owner-only attachment download
 - `GET /api/learning/mock-submissions`
 - `POST /api/learning/mock-submissions/file` — versioned thematic mock upload
 - `GET /api/learning/mock-submissions/:id/file` — owner-only download
@@ -213,6 +215,11 @@ through URL-encoded `X-File-Name`, `X-Topic-Id` or `X-Mock-Id` / `X-Mock-Version
 and optional `X-Student-Comment` headers. The server validates the extension,
 MIME type, binary signature and size. Files receive random internal names and
 are never served from the public web root.
+
+Homework submissions can contain up to 10 files. The first request creates a
+new submission revision; subsequent raw-body requests include `X-File-Revision`
+and append files to that revision. The legacy primary-file fields and download
+route remain available for existing clients and records.
 
 Runtime settings:
 
@@ -408,6 +415,20 @@ Browser-local data is limited to UI/legal preferences:
 - `daria-ege-personal-data-consent` — local acknowledgement shown by the UI;
 - `analytics_consent` — optional analytics choice (analytics remain disabled
   unless accepted).
+
+## Telegram notifications
+
+Optional. Off unless `TELEGRAM_BOT_TOKEN` and `TELEGRAM_BOT_USERNAME` are set.
+Events are queued in `notification_outbox` inside the same transaction as the
+action, and a long-polling worker in this process delivers them with retries.
+Routes for any signed-in user:
+
+- `GET /api/notifications/telegram` — `{ available, linked, linkedAt }`;
+- `POST /api/notifications/telegram/link` — one-time `t.me` link (15 minutes);
+- `DELETE /api/notifications/telegram` — unlink and cancel queued messages.
+
+Texts never include message bodies, comments, grades or names. See
+`deploy/STAGE-13-TELEGRAM-NOTIFICATIONS.md`.
 
 ## Tests
 

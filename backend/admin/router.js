@@ -31,6 +31,7 @@ const {
 } = require("../materials/metadata");
 const { courseTopics, sectionRules } = require("../study-plan/course-catalog");
 const conversationService = require("../conversations/service");
+const { notifySubmissionReviewed } = require("../notifications/outbox");
 const inboxService = require("../inbox/service");
 const {
   optionalMessageText,
@@ -200,8 +201,29 @@ async function auditTarget(client, actorId, action, targetType, targetId, metada
   );
 }
 
-function serializeAdminSubmission(row, type) {
+function serializeAdminHomeworkFile(row, submissionId) {
+  return {
+    id: row.id === null || row.id === undefined ? null : String(row.id),
+    fileName: row.original_filename,
+    mimeType: row.mime_type || null,
+    sizeBytes: row.size_bytes === null ? null : Number(row.size_bytes),
+    downloadUrl: row.id === null || row.id === undefined
+      ? `/api/admin/homework-submissions/${submissionId}/file`
+      : `/api/admin/homework-submissions/${submissionId}/files/${row.id}`,
+  };
+}
+
+function serializeAdminSubmission(row, type, fileRows = []) {
   const isMock = type === "mock";
+  const fallbackRows = !isMock && !fileRows.length && row.object_key ? [{
+    id: null,
+    original_filename: row.original_filename,
+    mime_type: row.mime_type,
+    size_bytes: row.size_bytes,
+  }] : fileRows;
+  const files = isMock
+    ? []
+    : fallbackRows.map((file) => serializeAdminHomeworkFile(file, row.id));
   return {
     id: String(row.id),
     type,
@@ -219,6 +241,8 @@ function serializeAdminSubmission(row, type) {
     fileRevision: Number(row.file_revision || 1),
     teacherSeenRevision: Number(row.teacher_seen_revision || 0),
     hasFile: Boolean(row.object_key),
+    fileCount: isMock ? (row.object_key ? 1 : 0) : files.length,
+    files,
     studentComment: row.student_comment || "",
     teacherComment: row.teacher_comment || "",
     status: row.status,
@@ -240,7 +264,17 @@ async function loadAdminSubmissions(pool, { userId = null } = {}) {
               s.size_bytes, s.file_revision, s.teacher_seen_revision,
               s.student_comment, s.status,
               s.teacher_comment, s.submitted_at, s.updated_at, s.reviewed_at,
-              s.reviewed_by, u.login, u.display_name
+              s.reviewed_by, u.login, u.display_name,
+              COALESCE((
+                SELECT JSON_AGG(JSON_BUILD_OBJECT(
+                  'id', f.id::TEXT,
+                  'original_filename', f.original_filename,
+                  'mime_type', f.mime_type,
+                  'size_bytes', f.size_bytes
+                ) ORDER BY f.position, f.id)
+                  FROM homework_submission_files AS f
+                 WHERE f.submission_id = s.id AND f.file_revision = s.file_revision
+              ), '[]'::JSON) AS homework_files
          FROM homework_submissions AS s
          JOIN users AS u ON u.id = s.user_id
          ${filter}
@@ -260,7 +294,11 @@ async function loadAdminSubmissions(pool, { userId = null } = {}) {
       values,
     );
   return [
-    ...homework.rows.map((row) => serializeAdminSubmission(row, "homework")),
+    ...homework.rows.map((row) => serializeAdminSubmission(
+      row,
+      "homework",
+      row.homework_files || [],
+    )),
     ...mocks.rows.map((row) => serializeAdminSubmission(row, "mock")),
   ].sort((left, right) => new Date(right.updatedAt) - new Date(left.updatedAt)
     || Number(right.id) - Number(left.id));
@@ -565,7 +603,7 @@ function createAdminRouter(
       const table = type === "mock" ? "mock_submissions" : "homework_submissions";
       const submission = await withTransaction(pool, async (client) => {
         const previous = await client.query(
-          `SELECT teacher_comment FROM ${table} WHERE id = $1 FOR UPDATE`,
+          `SELECT teacher_comment, status FROM ${table} WHERE id = $1 FOR UPDATE`,
           [id],
         );
         if (!previous.rows[0]) {
@@ -592,6 +630,17 @@ function createAdminRouter(
             id,
             parsed.data.teacherComment,
           );
+        }
+        // Tell the student when the verdict changes or a new comment appears.
+        const commentChanged = Boolean(parsed.data.teacherComment)
+          && parsed.data.teacherComment !== previous.rows[0].teacher_comment;
+        if (parsed.data.status !== previous.rows[0].status || commentChanged) {
+          await notifySubmissionReviewed(client, {
+            studentId: updated.rows[0].user_id,
+            subjectType: type,
+            subjectId: id,
+            status: parsed.data.status,
+          });
         }
         await auditTarget(client, req.auth.user.id, "submission.reviewed", `${type}_submission`, id, {
           status: parsed.data.status,
@@ -895,6 +944,22 @@ function createAdminRouter(
         [id],
       );
       if (!rows[0]) throw new HttpError(404, "submission_not_found", "Работа не найдена");
+      await sendStoredFile(res, suppliedUploadConfig, rows[0]);
+    }),
+  );
+
+  router.get(
+    "/homework-submissions/:submissionId/files/:fileId",
+    asyncHandler(async (req, res) => {
+      const submissionId = studentId(req.params.submissionId);
+      const fileId = studentId(req.params.fileId);
+      const { rows } = await pool.query(
+        `SELECT f.object_key, f.original_filename, f.mime_type, f.size_bytes
+           FROM homework_submission_files AS f
+          WHERE f.id = $1 AND f.submission_id = $2`,
+        [fileId, submissionId],
+      );
+      if (!rows[0]) throw new HttpError(404, "submission_not_found", "Файл не найден");
       await sendStoredFile(res, suppliedUploadConfig, rows[0]);
     }),
   );

@@ -29,9 +29,10 @@ function config() {
 
 function poolFixture(users) {
   const state = {
-    users, sessions: new Map(), mocks: [], homework: [], progress: new Map(),
+    users, sessions: new Map(), mocks: [], homework: [], homeworkFiles: [], progress: new Map(),
     audits: [], conversationThreads: [], conversationMessages: [],
-    nextMockId: 1, nextHomeworkId: 1, nextConversationThreadId: 1, nextConversationMessageId: 1,
+    nextMockId: 1, nextHomeworkId: 1, nextHomeworkFileId: 1,
+    nextConversationThreadId: 1, nextConversationMessageId: 1,
   };
 
   async function query(sql, values = []) {
@@ -104,6 +105,19 @@ function poolFixture(users) {
     if (normalized.startsWith("SELECT object_key") && normalized.includes("FROM homework_submissions")) {
       return { rows: state.homework.filter((row) => String(row.id) === String(values[0])) };
     }
+    if (normalized.startsWith("SELECT object_key") && normalized.includes("FROM homework_submission_files")) {
+      return { rows: state.homeworkFiles.filter((row) => String(row.submission_id) === String(values[0])) };
+    }
+    if (normalized.startsWith("SELECT id, topic_key, object_key") && normalized.includes("WHERE id = $1 AND user_id = $2")) {
+      return { rows: state.homework.filter((row) => String(row.id) === String(values[0]) && row.user_id === String(values[1])) };
+    }
+    if (normalized.startsWith("SELECT id, topic_key, object_key") && normalized.includes("WHERE user_id = $1")) {
+      return { rows: state.homework.filter((row) => row.user_id === String(values[0])).map((row) => ({
+        ...row,
+        homework_files: state.homeworkFiles.filter((file) => String(file.submission_id) === String(row.id)
+          && Number(file.file_revision) === Number(row.file_revision)),
+      })) };
+    }
     if (normalized.startsWith("SELECT id, object_key, status") && normalized.includes("FROM homework_submissions")) {
       return { rows: state.homework.filter((row) => row.user_id === String(values[0]) && row.topic_key === values[1]).slice(-1) };
     }
@@ -121,6 +135,45 @@ function poolFixture(users) {
       const row = state.homework.find((item) => item.id === values[0] && item.user_id === String(values[1]));
       Object.assign(row, { object_key: values[2], original_filename: values[3], mime_type: values[4], size_bytes: values[5], student_comment: values[6], file_revision: row.file_revision + 1, status: "submitted", teacher_comment: "", reviewed_at: null, reviewed_by: null, submitted_at: new Date(), updated_at: new Date() });
       return { rows: [row] };
+    }
+    if (normalized.startsWith("DELETE FROM homework_submission_files")) {
+      const before = state.homeworkFiles.length;
+      state.homeworkFiles = state.homeworkFiles.filter((row) => String(row.submission_id) !== String(values[0]));
+      return { rows: [], rowCount: before - state.homeworkFiles.length };
+    }
+    if (normalized.startsWith("INSERT INTO homework_submission_files")) {
+      const hasLiteralPosition = normalized.includes("VALUES ($1, $2, 0, $3");
+      const row = {
+        id: state.nextHomeworkFileId++,
+        submission_id: values[0],
+        file_revision: values[1],
+        position: hasLiteralPosition ? 0 : values[2],
+        object_key: values[hasLiteralPosition ? 2 : 3],
+        original_filename: values[hasLiteralPosition ? 3 : 4],
+        mime_type: values[hasLiteralPosition ? 4 : 5],
+        size_bytes: values[hasLiteralPosition ? 5 : 6],
+      };
+      state.homeworkFiles.push(row);
+      return { rows: normalized.includes("RETURNING") ? [row] : [], rowCount: 1 };
+    }
+    if (normalized.startsWith("SELECT COUNT(*)::INTEGER AS count") && normalized.includes("FROM homework_submission_files")) {
+      const count = state.homeworkFiles.filter((row) => String(row.submission_id) === String(values[0])
+        && Number(row.file_revision) === Number(values[1])).length;
+      return { rows: [{ count }] };
+    }
+    if (normalized.startsWith("SELECT id, submission_id") && normalized.includes("FROM homework_submission_files")) {
+      const ids = new Set(values[0].map(String));
+      return { rows: state.homeworkFiles.filter((row) => ids.has(String(row.submission_id))) };
+    }
+    if (normalized.startsWith("SELECT f.object_key") && normalized.includes("FROM homework_submission_files AS f")) {
+      const file = state.homeworkFiles.find((row) => String(row.id) === String(values[0])
+        && String(row.submission_id) === String(values[1]));
+      if (!file) return { rows: [] };
+      if (values[2] !== undefined) {
+        const submission = state.homework.find((row) => String(row.id) === String(values[1]));
+        if (!submission || submission.user_id !== String(values[2])) return { rows: [] };
+      }
+      return { rows: [file] };
     }
     if (normalized.startsWith("INSERT INTO conversation_threads")) {
       let row = state.conversationThreads.find((item) => item.subject_type === values[1] && String(item.subject_id) === String(values[2]));
@@ -154,7 +207,13 @@ function poolFixture(users) {
     if (normalized.startsWith("SELECT s.id, s.user_id, s.topic_key")) {
       return { rows: state.homework.filter((row) => !values[0] || row.user_id === String(values[0])).map((row) => {
         const user = users.find((item) => String(item.id) === row.user_id);
-        return { ...row, login: user.login, display_name: user.display_name };
+        return {
+          ...row,
+          login: user.login,
+          display_name: user.display_name,
+          homework_files: state.homeworkFiles.filter((file) => String(file.submission_id) === String(row.id)
+            && Number(file.file_revision) === Number(row.file_revision)),
+        };
       }) };
     }
     if (normalized.startsWith("SELECT s.id, s.user_id, s.mock_id")) {
@@ -163,11 +222,11 @@ function poolFixture(users) {
         return { ...row, login: user.login, display_name: user.display_name };
       }) };
     }
-    if (normalized.startsWith("SELECT teacher_comment FROM mock_submissions")) {
-      return { rows: state.mocks.filter((row) => String(row.id) === String(values[0])).map((row) => ({ teacher_comment: row.teacher_comment })) };
+    if (normalized.startsWith("SELECT teacher_comment, status FROM mock_submissions")) {
+      return { rows: state.mocks.filter((row) => String(row.id) === String(values[0])).map((row) => ({ teacher_comment: row.teacher_comment, status: row.status })) };
     }
-    if (normalized.startsWith("SELECT teacher_comment FROM homework_submissions")) {
-      return { rows: state.homework.filter((row) => String(row.id) === String(values[0])).map((row) => ({ teacher_comment: row.teacher_comment })) };
+    if (normalized.startsWith("SELECT teacher_comment, status FROM homework_submissions")) {
+      return { rows: state.homework.filter((row) => String(row.id) === String(values[0])).map((row) => ({ teacher_comment: row.teacher_comment, status: row.status })) };
     }
     if (normalized.startsWith("UPDATE mock_submissions SET status = $2")) {
       const row = state.mocks.find((item) => String(item.id) === String(values[0]));
@@ -336,6 +395,52 @@ test("secure homework and mock uploads store real files with owner/admin access"
     assert.equal(pool.state.homework[0].user_id, "1");
     assert.ok(fs.existsSync(path.join(directory, pool.state.homework[0].object_key)));
     const homeworkPayload = await homework.json();
+    assert.equal(homeworkPayload.submission.fileCount, 1);
+    assert.equal(homeworkPayload.submission.files.length, 1);
+    const secondHomeworkFile = await upload(
+      server,
+      `/api/learning/homework-submissions/${homeworkPayload.submission.id}/files`,
+      studentA,
+      Buffer.concat([PDF, Buffer.from("second page")]),
+      { "x-file-revision": String(homeworkPayload.submission.fileRevision) },
+    );
+    assert.equal(secondHomeworkFile.status, 201);
+    const secondHomeworkPayload = await secondHomeworkFile.json();
+    assert.equal(secondHomeworkPayload.submission.fileCount, 2);
+    assert.equal(secondHomeworkPayload.submission.files.length, 2);
+    const appendedFile = secondHomeworkPayload.submission.files[1];
+    const appendedStudentUrl = `${server.baseUrl}${appendedFile.downloadUrl}`;
+    assert.equal((await fetch(appendedStudentUrl, { headers: { cookie: studentB } })).status, 404);
+    assert.equal((await fetch(appendedStudentUrl, { headers: { cookie: studentA } })).status, 200);
+    assert.equal((await fetch(
+      `${server.baseUrl}/api/admin/homework-submissions/${homeworkPayload.submission.id}/files/${appendedFile.id}`,
+      { headers: { cookie: admin } },
+    )).status, 200);
+    const homeworkList = await fetch(`${server.baseUrl}/api/learning/homework-submissions`, {
+      headers: { cookie: studentA },
+    });
+    assert.equal(homeworkList.status, 200);
+    assert.equal((await homeworkList.json()).submissions[0].files.length, 2);
+    for (let index = 2; index < 10; index += 1) {
+      const extra = await upload(
+        server,
+        `/api/learning/homework-submissions/${homeworkPayload.submission.id}/files`,
+        studentA,
+        Buffer.concat([PDF, Buffer.from(`page ${index + 1}`)]),
+        { "x-file-revision": String(homeworkPayload.submission.fileRevision) },
+      );
+      assert.equal(extra.status, 201);
+    }
+    assert.equal(pool.state.homeworkFiles.length, 10);
+    const eleventhFile = await upload(
+      server,
+      `/api/learning/homework-submissions/${homeworkPayload.submission.id}/files`,
+      studentA,
+      PDF,
+      { "x-file-revision": String(homeworkPayload.submission.fileRevision) },
+    );
+    assert.equal(eleventhFile.status, 409);
+    assert.equal(pool.state.homeworkFiles.length, 10);
     const homeworkRoute = `/api/learning/homework-submissions/${homeworkPayload.submission.id}/file`;
     assert.equal((await fetch(`${server.baseUrl}${homeworkRoute}`, { headers: { cookie: studentB } })).status, 404);
     assert.equal((await fetch(`${server.baseUrl}/api/admin/homework-submissions/${homeworkPayload.submission.id}/file`, { headers: { cookie: admin } })).status, 200);
@@ -350,6 +455,7 @@ test("secure homework and mock uploads store real files with owner/admin access"
     });
     assert.equal(homeworkCorrection.status, 201);
     assert.equal((await homeworkCorrection.json()).submission.fileRevision, 2);
+    assert.equal(pool.state.homeworkFiles.length, 1);
     assert.equal(pool.state.homework[0].status, "submitted");
     assert.equal(pool.state.homework[0].teacher_comment, "");
     assert.ok(pool.state.conversationMessages.some((message) => message.sender_role === "teacher" && message.body === "Добавьте второй пример"));
@@ -377,4 +483,14 @@ test("file-submission migration is additive and keeps uploads outside public dat
   assert.match(migration, /mock_snapshot JSONB NOT NULL/);
   assert.match(migration, /ADD COLUMN IF NOT EXISTS file_revision/);
   assert.doesNotMatch(migration, /(?:^|\n)\s*(?:DROP|TRUNCATE|DELETE)\b/i);
+
+  const multiFileMigration = fs.readFileSync(
+    path.resolve(__dirname, "../migrations/014_homework_submission_files.sql"),
+    "utf8",
+  );
+  assert.match(multiFileMigration, /CREATE TABLE IF NOT EXISTS homework_submission_files/);
+  assert.match(multiFileMigration, /REFERENCES homework_submissions\(id\) ON DELETE CASCADE/);
+  assert.match(multiFileMigration, /UNIQUE \(submission_id, file_revision, position\)/);
+  assert.match(multiFileMigration, /INSERT INTO homework_submission_files/);
+  assert.doesNotMatch(multiFileMigration, /(?:^|\n)\s*(?:DROP|TRUNCATE|DELETE)\b/i);
 });

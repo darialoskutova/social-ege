@@ -69,7 +69,7 @@ async function routerFixture() {
   const config = { isProduction: false, cookieName: "social_ege_session", allowedOrigins: new Set(["https://social-ege.example"]) };
   const app = express();
   app.use(cookieParser());
-  app.use("/api/learning", createLearningRouter(pool, config, {}, {}, {}, {}, {}, {}, {}, referenceService));
+  app.use("/api/learning", createLearningRouter(pool, config, {}, {}, {}, {}, {}, {}, referenceService));
   app.use((error, req, res, next) => {
     if (error instanceof HttpError) { res.status(error.status).json({ error: { code: error.code } }); return; }
     next(error);
