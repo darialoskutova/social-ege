@@ -14,10 +14,14 @@ const { readUploadConfig } = require("./learning/file-storage");
 const { HttpError } = require("./lib/http-error");
 const { readMaterialConfig } = require("./materials/service");
 const { readConversationAttachmentConfig } = require("./conversations/attachments");
-const { readTelegramConfig } = require("./notifications/config");
+const { readDeadlineReminderTime, readTelegramConfig } = require("./notifications/config");
 const { configureNotifications } = require("./notifications/outbox");
 const { createTelegramRouter } = require("./notifications/router");
 const { startTelegramWorker } = require("./notifications/telegram-worker");
+const { createPushRouter } = require("./notifications/push-router");
+const { loadVapidKeys } = require("./notifications/push-store");
+const { createPushSender } = require("./notifications/web-push");
+const { startNotificationWorker } = require("./notifications/delivery");
 
 require("dotenv").config({
   path: path.resolve(__dirname, ".env"),
@@ -33,10 +37,12 @@ const uploadConfig = readUploadConfig();
 const materialConfig = readMaterialConfig();
 const conversationAttachmentConfig = readConversationAttachmentConfig();
 const telegramConfig = readTelegramConfig();
+// Browser push notifications are on unless WEB_PUSH_ENABLED=false.
+const webPushEnabled = process.env.WEB_PUSH_ENABLED !== "false";
 configureNotifications({
-  enabled: telegramConfig.enabled,
+  enabled: telegramConfig.enabled || webPushEnabled,
   publicOrigin: authConfig.publicOrigin,
-  deadlineReminderTime: telegramConfig.deadlineReminderTime,
+  deadlineReminderTime: readDeadlineReminderTime(),
 });
 
 function firstConfigured(...names) {
@@ -124,6 +130,28 @@ app.use("/api/learning", createLearningRouter(
 
 app.use("/api/notifications/telegram", createTelegramRouter(pool, authConfig, telegramConfig));
 
+// VAPID keys live in the database and are created on first use.
+let vapidPromise = null;
+function getVapid() {
+  if (!vapidPromise) {
+    vapidPromise = loadVapidKeys(pool)
+      .then((keys) => ({ ...keys, subject: authConfig.publicOrigin || "https://daria-ege.ru" }))
+      .catch((error) => {
+        vapidPromise = null;
+        throw error;
+      });
+  }
+  return vapidPromise;
+}
+async function sendPush(subscription, message, options) {
+  return createPushSender(await getVapid())(subscription, message, options);
+}
+app.use("/api/notifications/push", createPushRouter(pool, authConfig, {
+  enabled: webPushEnabled,
+  getVapid,
+  send: sendPush,
+}));
+
 app.use((req, res) => {
   res.status(404).json({ error: { code: "not_found", message: "Ресурс не найден" } });
 });
@@ -161,10 +189,17 @@ const server = app.listen(port, host, () => {
 });
 
 const telegramWorker = telegramConfig.enabled ? startTelegramWorker(pool, telegramConfig) : null;
+const notificationWorker = telegramConfig.enabled || webPushEnabled
+  ? startNotificationWorker(pool, {
+    telegram: telegramWorker?.call || null,
+    push: webPushEnabled ? sendPush : null,
+  })
+  : null;
 
 async function shutdown(signal) {
   console.log(`Received ${signal}; shutting down`);
   telegramWorker?.stop();
+  notificationWorker?.stop();
   server.close(async (serverError) => {
     try {
       await pool.end();

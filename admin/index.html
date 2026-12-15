@@ -9,6 +9,10 @@
   <link rel="stylesheet" href="/account-pages.css">
   <link rel="stylesheet" href="/admin/admin.css?v=20261215-tg-design">
   <link rel="stylesheet" href="/telegram-connect.css?v=20261215-tg-design">
+  <link rel="stylesheet" href="/push-connect.css?v=20261216-push">
+  <link rel="manifest" href="/admin/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <meta name="theme-color" content="#1746a2">
 </head>
 <body>
   <aside class="admin-sidebar" id="teacher-navigation">
@@ -128,6 +132,7 @@
           <div><h1>Настройки</h1><p>Аккаунты учеников, активация и смена пароля.</p></div>
           <button class="primary-button" type="button" data-create-student>Добавить ученика</button>
         </div>
+        <section class="telegram-connect push-connect" data-push-connect="teacher" aria-label="Уведомления" hidden></section>
         <section class="telegram-connect" data-telegram-connect="teacher" aria-label="Уведомления в Telegram" hidden></section>
         <p class="admin-message" data-admin-message role="status" aria-live="polite"></p>
         <div class="settings-list" data-settings-list></div>
@@ -287,6 +292,7 @@
   <script src="/feedback-renderer.js?v=20261020-feedback-ui" defer></script>
   <script src="/frontend-state.js?v=20261127-checklist" defer></script>
   <script src="/telegram-connect.js?v=20261215-tg-design" defer></script>
+  <script src="/push-connect.js?v=20261216-push" defer></script>
   <script src="/admin/admin.js?v=20261215-telegram" defer></script>
 </body>
 </html>

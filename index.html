@@ -14,6 +14,8 @@
     <meta property="og:image:alt" content="Личный кабинет для подготовки к ЕГЭ по обществознанию">
     <meta name="theme-color" content="#1746a2">
     <link rel="icon" href="ege.webp" type="image/webp">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
     <title>ЕГЭ по обществознанию — подготовка, конспекты и практика</title>
     <script>
         document.documentElement.classList.add("auth-checking");
@@ -10802,6 +10804,7 @@
     <link rel="stylesheet" href="landing.css?v=20261215-landing">
     <link rel="stylesheet" href="cabinet.css?v=20261215-tg-design">
     <link rel="stylesheet" href="telegram-connect.css?v=20261215-tg-design">
+    <link rel="stylesheet" href="push-connect.css?v=20261216-push">
 </head>
 <body>
 
@@ -11670,6 +11673,8 @@
                             </section>
                         </div>
 
+                        <section class="telegram-connect push-connect" data-push-connect="student" aria-label="Уведомления" hidden></section>
+
                         <section class="telegram-connect" data-telegram-connect="student" aria-label="Уведомления в Telegram" hidden></section>
 
                         <section class="oral-slot" aria-labelledby="oralSlotTitle">
@@ -12335,6 +12340,7 @@
     <script src="practice-rounds.js"></script>
     <script src="feedback-renderer.js?v=20261020-feedback-ui"></script>
     <script src="telegram-connect.js?v=20261215-tg-design"></script>
+    <script src="push-connect.js?v=20261216-push"></script>
     <script>
         const topics = window.EGE_COURSE_TOPICS || [];
 
@@ -15260,6 +15266,7 @@
             renderStudentWorks();
             renderStudentMessages();
             window.TelegramConnect?.refresh();
+            window.PushConnect?.refresh();
         }
 
         async function openCabinet() {

@@ -2,10 +2,11 @@
 
 // Notification outbox. Events are written in the same database transaction
 // as the action that caused them, so a rolled-back action never notifies.
-// A background worker (telegram-worker.js) delivers them later.
+// A background worker (delivery.js) sends them later as browser push
+// notifications and, if the bot is configured, Telegram messages.
 //
 // Privacy rule: texts never include message bodies, teacher comments, grades
-// or student names. Telegram only learns that "something happened" plus a
+// or student names. The channel only learns that "something happened" plus a
 // non-personal topic or mock title, and the person opens the cabinet to read.
 
 const { findTopic } = require("../study-plan/course-catalog");
@@ -67,8 +68,9 @@ async function enqueueForStudent(client, studentId, kind, dedupeKey, body) {
     `INSERT INTO notification_outbox (recipient_user_id, kind, dedupe_key, body)
      SELECT u.id, $2, $3, $4
        FROM users u
-       JOIN telegram_links t ON t.user_id = u.id
       WHERE u.id = $1 AND u.account_status = 'active'
+        AND (EXISTS (SELECT 1 FROM telegram_links t WHERE t.user_id = u.id)
+            OR EXISTS (SELECT 1 FROM push_subscriptions s WHERE s.user_id = u.id))
      ON CONFLICT DO NOTHING`,
     [studentId, kind, dedupeKey, withLink(body, "student")],
   );
@@ -79,8 +81,9 @@ async function enqueueForTeachers(client, kind, dedupeKey, body) {
     `INSERT INTO notification_outbox (recipient_user_id, kind, dedupe_key, body)
      SELECT u.id, $1, $2, $3
        FROM users u
-       JOIN telegram_links t ON t.user_id = u.id
       WHERE u.role IN ('admin', 'teacher') AND u.account_status = 'active'
+        AND (EXISTS (SELECT 1 FROM telegram_links t WHERE t.user_id = u.id)
+            OR EXISTS (SELECT 1 FROM push_subscriptions s WHERE s.user_id = u.id))
      ON CONFLICT DO NOTHING`,
     [kind, dedupeKey, withLink(body, "teacher")],
   );
@@ -175,7 +178,8 @@ function deadlineTime(date, timeZone) {
 // <deadlineReminderTime> (22:15 by default) on the evening before the deadline day, in the
 // student's time zone. If that moment was missed by more than an hour (the
 // student linked Telegram late, or the server was down), it is sent in the
-// next daytime window, 09:00–21:59, and never at night. Linked students only,
+// next daytime window, 09:00–21:59, and never at night. Students with push
+// notifications or Telegram only,
 // and only while the work is not submitted.
 async function enqueueDeadlineReminders(pool) {
   if (!settings.enabled) return 0;
@@ -186,7 +190,6 @@ async function enqueueDeadlineReminders(pool) {
             (e.deadline_at AT TIME ZONE r.timezone)::DATE = (NOW() AT TIME ZONE r.timezone)::DATE AS due_today
        FROM study_schedule_events e
        JOIN users u ON u.id = e.user_id AND u.account_status = 'active'
-       JOIN telegram_links t ON t.user_id = e.user_id
        LEFT JOIN student_study_plans p ON p.user_id = e.user_id
       CROSS JOIN LATERAL (
         SELECT COALESCE(p.timezone, 'Europe/Moscow') AS timezone
@@ -197,6 +200,8 @@ async function enqueueDeadlineReminders(pool) {
                  + $1::TIME) AT TIME ZONE tz.timezone AS remind_at
       ) AS r
       WHERE e.status = 'scheduled'
+        AND (EXISTS (SELECT 1 FROM telegram_links t WHERE t.user_id = e.user_id)
+            OR EXISTS (SELECT 1 FROM push_subscriptions s WHERE s.user_id = e.user_id))
         AND e.event_type IN ('homework_deadline', 'test_deadline', 'thematic_mock')
         AND e.deadline_at > NOW()
         AND e.deadline_at <= NOW() + INTERVAL '3 days'

@@ -8,7 +8,8 @@ const path = require("node:path");
 const { readTelegramConfig } = require("../notifications/config");
 const outbox = require("../notifications/outbox");
 const { TelegramError } = require("../notifications/telegram-api");
-const { backoffSeconds, cleanup, deliverDue, handleUpdate, TEXT } = require("../notifications/telegram-worker");
+const { handleUpdate, TEXT } = require("../notifications/telegram-worker");
+const { backoffSeconds, cleanup, deliverDue } = require("../notifications/delivery");
 
 const VALID_TOKEN = "123456789:AAH-abcdefghijklmnopqrstuvwxyz012345";
 
@@ -90,7 +91,7 @@ test("a teacher reply notifies only the linked student, without the message text
   });
   const insert = client.calls.find((call) => call.sql.startsWith("INSERT INTO notification_outbox"));
   assert.ok(insert, "notification was queued");
-  assert.match(insert.sql, /JOIN telegram_links/);
+  assert.match(insert.sql, /EXISTS \(SELECT 1 FROM telegram_links t WHERE t\.user_id = u\.id\) OR EXISTS \(SELECT 1 FROM push_subscriptions s WHERE s\.user_id = u\.id\)/);
   assert.match(insert.sql, /ON CONFLICT DO NOTHING/);
   const [studentId, kind, dedupeKey, body] = insert.values;
   assert.equal(studentId, 7);

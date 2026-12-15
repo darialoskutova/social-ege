@@ -1,0 +1,78 @@
+/* Browser notifications block (push-connect.js). It reuses the layout of the
+   Telegram block (telegram-connect.css) and swaps the accent to the site blue. */
+:is(#appView, body) .telegram-connect.push-connect {
+    --tg-blue: #1f5fd1;
+    --tg-blue-dark: #1746a2;
+    --tg-ink: #13294b;
+    --tg-muted: #4c5f7a;
+    --tg-soft: #e8effc;
+    --tg-line: #d3def5;
+    background:
+        radial-gradient(circle at 0% 0%, rgba(31, 95, 209, .14), transparent 45%),
+        linear-gradient(135deg, #f5f8ff 0%, #ffffff 65%);
+}
+
+:is(#appView, body) .push-connect__icon {
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #2d6fe0 0%, #1746a2 100%);
+    box-shadow: 0 8px 16px rgba(23, 70, 162, .32);
+    color: #ffffff;
+}
+
+:is(#appView, body) .push-connect__bell {
+    width: 52%;
+    height: 52%;
+}
+
+:is(#appView, body) .push-connect .telegram-connect__button--primary {
+    box-shadow: 0 8px 18px rgba(23, 70, 162, .3);
+}
+
+:is(#appView, body) .push-connect .telegram-connect__button--secondary {
+    border-color: #c5d4f2;
+    color: #1746a2;
+}
+
+:is(#appView, body) .push-connect .telegram-connect__button--secondary:hover {
+    background: #f1f5fe;
+}
+
+:is(#appView, body) .push-connect .telegram-connect__button:focus-visible {
+    outline-color: rgba(31, 95, 209, .45);
+}
+
+:is(#appView, body) .push-connect__note {
+    color: #1d7a4b;
+    font-weight: 700;
+}
+
+html[data-theme="dark"] :is(#appView, body) .telegram-connect.push-connect {
+    --tg-ink: #eaf0fb;
+    --tg-muted: #b5c3dc;
+    --tg-soft: rgba(80, 130, 230, .2);
+    --tg-line: #2e4166;
+    background:
+        radial-gradient(circle at 0% 0%, rgba(80, 130, 230, .22), transparent 45%),
+        linear-gradient(135deg, #182238 0%, #141c2b 65%);
+}
+
+html[data-theme="dark"] :is(#appView, body) .push-connect .telegram-connect__eyebrow { color: #8fb4ff; }
+html[data-theme="dark"] :is(#appView, body) .push-connect .telegram-connect__chip { color: #b9cdf7; }
+html[data-theme="dark"] :is(#appView, body) .push-connect .telegram-connect__button--secondary { border-color: #3d5585; color: #d6e2fb; }
+html[data-theme="dark"] :is(#appView, body) .push-connect__note { color: #9be0b9; }
+
+:is(#appView, body) .telegram-connect.push-connect.is-linked {
+    --tg-line: #cde9d8;
+    background:
+        radial-gradient(circle at 0% 0%, rgba(47, 160, 100, .14), transparent 45%),
+        linear-gradient(135deg, #f4fcf7 0%, #ffffff 65%);
+}
+
+html[data-theme="dark"] :is(#appView, body) .telegram-connect.push-connect.is-linked {
+    --tg-line: #2f5a44;
+    background:
+        radial-gradient(circle at 0% 0%, rgba(47, 160, 100, .22), transparent 45%),
+        linear-gradient(135deg, #172c24 0%, #14202b 65%);
+}

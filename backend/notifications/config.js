@@ -55,10 +55,11 @@ function relaySecretValue(env, apiBase) {
 
 // Telegram stays fully disabled (no queries, no network) until both the bot
 // token and the bot username are configured.
+// TELEGRAM_ENABLED=false switches the bot off while keeping the token.
 function readTelegramConfig(env = process.env) {
   const token = (env.TELEGRAM_BOT_TOKEN || "").trim();
   const username = (env.TELEGRAM_BOT_USERNAME || "").trim().replace(/^@/, "");
-  if (!token && !username) {
+  if ((!token && !username) || String(env.TELEGRAM_ENABLED || "").trim().toLowerCase() === "false") {
     return Object.freeze({ enabled: false });
   }
   if (!TOKEN_PATTERN.test(token)) {
@@ -80,4 +81,9 @@ function readTelegramConfig(env = process.env) {
   });
 }
 
-module.exports = { readTelegramConfig };
+// Evening reminder time, shared by every notification channel.
+function readDeadlineReminderTime(env = process.env) {
+  return timeValue(env, "TELEGRAM_DEADLINE_REMINDER_TIME", "22:15");
+}
+
+module.exports = { readDeadlineReminderTime, readTelegramConfig };
