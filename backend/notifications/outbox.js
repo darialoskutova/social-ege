@@ -11,10 +11,10 @@
 const { findTopic } = require("../study-plan/course-catalog");
 const { findMock } = require("../learning/mock-catalog");
 
-let settings = { enabled: false, publicOrigin: "", deadlineReminderHour: 22 };
+let settings = { enabled: false, publicOrigin: "", deadlineReminderTime: "22:15" };
 
-function configureNotifications({ enabled, publicOrigin = "", deadlineReminderHour = 22 }) {
-  settings = Object.freeze({ enabled: Boolean(enabled), publicOrigin, deadlineReminderHour });
+function configureNotifications({ enabled, publicOrigin = "", deadlineReminderTime = "22:15" }) {
+  settings = Object.freeze({ enabled: Boolean(enabled), publicOrigin, deadlineReminderTime });
 }
 
 function notificationsEnabled() {
@@ -139,11 +139,21 @@ async function notifySubmissionReviewed(client, { studentId, subjectType, subjec
   );
 }
 
+// What the reminder is about: "второй части" (homework), "первой части"
+// (test) or "пробнику", plus the topic or mock title on its own line.
 function deadlineSubject(row) {
-  if (row.event_type === "homework_deadline") return `сдать ДЗ${quoted(topicLabel(row.topic_id))}`;
-  if (row.event_type === "test_deadline") return `пройти тест${quoted(topicLabel(row.topic_id))}`;
+  if (row.event_type === "homework_deadline") return { part: "второй части", title: topicLabel(row.topic_id) };
+  if (row.event_type === "test_deadline") return { part: "первой части", title: topicLabel(row.topic_id) };
   const mock = findMock(row.mock_id, row.mock_version);
-  return `сдать пробник${quoted(mock?.title || "")}`;
+  return { part: "пробнику", title: mock?.title || "" };
+}
+
+function deadlineReminderText(row) {
+  const { part, title } = deadlineSubject(row);
+  const day = row.due_today ? "Сегодня" : "Завтра";
+  const lines = [`⏰ ${day} дедлайн по ${part}! Не забудь отправить работу на платформу.`];
+  if (title) lines.push(`«${title}»`);
+  return lines.join("\n");
 }
 
 function deadlineTime(date, timeZone) {
@@ -162,7 +172,7 @@ function deadlineTime(date, timeZone) {
 }
 
 // Called periodically by the worker (every 10 minutes). A reminder is due at
-// <deadlineReminderHour>:00 on the evening before the deadline day, in the
+// <deadlineReminderTime> (22:15 by default) on the evening before the deadline day, in the
 // student's time zone. If that moment was missed by more than an hour (the
 // student linked Telegram late, or the server was down), it is sent in the
 // next daytime window, 09:00–21:59, and never at night. Linked students only,
@@ -184,7 +194,7 @@ async function enqueueDeadlineReminders(pool) {
       CROSS JOIN LATERAL (
         SELECT tz.timezone,
                (((e.deadline_at AT TIME ZONE tz.timezone)::DATE - 1)
-                 + make_time($1::INT, 0, 0)) AT TIME ZONE tz.timezone AS remind_at
+                 + $1::TIME) AT TIME ZONE tz.timezone AS remind_at
       ) AS r
       WHERE e.status = 'scheduled'
         AND e.event_type IN ('homework_deadline', 'test_deadline', 'thematic_mock')
@@ -210,12 +220,10 @@ async function enqueueDeadlineReminders(pool) {
            WHERE m.user_id = e.user_id AND m.mock_id = e.mock_id AND m.mock_version = e.mock_version))
       ORDER BY e.deadline_at
       LIMIT 200`,
-    [settings.deadlineReminderHour],
+    [settings.deadlineReminderTime],
   );
   for (const row of rows) {
-    const when = deadlineTime(new Date(row.deadline_at), row.timezone);
-    const lead = row.due_today ? "Сегодня срок" : "Завтра срок";
-    const body = withLink(`⏰ ${lead}: ${deadlineSubject(row)} — до ${when}.`, "student");
+    const body = withLink(deadlineReminderText(row), "student");
     await pool.query(
       `INSERT INTO notification_outbox (recipient_user_id, kind, dedupe_key, body)
        VALUES ($1, 'deadline_reminder', $2, $3)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the stage 15 deploy bundle (deadline reminders at 22:00, backend only).
+"""Build the stage 15 deploy bundle (deadline reminders at 22:15, backend only).
 
 Usage: python3 -I deploy/stage-15/build-bundle.py <output-dir> <previous-launcher>
 
@@ -26,6 +26,7 @@ LIVE_BASELINE = {}
 WEB_FILES = []
 BACKEND_FILES = [
     "server.js", "notifications/config.js", "notifications/outbox.js",
+    "notifications/telegram-worker.js",
 ]
 FORBIDDEN = re.compile(r"(^|/)(generated|\.env|node_modules)(/|$)|offer\.html|privacy\.html")
 

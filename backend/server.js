@@ -36,7 +36,7 @@ const telegramConfig = readTelegramConfig();
 configureNotifications({
   enabled: telegramConfig.enabled,
   publicOrigin: authConfig.publicOrigin,
-  deadlineReminderHour: telegramConfig.deadlineReminderHour,
+  deadlineReminderTime: telegramConfig.deadlineReminderTime,
 });
 
 function firstConfigured(...names) {

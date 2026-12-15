@@ -13,7 +13,7 @@ Students and the teacher link their own Telegram chat from the cabinet
 | Student writes in a work conversation | teacher |
 | Teacher writes in a work conversation | that student |
 | Teacher sets "accepted" / "needs revision" or adds a review comment | that student |
-| At 22:00 (MSK) on the evening before a study-plan deadline, if nothing is submitted; a missed slot is sent the next day between 09:00 and 21:59 | that student |
+| At 22:15 (MSK) on the evening before a study-plan deadline, if nothing is submitted; a missed slot is sent the next day between 09:00 and 21:59 | that student |
 
 Texts contain only the event type and a topic or mock title, never message
 bodies, teacher comments, grades or student names. Several quick events about

@@ -12,6 +12,16 @@ function integerValue(env, name, fallback, minimum, maximum) {
   return value;
 }
 
+// "HH:MM" between 09:00 and 22:59: reminders are never sent at night.
+function timeValue(env, name, fallback) {
+  const raw = env[name] === undefined || env[name] === "" ? fallback : String(env[name]).trim();
+  const match = /^(\d{2}):(\d{2})$/.exec(raw);
+  if (!match || Number(match[1]) < 9 || Number(match[1]) > 22 || Number(match[2]) > 59) {
+    throw new Error(`${name} must be a time between 09:00 and 22:59 (HH:MM)`);
+  }
+  return raw;
+}
+
 // Telegram stays fully disabled (no queries, no network) until both the bot
 // token and the bot username are configured.
 function readTelegramConfig(env = process.env) {
@@ -31,8 +41,8 @@ function readTelegramConfig(env = process.env) {
     token,
     username,
     linkTtlMinutes: integerValue(env, "TELEGRAM_LINK_TTL_MINUTES", 15, 5, 60),
-    // Hour of the evening before a deadline when the reminder goes out.
-    deadlineReminderHour: integerValue(env, "TELEGRAM_DEADLINE_REMINDER_HOUR", 22, 9, 22),
+    // Time on the evening before a deadline when the reminder goes out.
+    deadlineReminderTime: timeValue(env, "TELEGRAM_DEADLINE_REMINDER_TIME", "22:15"),
   });
 }
 
