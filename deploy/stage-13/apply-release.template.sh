@@ -255,10 +255,16 @@ health_url "$PUBLIC/api/health"
 verify_http || fail 'baseline HTTP or auth health check failed'
 [[ -f "$BASE_MARKER" && ! -L "$BASE_MARKER" ]] || fail 'teacher release marker is missing'
 [[ ! -e "$MARKER" && ! -L "$MARKER" ]] || fail 'stage 13 release marker already exists'
+mismatches=0
 while read -r sha path; do
   live=$(live_path "$path") || fail "bad path: $path"
-  [[ -f "$live" && ! -L "$live" && $(hash "$live") == "$sha" ]] || fail "server file differs from release $BASE: $path"
+  if [[ ! -f "$live" || -L "$live" ]]; then
+    printf 'DIFFERS: %s (missing or not a regular file)\n' "$path" >&2; mismatches=$((mismatches+1))
+  elif [[ $(hash "$live") != "$sha" ]]; then
+    printf 'DIFFERS: %s live=%s expected=%s\n' "$path" "$(hash "$live")" "$sha" >&2; mismatches=$((mismatches+1))
+  fi
 done < <(each_line "$BASELINE_LIST")
+(( mismatches == 0 )) || fail "$mismatches server file(s) differ from the expected production copy; nothing was changed"
 while read -r path; do
   live=$(live_path "$path") || fail "bad path: $path"
   [[ ! -e "$live" && ! -L "$live" ]] || fail "new file already exists: $path"

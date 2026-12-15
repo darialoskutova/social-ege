@@ -20,6 +20,16 @@ import tarfile
 BASE = "6c775ab4a174103d17f3ac4e3fbd8448fd680386"
 HERE = pathlib.Path(__file__).resolve().parent
 
+# Files patched on the server after 6c775ab without a git commit. The value is
+# the SHA-256 of the live file (fetched from https://daria-ege.ru on
+# 2026-12-15). Both patches are contained in this release: index.html had the
+# three-format prices and the inline matching-columns check, the transcription
+# data equals this release's copy.
+LIVE_BASELINE = {
+    "index.html": "9179679d265636bc20736fa3fa219f55387d41d49bfd954bcce9a66e6b584c5f",
+    "data/test-image-transcriptions.js": "32b95e10c6d6dcdf6979a14053981af4fdfb0165b0b52a4943c09359c01da320",
+}
+
 # repo path -> bundle path. offer.html and privacy.html are deliberately absent.
 WEB_FILES = [
     "index.html", "landing.css", "cabinet.css", "telegram-connect.js",
@@ -86,7 +96,7 @@ def main():
         if before is None:
             new_files.append(bundle_path)
         else:
-            baseline.append(f"{sha(before)}  {bundle_path}")
+            baseline.append(f"{LIVE_BASELINE.get(repo_path) or sha(before)}  {bundle_path}")
 
     # Every frontend/backend file this release changes must be shipped, except
     # the documents the owner publishes herself and non-runtime files.
@@ -95,6 +105,9 @@ def main():
     missing = sorted(p for p in changed if not runtime_skip.search(p) and p not in shipped)
     if missing:
         raise SystemExit("Changed but not shipped: " + ", ".join(missing))
+
+    if not set(LIVE_BASELINE) <= shipped:
+        raise SystemExit("LIVE_BASELINE names a file that is not shipped")
 
     output.mkdir(parents=True, exist_ok=False)
     raw = io.BytesIO()
