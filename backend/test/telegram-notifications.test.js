@@ -279,3 +279,46 @@ test("both pages include the Telegram block", () => {
   const script = fs.readFileSync(path.join(root, "telegram-connect.js"), "utf8");
   assert.doesNotMatch(script, /innerHTML/, "rendering uses DOM nodes only");
 });
+
+test("relay: config requires an https base and a secret", () => {
+  const base = { TELEGRAM_BOT_TOKEN: VALID_TOKEN, TELEGRAM_BOT_USERNAME: "daria_ege_bot" };
+  const direct = readTelegramConfig(base);
+  assert.equal(direct.apiBase, "https://api.telegram.org");
+  assert.equal(direct.relaySecret, "");
+  const secret = "a".repeat(40);
+  const relayed = readTelegramConfig({
+    ...base, TELEGRAM_API_BASE: "https://tg-relay.example.workers.dev/", TELEGRAM_RELAY_SECRET: secret,
+  });
+  assert.equal(relayed.apiBase, "https://tg-relay.example.workers.dev");
+  assert.equal(relayed.relaySecret, secret);
+  assert.throws(() => readTelegramConfig({ ...base, TELEGRAM_API_BASE: "https://relay.example" }), /RELAY_SECRET/);
+  assert.throws(() => readTelegramConfig({ ...base, TELEGRAM_API_BASE: "http://relay.example", TELEGRAM_RELAY_SECRET: secret }));
+  assert.throws(() => readTelegramConfig({ ...base, TELEGRAM_API_BASE: "https://relay.example/?x=1", TELEGRAM_RELAY_SECRET: secret }));
+});
+
+test("relay: API calls go to the relay with the secret header; errors hide the URL", async () => {
+  const { createTelegramApi } = require("../notifications/telegram-api");
+  const seen = [];
+  const okFetch = async (url, options) => {
+    seen.push({ url, headers: options.headers });
+    return new Response(JSON.stringify({ ok: true, result: [] }));
+  };
+  const call = createTelegramApi(VALID_TOKEN, okFetch, { apiBase: "https://relay.example", relaySecret: "s".repeat(40) });
+  await call("getUpdates", {});
+  assert.equal(seen[0].url, `https://relay.example/bot${VALID_TOKEN}/getUpdates`);
+  assert.equal(seen[0].headers["x-relay-secret"], "s".repeat(40));
+
+  const direct = createTelegramApi(VALID_TOKEN, okFetch);
+  await direct("getMe");
+  assert.equal(seen[1].url, `https://api.telegram.org/bot${VALID_TOKEN}/getMe`);
+  assert.equal(seen[1].headers["x-relay-secret"], undefined);
+
+  const failing = createTelegramApi(VALID_TOKEN, async () => {
+    throw Object.assign(new TypeError("fetch failed"), { cause: { code: "UND_ERR_CONNECT_TIMEOUT" } });
+  });
+  await assert.rejects(failing("getUpdates"), (error) => {
+    assert.equal(error.message, "network_error:TypeError:UND_ERR_CONNECT_TIMEOUT");
+    assert.doesNotMatch(error.message, /bot\d|telegram\.org/);
+    return true;
+  });
+});

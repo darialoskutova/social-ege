@@ -16,22 +16,30 @@ class TelegramError extends Error {
   }
 }
 
-// Calls the Bot API. Errors never include the request URL, because the URL
-// contains the bot token.
-function createTelegramApi(token, fetchImpl = globalThis.fetch) {
+// Calls the Bot API directly or through a relay (apiBase + relaySecret).
+// Errors never include the request URL, because the URL contains the bot token.
+function createTelegramApi(token, fetchImpl = globalThis.fetch, {
+  apiBase = "https://api.telegram.org",
+  relaySecret = "",
+} = {}) {
+  const headers = { "content-type": "application/json" };
+  if (relaySecret) headers["x-relay-secret"] = relaySecret;
   return async function call(method, params = {}, { timeoutMs = 15_000, signal } = {}) {
     let response;
     try {
-      response = await fetchImpl(`https://api.telegram.org/bot${token}/${method}`, {
+      response = await fetchImpl(`${apiBase}/bot${token}/${method}`, {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers,
         body: JSON.stringify(params),
         signal: signal
           ? AbortSignal.any([signal, AbortSignal.timeout(timeoutMs)])
           : AbortSignal.timeout(timeoutMs),
       });
     } catch (error) {
-      throw new TelegramError(`network_error:${error?.name || "Error"}`);
+      // e.g. network_error:TypeError:UND_ERR_CONNECT_TIMEOUT. The cause code
+      // tells a blocked route apart from DNS or TLS problems.
+      const cause = String(error?.cause?.code || error?.cause?.name || "").replace(/[^A-Za-z0-9_]/g, "").slice(0, 40);
+      throw new TelegramError(`network_error:${error?.name || "Error"}${cause ? `:${cause}` : ""}`);
     }
     let payload = null;
     try {

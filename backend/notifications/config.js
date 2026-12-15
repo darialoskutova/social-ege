@@ -22,6 +22,35 @@ function timeValue(env, name, fallback) {
   return raw;
 }
 
+// Optional relay outside Russia: the Moscow server cannot reach
+// api.telegram.org reliably. HTTPS only, no query or fragment; a path prefix
+// is allowed. The relay checks TELEGRAM_RELAY_SECRET (32+ characters).
+const DEFAULT_API_BASE = "https://api.telegram.org";
+
+function apiBaseValue(env) {
+  const raw = String(env.TELEGRAM_API_BASE || "").trim();
+  if (!raw) return DEFAULT_API_BASE;
+  let url;
+  try {
+    url = new URL(raw);
+  } catch {
+    throw new Error("TELEGRAM_API_BASE must be an https URL");
+  }
+  if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash) {
+    throw new Error("TELEGRAM_API_BASE must be an https URL without credentials, query or fragment");
+  }
+  return url.href.replace(/\/+$/, "");
+}
+
+function relaySecretValue(env, apiBase) {
+  const secret = String(env.TELEGRAM_RELAY_SECRET || "").trim();
+  if (apiBase === DEFAULT_API_BASE) return "";
+  if (!/^[A-Za-z0-9_-]{32,128}$/.test(secret)) {
+    throw new Error("TELEGRAM_RELAY_SECRET (32-128 letters, digits, _ or -) is required with TELEGRAM_API_BASE");
+  }
+  return secret;
+}
+
 // Telegram stays fully disabled (no queries, no network) until both the bot
 // token and the bot username are configured.
 function readTelegramConfig(env = process.env) {
@@ -36,8 +65,11 @@ function readTelegramConfig(env = process.env) {
   if (!USERNAME_PATTERN.test(username)) {
     throw new Error("TELEGRAM_BOT_USERNAME has an unexpected format");
   }
+  const apiBase = apiBaseValue(env);
   return Object.freeze({
     enabled: true,
+    apiBase,
+    relaySecret: relaySecretValue(env, apiBase),
     token,
     username,
     linkTtlMinutes: integerValue(env, "TELEGRAM_LINK_TTL_MINUTES", 15, 5, 60),

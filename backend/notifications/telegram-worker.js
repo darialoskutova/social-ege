@@ -120,14 +120,19 @@ async function cleanup(pool) {
 }
 
 function logError(scope, error) {
+  // message is safe to log: TelegramError never contains the URL or token.
   console.error(`Telegram ${scope} failed`, {
     name: error?.name,
     code: error?.code || error?.errorCode,
+    message: error?.name === "TelegramError" ? String(error.message).slice(0, 120) : undefined,
   });
 }
 
 function startTelegramWorker(pool, telegramConfig, { fetchImpl } = {}) {
-  const call = createTelegramApi(telegramConfig.token, fetchImpl);
+  const call = createTelegramApi(telegramConfig.token, fetchImpl, {
+    apiBase: telegramConfig.apiBase,
+    relaySecret: telegramConfig.relaySecret,
+  });
   let stopped = false;
   let offset = 0;
   const timers = [];
@@ -178,7 +183,9 @@ function startTelegramWorker(pool, telegramConfig, { fetchImpl } = {}) {
   every(DEADLINE_INTERVAL_MS, () => enqueueDeadlineReminders(pool), "deadline reminders");
   every(CLEANUP_INTERVAL_MS, () => cleanup(pool), "cleanup");
   pollLoop();
-  console.log("Telegram notifications worker started");
+  console.log("Telegram notifications worker started", {
+    via: telegramConfig.apiBase && telegramConfig.apiBase !== "https://api.telegram.org" ? "relay" : "direct",
+  });
 
   return {
     stop() {
