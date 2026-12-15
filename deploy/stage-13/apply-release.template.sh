@@ -302,7 +302,7 @@ while read -r sha path; do
 done < <(each_line "$RELEASE_LIST")
 while read -r _ path; do
   case "$path" in
-    backend/*.js) runuser -u daria -- /usr/bin/node --check "$work/release/$path" || fail "syntax check failed: $path" ;;
+    backend/*.js) /usr/bin/node --check "$work/release/$path" || fail "syntax check failed: $path" ;;
   esac
 done < <(each_line "$RELEASE_LIST")
 
