@@ -425,6 +425,20 @@ Browser-local data is limited to UI/legal preferences:
 - `analytics_consent` — optional analytics choice (analytics remain disabled
   unless accepted).
 
+## Telegram notifications
+
+Optional. Off unless `TELEGRAM_BOT_TOKEN` and `TELEGRAM_BOT_USERNAME` are set.
+Events are queued in `notification_outbox` inside the same transaction as the
+action, and a long-polling worker in this process delivers them with retries.
+Routes for any signed-in user:
+
+- `GET /api/notifications/telegram` — `{ available, linked, linkedAt }`;
+- `POST /api/notifications/telegram/link` — one-time `t.me` link (15 minutes);
+- `DELETE /api/notifications/telegram` — unlink and cancel queued messages.
+
+Texts never include message bodies, comments, grades or names. See
+`deploy/STAGE-13-TELEGRAM-NOTIFICATIONS.md`.
+
 ## Tests
 
 ```sh

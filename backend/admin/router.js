@@ -31,6 +31,7 @@ const {
 } = require("../materials/metadata");
 const { courseTopics, findTopic, sectionRules } = require("../study-plan/course-catalog");
 const conversationService = require("../conversations/service");
+const { notifySubmissionReviewed } = require("../notifications/outbox");
 const inboxService = require("../inbox/service");
 const progressHubService = require("../progress-hub/service");
 const {
@@ -649,7 +650,7 @@ function createAdminRouter(
       const table = type === "mock" ? "mock_submissions" : "homework_submissions";
       const submission = await withTransaction(pool, async (client) => {
         const previous = await client.query(
-          `SELECT teacher_comment, file_revision FROM ${table} WHERE id = $1 FOR UPDATE`,
+          `SELECT teacher_comment, file_revision, status FROM ${table} WHERE id = $1 FOR UPDATE`,
           [id],
         );
         if (!previous.rows[0]) {
@@ -710,6 +711,17 @@ function createAdminRouter(
             id,
             parsed.data.teacherComment,
           );
+        }
+        // Tell the student when the verdict changes or a new comment appears.
+        const commentChanged = Boolean(parsed.data.teacherComment)
+          && parsed.data.teacherComment !== previous.rows[0].teacher_comment;
+        if (parsed.data.status !== previous.rows[0].status || commentChanged) {
+          await notifySubmissionReviewed(client, {
+            studentId: updated.rows[0].user_id,
+            subjectType: type,
+            subjectId: id,
+            status: parsed.data.status,
+          });
         }
         await auditTarget(client, req.auth.user.id, "submission.reviewed", `${type}_submission`, id, {
           status: parsed.data.status,

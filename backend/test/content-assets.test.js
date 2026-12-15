@@ -61,8 +61,8 @@ test("Law homework links use the protected catalog even when it fails to load", 
 
 test("landing keeps separate production photos for hero and about", () => {
   assert.match(indexText, /class="hero-photo"[\s\S]*?src="textbook\.webp"/);
-  assert.match(indexText, /src="assets\/landing\/daria\.png"[\s\S]*?class="hero-photo"/);
+  assert.match(indexText, /src="assets\/landing\/dasha-main\.png"[\s\S]*?class="hero-photo"/);
   assert.match(indexText, /class="about-photo-paper"[\s\S]*?src="assets\/landing\/dasha2\.png"/);
-  assert.ok(fs.existsSync(path.join(root, "assets/landing/daria.png")));
+  assert.ok(fs.existsSync(path.join(root, "assets/landing/dasha-main.png")));
   assert.ok(fs.existsSync(path.join(root, "assets/landing/dasha2.png")));
 });

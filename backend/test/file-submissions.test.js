@@ -223,10 +223,10 @@ function poolFixture(users) {
         return { ...row, login: user.login, display_name: user.display_name };
       }) };
     }
-    if (normalized.startsWith("SELECT teacher_comment, file_revision FROM mock_submissions")) {
+    if (normalized.startsWith("SELECT teacher_comment, file_revision, status FROM mock_submissions")) {
       return { rows: state.mocks.filter((row) => String(row.id) === String(values[0])).map((row) => ({ ...row })) };
     }
-    if (normalized.startsWith("SELECT teacher_comment, file_revision FROM homework_submissions")) {
+    if (normalized.startsWith("SELECT teacher_comment, file_revision, status FROM homework_submissions")) {
       return { rows: state.homework.filter((row) => String(row.id) === String(values[0])).map((row) => ({ ...row })) };
     }
     if (normalized.startsWith("UPDATE mock_submissions SET status = $2")) {

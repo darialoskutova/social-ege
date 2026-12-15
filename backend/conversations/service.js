@@ -2,6 +2,7 @@
 
 const { HttpError } = require("../lib/http-error");
 const { withTransaction } = require("../lib/transaction");
+const { notifyConversationMessage } = require("../notifications/outbox");
 
 const SUBJECTS = Object.freeze({
   homework: {
@@ -275,6 +276,12 @@ async function addMessage(pool, {
       attachmentRow = inserted.rows[0];
     }
     await client.query("UPDATE conversation_threads SET updated_at = NOW() WHERE id = $1", [thread.id]);
+    await notifyConversationMessage(client, {
+      senderRole,
+      studentId: subject.user_id,
+      subjectType,
+      subjectId,
+    });
     return serializeMessage({
       ...rows[0],
       display_name: senderRole === "teacher" ? "Дарья Сергеевна" : null,

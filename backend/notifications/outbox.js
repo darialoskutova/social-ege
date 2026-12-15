@@ -1,0 +1,221 @@
+"use strict";
+
+// Notification outbox. Events are written in the same database transaction
+// as the action that caused them, so a rolled-back action never notifies.
+// A background worker (telegram-worker.js) delivers them later.
+//
+// Privacy rule: texts never include message bodies, teacher comments, grades
+// or student names. Telegram only learns that "something happened" plus a
+// non-personal topic or mock title, and the person opens the cabinet to read.
+
+const { findTopic } = require("../study-plan/course-catalog");
+const { findMock } = require("../learning/mock-catalog");
+
+let settings = { enabled: false, publicOrigin: "", deadlineReminderHours: 24 };
+
+function configureNotifications({ enabled, publicOrigin = "", deadlineReminderHours = 24 }) {
+  settings = Object.freeze({ enabled: Boolean(enabled), publicOrigin, deadlineReminderHours });
+}
+
+function notificationsEnabled() {
+  return settings.enabled;
+}
+
+function topicLabel(topicId) {
+  const topic = topicId ? findTopic(topicId) : null;
+  if (!topic) return "";
+  return `тема ${topic.lessonLabel}. ${topic.title}`;
+}
+
+function quoted(text) {
+  return text ? ` «${text}»` : "";
+}
+
+async function subjectLabel(client, subjectType, subjectId) {
+  if (subjectType === "homework") {
+    const { rows } = await client.query(
+      "SELECT topic_key FROM homework_submissions WHERE id = $1",
+      [subjectId],
+    );
+    return `ДЗ${quoted(topicLabel(rows[0]?.topic_key))}`;
+  }
+  if (subjectType === "mock") {
+    const { rows } = await client.query(
+      "SELECT mock_snapshot->>'title' AS title FROM mock_submissions WHERE id = $1",
+      [subjectId],
+    );
+    return `пробник${quoted(rows[0]?.title || "")}`;
+  }
+  if (subjectType === "test_attempt") {
+    const { rows } = await client.query(
+      "SELECT topic_key FROM test_attempts WHERE id = $1",
+      [subjectId],
+    );
+    return `тест${quoted(topicLabel(rows[0]?.topic_key))}`;
+  }
+  return "работа";
+}
+
+function withLink(text, audience) {
+  if (!settings.publicOrigin) return text;
+  const path = audience === "teacher" ? "/admin/" : "/";
+  return `${text}\n\nОткрыть: ${settings.publicOrigin}${path}`;
+}
+
+async function enqueueForStudent(client, studentId, kind, dedupeKey, body) {
+  await client.query(
+    `INSERT INTO notification_outbox (recipient_user_id, kind, dedupe_key, body)
+     SELECT u.id, $2, $3, $4
+       FROM users u
+       JOIN telegram_links t ON t.user_id = u.id
+      WHERE u.id = $1 AND u.account_status = 'active'
+     ON CONFLICT DO NOTHING`,
+    [studentId, kind, dedupeKey, withLink(body, "student")],
+  );
+}
+
+async function enqueueForTeachers(client, kind, dedupeKey, body) {
+  await client.query(
+    `INSERT INTO notification_outbox (recipient_user_id, kind, dedupe_key, body)
+     SELECT u.id, $1, $2, $3
+       FROM users u
+       JOIN telegram_links t ON t.user_id = u.id
+      WHERE u.role IN ('admin', 'teacher') AND u.account_status = 'active'
+     ON CONFLICT DO NOTHING`,
+    [kind, dedupeKey, withLink(body, "teacher")],
+  );
+}
+
+// Student uploaded (or re-uploaded) homework or a thematic mock.
+async function notifyStudentSubmission(client, { subjectType, subjectId }) {
+  if (!settings.enabled) return;
+  const label = await subjectLabel(client, subjectType, subjectId);
+  await enqueueForTeachers(
+    client,
+    "student_submission",
+    `submission:${subjectType}:${subjectId}`,
+    `📥 Новая работа на проверку: ${label}.`,
+  );
+}
+
+// A message in a work conversation, from either side.
+async function notifyConversationMessage(client, { senderRole, studentId, subjectType, subjectId }) {
+  if (!settings.enabled) return;
+  const label = await subjectLabel(client, subjectType, subjectId);
+  const dedupeKey = `message:${subjectType}:${subjectId}`;
+  if (senderRole === "teacher") {
+    await enqueueForStudent(
+      client,
+      studentId,
+      "teacher_message",
+      dedupeKey,
+      `💬 Новое сообщение от преподавателя: ${label}.`,
+    );
+  } else {
+    await enqueueForTeachers(
+      client,
+      "student_message",
+      dedupeKey,
+      `💬 Новое сообщение от ученика: ${label}.`,
+    );
+  }
+}
+
+const REVIEW_TEXT = Object.freeze({
+  accepted: "✅ Работа проверена и принята",
+  needs_revision: "✏️ Работу нужно доработать",
+});
+
+// Teacher set a final review status. "in_review" is not worth a ping.
+async function notifySubmissionReviewed(client, { studentId, subjectType, subjectId, status }) {
+  if (!settings.enabled || !REVIEW_TEXT[status]) return;
+  const label = await subjectLabel(client, subjectType, subjectId);
+  await enqueueForStudent(
+    client,
+    studentId,
+    "submission_reviewed",
+    `review:${subjectType}:${subjectId}`,
+    `${REVIEW_TEXT[status]}: ${label}. Комментарий — в личном кабинете.`,
+  );
+}
+
+function deadlineSubject(row) {
+  if (row.event_type === "homework_deadline") return `сдать ДЗ${quoted(topicLabel(row.topic_id))}`;
+  if (row.event_type === "test_deadline") return `пройти тест${quoted(topicLabel(row.topic_id))}`;
+  const mock = findMock(row.mock_id, row.mock_version);
+  return `сдать пробник${quoted(mock?.title || "")}`;
+}
+
+function deadlineTime(date, timeZone) {
+  const format = (zone) => new Intl.DateTimeFormat("ru-RU", {
+    timeZone: zone,
+    day: "numeric",
+    month: "long",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(date);
+  try {
+    return format(timeZone);
+  } catch {
+    return `${format("Europe/Moscow")} (МСК)`;
+  }
+}
+
+// Called periodically by the worker. Finds study-plan deadlines inside the
+// reminder window for linked students who have not submitted yet.
+async function enqueueDeadlineReminders(pool) {
+  if (!settings.enabled) return 0;
+  const { rows } = await pool.query(
+    `SELECT e.id, e.user_id, e.event_type, e.topic_id, e.mock_id, e.mock_version,
+            e.deadline_at, FLOOR(EXTRACT(EPOCH FROM e.deadline_at))::BIGINT AS deadline_epoch,
+            COALESCE(p.timezone, 'Europe/Moscow') AS timezone
+       FROM study_schedule_events e
+       JOIN users u ON u.id = e.user_id AND u.account_status = 'active'
+       JOIN telegram_links t ON t.user_id = e.user_id
+       LEFT JOIN student_study_plans p ON p.user_id = e.user_id
+      WHERE e.status = 'scheduled'
+        AND e.event_type IN ('homework_deadline', 'test_deadline', 'thematic_mock')
+        AND e.deadline_at > NOW()
+        AND e.deadline_at <= NOW() + make_interval(hours => $1::INT)
+        AND NOT EXISTS (
+          SELECT 1 FROM notification_outbox o
+           WHERE o.recipient_user_id = e.user_id
+             AND o.kind = 'deadline_reminder'
+             AND o.dedupe_key = 'deadline:' || e.id || ':' || FLOOR(EXTRACT(EPOCH FROM e.deadline_at))::BIGINT
+        )
+        AND NOT (e.event_type = 'homework_deadline' AND EXISTS (
+          SELECT 1 FROM homework_submissions h
+           WHERE h.user_id = e.user_id AND h.topic_key = e.topic_id))
+        AND NOT (e.event_type = 'test_deadline' AND EXISTS (
+          SELECT 1 FROM test_attempts a
+           WHERE a.user_id = e.user_id AND a.test_key = e.test_key))
+        AND NOT (e.event_type = 'thematic_mock' AND EXISTS (
+          SELECT 1 FROM mock_submissions m
+           WHERE m.user_id = e.user_id AND m.mock_id = e.mock_id AND m.mock_version = e.mock_version))
+      ORDER BY e.deadline_at
+      LIMIT 200`,
+    [settings.deadlineReminderHours],
+  );
+  for (const row of rows) {
+    const when = deadlineTime(new Date(row.deadline_at), row.timezone);
+    const body = withLink(`⏰ Скоро дедлайн: ${deadlineSubject(row)} — до ${when}.`, "student");
+    await pool.query(
+      `INSERT INTO notification_outbox (recipient_user_id, kind, dedupe_key, body)
+       VALUES ($1, 'deadline_reminder', $2, $3)
+       ON CONFLICT DO NOTHING`,
+      [row.user_id, `deadline:${row.id}:${row.deadline_epoch}`, body],
+    );
+  }
+  return rows.length;
+}
+
+module.exports = {
+  configureNotifications,
+  enqueueDeadlineReminders,
+  notificationsEnabled,
+  notifyConversationMessage,
+  notifyStudentSubmission,
+  notifySubmissionReviewed,
+  // exported for tests
+  deadlineTime,
+};

@@ -7,7 +7,7 @@
   <meta name="referrer" content="same-origin">
   <title>Панель преподавателя</title>
   <link rel="stylesheet" href="/account-pages.css">
-  <link rel="stylesheet" href="/admin/admin.css?v=20261127-lesson-notes">
+  <link rel="stylesheet" href="/admin/admin.css?v=20261215-telegram">
 </head>
 <body>
   <aside class="admin-sidebar" id="teacher-navigation">
@@ -127,6 +127,7 @@
           <div><h1>Настройки</h1><p>Аккаунты учеников, активация и смена пароля.</p></div>
           <button class="primary-button" type="button" data-create-student>Добавить ученика</button>
         </div>
+        <section class="telegram-connect" data-telegram-connect="teacher" aria-label="Уведомления в Telegram" hidden></section>
         <p class="admin-message" data-admin-message role="status" aria-live="polite"></p>
         <div class="settings-list" data-settings-list></div>
         <div class="table-state" data-settings-state>Загружаем аккаунты…</div>
@@ -284,6 +285,7 @@
 
   <script src="/feedback-renderer.js?v=20261020-feedback-ui" defer></script>
   <script src="/frontend-state.js?v=20261127-checklist" defer></script>
-  <script src="/admin/admin.js?v=20261127-lesson-notes" defer></script>
+  <script src="/telegram-connect.js?v=20261215-telegram" defer></script>
+  <script src="/admin/admin.js?v=20261215-telegram" defer></script>
 </body>
 </html>

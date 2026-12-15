@@ -1351,6 +1351,7 @@
       document.querySelector("[data-admin-initials]").textContent = initials(access.user.name);
       const firstName = access.user.firstName || access.user.name.trim().split(/\s+/)[0];
       document.querySelector("[data-admin-greeting]").textContent = firstName ? `Добро пожаловать, ${firstName}!` : "Панель преподавателя";
+      window.TelegramConnect?.refresh();
       const [studentPayload, inboxPayload, catalogPayload, schedulePayload, testsPayload, materialsPayload] = await Promise.all([
         api("/students"), api("/inbox"), api("/course-catalog"), api("/schedule"), api("/tests"), api("/materials"),
       ]);

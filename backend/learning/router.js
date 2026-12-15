@@ -28,6 +28,7 @@ const { readMaterialConfig } = require("../materials/service");
 const defaultReferenceService = require("../reference/service");
 const progressHubService = require("../progress-hub/service");
 const conversationService = require("../conversations/service");
+const { notifyStudentSubmission } = require("../notifications/outbox");
 const {
   optionalMessageText,
   readConversationAttachmentConfig,
@@ -781,6 +782,7 @@ function createLearningRouter(
         await conversationService.appendKnownStudentMessage(
           client, req.auth.user.id, "homework", row.id, studentComment,
         );
+        await notifyStudentSubmission(client, { subjectType: "homework", subjectId: row.id });
         const progress = await markProgress(client, req.auth.user.id, topic, { homeworkSubmitted: true });
         return {
           submission: serializeHomework(row, req.auth.user, insertedFile.rows),
@@ -990,6 +992,7 @@ function createLearningRouter(
         await conversationService.appendKnownStudentMessage(
           client, req.auth.user.id, "mock", row.id, studentComment,
         );
+        await notifyStudentSubmission(client, { subjectType: "mock", subjectId: row.id });
         return serializeMockSubmission(row, req.auth.user);
       });
     } catch (error) {

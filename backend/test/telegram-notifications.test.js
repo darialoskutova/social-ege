@@ -1,0 +1,254 @@
+"use strict";
+
+const test = require("node:test");
+const { afterEach } = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const { readTelegramConfig } = require("../notifications/config");
+const outbox = require("../notifications/outbox");
+const { TelegramError } = require("../notifications/telegram-api");
+const { backoffSeconds, cleanup, deliverDue, handleUpdate, TEXT } = require("../notifications/telegram-worker");
+
+const VALID_TOKEN = "123456789:AAH-abcdefghijklmnopqrstuvwxyz012345";
+
+function normalized(sql) {
+  return sql.replace(/\s+/g, " ").trim();
+}
+
+function recordingClient(responder = () => ({ rows: [], rowCount: 0 })) {
+  const calls = [];
+  return {
+    calls,
+    async query(sql, values = []) {
+      const text = normalized(sql);
+      calls.push({ sql: text, values });
+      return responder(text, values);
+    },
+  };
+}
+
+function transactionalPool(responder) {
+  const client = recordingClient(responder);
+  return {
+    client,
+    calls: client.calls,
+    query: client.query,
+    async connect() {
+      return { query: client.query, release() {} };
+    },
+  };
+}
+
+afterEach(() => {
+  outbox.configureNotifications({ enabled: false });
+});
+
+test("Telegram stays off when no bot is configured", () => {
+  assert.deepEqual(readTelegramConfig({}), { enabled: false });
+});
+
+test("Telegram config rejects a malformed token and accepts a real-looking one", () => {
+  assert.throws(
+    () => readTelegramConfig({ TELEGRAM_BOT_TOKEN: "nope", TELEGRAM_BOT_USERNAME: "social_ege_bot" }),
+    /TELEGRAM_BOT_TOKEN/,
+  );
+  const config = readTelegramConfig({
+    TELEGRAM_BOT_TOKEN: VALID_TOKEN,
+    TELEGRAM_BOT_USERNAME: "@social_ege_bot",
+  });
+  assert.equal(config.enabled, true);
+  assert.equal(config.username, "social_ege_bot");
+  assert.equal(config.linkTtlMinutes, 15);
+  assert.equal(config.deadlineReminderHours, 24);
+});
+
+test("disabled notifications never touch the database", async () => {
+  const client = recordingClient(() => {
+    throw new Error("no query expected");
+  });
+  await outbox.notifyStudentSubmission(client, { subjectType: "homework", subjectId: 1 });
+  await outbox.notifyConversationMessage(client, {
+    senderRole: "teacher", studentId: 1, subjectType: "homework", subjectId: 1,
+  });
+  await outbox.notifySubmissionReviewed(client, {
+    studentId: 1, subjectType: "homework", subjectId: 1, status: "accepted",
+  });
+  assert.equal(await outbox.enqueueDeadlineReminders(client), 0);
+  assert.equal(client.calls.length, 0);
+});
+
+test("a teacher reply notifies only the linked student, without the message text", async () => {
+  outbox.configureNotifications({ enabled: true, publicOrigin: "https://social-ege.example" });
+  const client = recordingClient((sql) => (
+    sql.startsWith("SELECT topic_key FROM homework_submissions")
+      ? { rows: [{ topic_key: "law44" }] }
+      : { rows: [], rowCount: 1 }
+  ));
+  await outbox.notifyConversationMessage(client, {
+    senderRole: "teacher", studentId: 7, subjectType: "homework", subjectId: 101,
+  });
+  const insert = client.calls.find((call) => call.sql.startsWith("INSERT INTO notification_outbox"));
+  assert.ok(insert, "notification was queued");
+  assert.match(insert.sql, /JOIN telegram_links/);
+  assert.match(insert.sql, /ON CONFLICT DO NOTHING/);
+  const [studentId, kind, dedupeKey, body] = insert.values;
+  assert.equal(studentId, 7);
+  assert.equal(kind, "teacher_message");
+  assert.equal(dedupeKey, "message:homework:101");
+  assert.match(body, /Новое сообщение от преподавателя/);
+  assert.match(body, /тема 44\. Система права/);
+  assert.match(body, /https:\/\/social-ege\.example\/$/);
+});
+
+test("a student message goes to teachers and links to the teacher panel", async () => {
+  outbox.configureNotifications({ enabled: true, publicOrigin: "https://social-ege.example" });
+  const client = recordingClient((sql) => (
+    sql.startsWith("SELECT mock_snapshot")
+      ? { rows: [{ title: "Пробник по праву" }] }
+      : { rows: [], rowCount: 1 }
+  ));
+  await outbox.notifyConversationMessage(client, {
+    senderRole: "student", studentId: 7, subjectType: "mock", subjectId: 201,
+  });
+  const insert = client.calls.find((call) => call.sql.startsWith("INSERT INTO notification_outbox"));
+  assert.match(insert.sql, /u\.role IN \('admin', 'teacher'\)/);
+  assert.equal(insert.values[0], "student_message");
+  assert.match(insert.values[2], /пробник «Пробник по праву»/);
+  assert.match(insert.values[2], /\/admin\/$/);
+});
+
+test("only final review statuses notify the student", async () => {
+  outbox.configureNotifications({ enabled: true });
+  const client = recordingClient(() => ({ rows: [{ topic_key: "law44" }], rowCount: 1 }));
+  await outbox.notifySubmissionReviewed(client, {
+    studentId: 7, subjectType: "homework", subjectId: 101, status: "in_review",
+  });
+  assert.equal(client.calls.length, 0);
+  await outbox.notifySubmissionReviewed(client, {
+    studentId: 7, subjectType: "homework", subjectId: 101, status: "needs_revision",
+  });
+  const insert = client.calls.find((call) => call.sql.startsWith("INSERT INTO notification_outbox"));
+  assert.equal(insert.values[1], "submission_reviewed");
+  assert.match(insert.values[3], /нужно доработать/);
+  assert.doesNotMatch(insert.values[3], /Открыть:/, "no link without a public origin");
+});
+
+test("deadline reminders skip submitted work and are queued once per deadline", async () => {
+  outbox.configureNotifications({ enabled: true });
+  const deadline = new Date("2026-12-16T20:59:00Z");
+  const pool = recordingClient((sql) => (
+    sql.startsWith("SELECT e.id")
+      ? { rows: [{
+        id: 55, user_id: 7, event_type: "homework_deadline", topic_id: "law44",
+        deadline_at: deadline, deadline_epoch: "1797454740", timezone: "Europe/Moscow",
+      }] }
+      : { rows: [], rowCount: 1 }
+  ));
+  assert.equal(await outbox.enqueueDeadlineReminders(pool), 1);
+  const select = pool.calls[0].sql;
+  assert.match(select, /NOT \(e\.event_type = 'homework_deadline' AND EXISTS/);
+  assert.match(select, /o\.kind = 'deadline_reminder'/);
+  const insert = pool.calls[1];
+  assert.equal(insert.values[1], "deadline:55:1797454740");
+  assert.match(insert.values[2], /Скоро дедлайн: сдать ДЗ «тема 44/);
+  assert.match(insert.values[2], /16 декабря/);
+});
+
+test("worker: links a chat only from a private /start with a well-formed token", async () => {
+  const replies = [];
+  const call = async (method, params) => { replies.push({ method, params }); };
+  const pool = transactionalPool(() => ({ rows: [], rowCount: 0 }));
+
+  await handleUpdate(pool, call, { message: { chat: { id: 5, type: "group" }, text: "/start x" } });
+  assert.equal(replies.length, 0, "group chats are ignored");
+
+  await handleUpdate(pool, call, { message: { chat: { id: 5, type: "private" }, text: "/start bad" } });
+  assert.equal(replies.at(-1).params.text, TEXT.invalidLink);
+  assert.equal(pool.calls.length, 0, "malformed token never reaches the database");
+
+  await handleUpdate(pool, call, { message: { chat: { id: 5, type: "private" }, text: "привет" } });
+  assert.equal(replies.at(-1).params.text, TEXT.howTo);
+});
+
+test("worker: a valid unused token links the chat and replaces old links", async () => {
+  const replies = [];
+  const call = async (method, params) => { replies.push(params); };
+  const pool = transactionalPool((sql) => (
+    sql.startsWith("SELECT t.user_id") ? { rows: [{ user_id: 7 }] } : { rows: [], rowCount: 1 }
+  ));
+  await handleUpdate(pool, call, {
+    message: { chat: { id: 5, type: "private" }, text: `/start ${"A".repeat(32)}` },
+  });
+  assert.equal(replies.at(-1).text, TEXT.linked);
+  const sqls = pool.calls.map((item) => item.sql);
+  assert.ok(sqls.includes("BEGIN") && sqls.includes("COMMIT"));
+  assert.ok(sqls.some((sql) => sql.startsWith("UPDATE telegram_link_tokens SET used_at")));
+  assert.ok(sqls.some((sql) => sql.startsWith("DELETE FROM telegram_links WHERE user_id = $1 OR chat_id = $2")));
+  assert.ok(sqls.some((sql) => sql.startsWith("INSERT INTO telegram_links")));
+});
+
+test("worker: delivery marks sent, drops blocked chats and backs off on errors", async () => {
+  const claimed = [
+    { id: 1, recipient_user_id: 7, body: "a", attempts: 1, chat_id: 501 },
+    { id: 2, recipient_user_id: 8, body: "b", attempts: 1, chat_id: 502 },
+    { id: 3, recipient_user_id: 9, body: "c", attempts: 2, chat_id: 503 },
+    { id: 4, recipient_user_id: 10, body: "d", attempts: 1, chat_id: null },
+  ];
+  const pool = transactionalPool((sql) => (
+    sql.startsWith("UPDATE notification_outbox o") ? { rows: claimed } : { rows: [], rowCount: 1 }
+  ));
+  const call = async (method, params) => {
+    if (params.chat_id === 502) throw new TelegramError("Forbidden: bot was blocked by the user", { errorCode: 403 });
+    if (params.chat_id === 503) throw new TelegramError("Too Many Requests", { errorCode: 429, retryAfter: 120 });
+  };
+  assert.equal(await deliverDue(pool, call), 4);
+  const updates = pool.calls.filter((item) => item.sql.startsWith("UPDATE notification_outbox SET"));
+  const byId = (id) => updates.filter((item) => item.values[0] === id).map((item) => item.sql);
+  assert.match(byId(1)[0], /sent_at = NOW\(\)/);
+  assert.match(byId(2)[0], /cancelled_at = NOW\(\)/);
+  assert.ok(pool.calls.some((item) => item.sql.startsWith("DELETE FROM telegram_links WHERE chat_id = $1")
+    && item.values[0] === 502));
+  assert.match(byId(3)[0], /next_attempt_at = NOW\(\) \+ make_interval/);
+  assert.equal(updates.find((item) => item.values[0] === 3).values[1], 120);
+  assert.match(byId(4)[0], /cancelled_at = NOW\(\)/);
+});
+
+test("cleanup removes old delivered notifications and spent link tokens", async () => {
+  const pool = recordingClient();
+  await cleanup(pool);
+  assert.equal(pool.calls.length, 2);
+  assert.match(pool.calls[0].sql, /^DELETE FROM notification_outbox WHERE COALESCE\(sent_at, cancelled_at\) </);
+  assert.equal(pool.calls[0].values[0], 30);
+  assert.match(pool.calls[1].sql, /^DELETE FROM telegram_link_tokens/);
+});
+
+test("backoff grows and is capped at one hour", () => {
+  assert.equal(backoffSeconds(1), 30);
+  assert.equal(backoffSeconds(2), 60);
+  assert.equal(backoffSeconds(4), 240);
+  assert.equal(backoffSeconds(20), 3600);
+});
+
+test("migration keeps message bodies out of the outbox and is additive", () => {
+  const sql = fs.readFileSync(
+    path.resolve(__dirname, "../migrations/020_telegram_notifications.sql"),
+    "utf8",
+  );
+  assert.doesNotMatch(sql, /\b(DROP|ALTER TABLE|TRUNCATE)\b/i);
+  assert.doesNotMatch(sql, /^\s*(UPDATE|DELETE FROM)\b/im);
+  assert.match(sql, /CREATE TABLE IF NOT EXISTS telegram_links/);
+  assert.match(sql, /notification_outbox_pending_dedupe_idx/);
+});
+
+test("both pages include the Telegram block", () => {
+  const root = path.resolve(__dirname, "../..");
+  const cabinet = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  const admin = fs.readFileSync(path.join(root, "admin/index.html"), "utf8");
+  assert.match(cabinet, /data-telegram-connect="student"/);
+  assert.match(cabinet, /telegram-connect\.js/);
+  assert.match(admin, /data-telegram-connect="teacher"/);
+  assert.match(admin, /\/telegram-connect\.js/);
+  const script = fs.readFileSync(path.join(root, "telegram-connect.js"), "utf8");
+  assert.doesNotMatch(script, /innerHTML/, "rendering uses DOM nodes only");
+});
