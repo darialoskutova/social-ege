@@ -1,0 +1,294 @@
+/* "Уведомления в Telegram" block (telegram-connect.js), shared by the student
+   cabinet and the teacher panel. :is(#appView, body) gives every rule id
+   specificity so page-wide heading and button styles do not leak in. */
+:is(#appView, body) .telegram-connect {
+    --tg-blue: #229ed9;
+    --tg-blue-dark: #1a87bb;
+    --tg-ink: #14324a;
+    --tg-muted: #4f6578;
+    --tg-soft: #e6f4fc;
+    --tg-line: #cfe6f5;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 24px 28px;
+    margin: 0 0 28px;
+    padding: 28px 32px;
+    border: 1px solid var(--tg-line);
+    border-radius: 22px;
+    background:
+        radial-gradient(circle at 0% 0%, rgba(55, 174, 226, .16), transparent 45%),
+        linear-gradient(135deg, #f4fbff 0%, #ffffff 65%);
+    box-shadow: 0 10px 30px rgba(20, 80, 120, .08);
+    color: var(--tg-ink);
+    font-family: inherit;
+}
+
+:is(#appView, body) .telegram-connect[hidden] { display: none; }
+
+:is(#appView, body) .telegram-connect.is-linked {
+    --tg-line: #cde9d8;
+    background:
+        radial-gradient(circle at 0% 0%, rgba(47, 160, 100, .14), transparent 45%),
+        linear-gradient(135deg, #f4fcf7 0%, #ffffff 65%);
+}
+
+:is(#appView, body) .telegram-connect__icon {
+    position: relative;
+    width: 76px;
+    height: 76px;
+    flex: none;
+}
+
+:is(#appView, body) .telegram-connect__logo {
+    display: block;
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 8px 16px rgba(34, 158, 217, .35));
+}
+
+:is(#appView, body) .telegram-connect.is-linked .telegram-connect__icon::after {
+    content: "✓";
+    position: absolute;
+    right: -4px;
+    bottom: -4px;
+    display: grid;
+    width: 28px;
+    height: 28px;
+    place-items: center;
+    border: 3px solid #ffffff;
+    border-radius: 50%;
+    background: #2f9e62;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1;
+}
+
+:is(#appView, body) .telegram-connect__copy { min-width: 0; }
+
+:is(#appView, body) .telegram-connect__eyebrow {
+    margin: 0 0 6px;
+    color: var(--tg-blue-dark);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+:is(#appView, body) .telegram-connect__title {
+    margin: 0 0 8px;
+    color: var(--tg-ink);
+    font-family: inherit;
+    font-size: 26px;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -.02em;
+}
+
+:is(#appView, body) .telegram-connect__text {
+    max-width: 640px;
+    margin: 0;
+    color: var(--tg-muted);
+    font-size: 17px;
+    line-height: 1.5;
+}
+
+:is(#appView, body) .telegram-connect__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+:is(#appView, body) .telegram-connect__chip {
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: var(--tg-soft);
+    color: #145f8a;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+:is(#appView, body) .telegram-connect__status {
+    display: inline-flex;
+    margin: 0 0 10px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: #dcf3e5;
+    color: #1d6b42;
+    font-size: 15px;
+    font-weight: 800;
+}
+
+:is(#appView, body) .telegram-connect__steps {
+    display: grid;
+    gap: 8px;
+    margin: 6px 0 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: tg-step;
+    color: var(--tg-ink);
+    font-size: 17px;
+    line-height: 1.4;
+}
+
+:is(#appView, body) .telegram-connect__steps li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    counter-increment: tg-step;
+}
+
+:is(#appView, body) .telegram-connect__steps li::before {
+    content: counter(tg-step);
+    display: grid;
+    width: 28px;
+    height: 28px;
+    flex: none;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--tg-blue);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 800;
+}
+
+:is(#appView, body) .telegram-connect__hint {
+    margin: 12px 0 0;
+    color: var(--tg-muted);
+    font-size: 14px;
+}
+
+:is(#appView, body) .telegram-connect__error {
+    margin: 12px 0 0;
+    color: #b3263b;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+:is(#appView, body) .telegram-connect__actions {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    min-width: 220px;
+}
+
+:is(#appView, body) .telegram-connect__button {
+    display: inline-flex;
+    min-height: 52px;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 0;
+    padding: 12px 24px;
+    border: 2px solid transparent;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 1.1;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color .15s ease, transform .15s ease, box-shadow .15s ease;
+}
+
+:is(#appView, body) .telegram-connect__button--primary {
+    background: var(--tg-blue);
+    color: #ffffff;
+    box-shadow: 0 8px 18px rgba(34, 158, 217, .32);
+}
+
+:is(#appView, body) .telegram-connect__button--primary:hover {
+    background: var(--tg-blue-dark);
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+:is(#appView, body) .telegram-connect__button--secondary {
+    border-color: #bcdcef;
+    background: #ffffff;
+    color: #17668f;
+}
+
+:is(#appView, body) .telegram-connect__button--secondary:hover {
+    border-color: var(--tg-blue);
+    background: #f1f9fe;
+}
+
+:is(#appView, body) .telegram-connect__button:focus-visible {
+    outline: 3px solid rgba(34, 158, 217, .45);
+    outline-offset: 3px;
+}
+
+:is(#appView, body) .telegram-connect__button:disabled {
+    opacity: .55;
+    cursor: wait;
+    transform: none;
+}
+
+:is(#appView, body) .telegram-connect__button-icon {
+    width: 22px;
+    height: 22px;
+    flex: none;
+}
+
+html[data-theme="dark"] :is(#appView, body) .telegram-connect {
+    --tg-ink: #eaf4fb;
+    --tg-muted: #b3c6d6;
+    --tg-soft: rgba(55, 174, 226, .18);
+    --tg-line: #2d4c63;
+    background:
+        radial-gradient(circle at 0% 0%, rgba(55, 174, 226, .22), transparent 45%),
+        linear-gradient(135deg, #182a39 0%, #14202b 65%);
+    box-shadow: none;
+}
+
+html[data-theme="dark"] :is(#appView, body) .telegram-connect.is-linked {
+    --tg-line: #2f5a44;
+    background:
+        radial-gradient(circle at 0% 0%, rgba(47, 160, 100, .22), transparent 45%),
+        linear-gradient(135deg, #172c24 0%, #14202b 65%);
+}
+
+html[data-theme="dark"] :is(#appView, body) .telegram-connect__eyebrow { color: #6cc6f0; }
+html[data-theme="dark"] :is(#appView, body) .telegram-connect__chip { color: #a9dcf5; }
+html[data-theme="dark"] :is(#appView, body) .telegram-connect__status { background: rgba(47, 158, 98, .25); color: #b5ecc9; }
+html[data-theme="dark"] :is(#appView, body) .telegram-connect__error { color: #ffb3bd; }
+html[data-theme="dark"] :is(#appView, body) .telegram-connect__button--secondary { border-color: #3b6684; background: transparent; color: #cfeaf8; }
+html[data-theme="dark"] :is(#appView, body) .telegram-connect__button--secondary:hover { background: rgba(55, 174, 226, .12); }
+html[data-theme="dark"] :is(#appView, body) .telegram-connect.is-linked .telegram-connect__icon::after { border-color: #14202b; }
+
+@media (max-width: 760px) {
+    :is(#appView, body) .telegram-connect {
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 18px;
+        padding: 22px 20px;
+        border-radius: 18px;
+    }
+
+    :is(#appView, body) .telegram-connect__icon {
+        width: 56px;
+        height: 56px;
+        align-self: start;
+    }
+
+    :is(#appView, body) .telegram-connect__title { font-size: 22px; }
+    :is(#appView, body) .telegram-connect__text,
+    :is(#appView, body) .telegram-connect__steps { font-size: 16px; }
+
+    :is(#appView, body) .telegram-connect__actions {
+        grid-column: 1 / -1;
+        min-width: 0;
+    }
+
+    :is(#appView, body) .telegram-connect__button { width: 100%; white-space: normal; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :is(#appView, body) .telegram-connect__button { transition: none; }
+}
