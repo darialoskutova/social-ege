@@ -31,7 +31,8 @@ function readTelegramConfig(env = process.env) {
     token,
     username,
     linkTtlMinutes: integerValue(env, "TELEGRAM_LINK_TTL_MINUTES", 15, 5, 60),
-    deadlineReminderHours: integerValue(env, "TELEGRAM_DEADLINE_REMINDER_HOURS", 24, 1, 72),
+    // Hour of the evening before a deadline when the reminder goes out.
+    deadlineReminderHour: integerValue(env, "TELEGRAM_DEADLINE_REMINDER_HOUR", 22, 9, 22),
   });
 }
 

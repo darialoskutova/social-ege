@@ -11,10 +11,10 @@
 const { findTopic } = require("../study-plan/course-catalog");
 const { findMock } = require("../learning/mock-catalog");
 
-let settings = { enabled: false, publicOrigin: "", deadlineReminderHours: 24 };
+let settings = { enabled: false, publicOrigin: "", deadlineReminderHour: 22 };
 
-function configureNotifications({ enabled, publicOrigin = "", deadlineReminderHours = 24 }) {
-  settings = Object.freeze({ enabled: Boolean(enabled), publicOrigin, deadlineReminderHours });
+function configureNotifications({ enabled, publicOrigin = "", deadlineReminderHour = 22 }) {
+  settings = Object.freeze({ enabled: Boolean(enabled), publicOrigin, deadlineReminderHour });
 }
 
 function notificationsEnabled() {
@@ -161,22 +161,38 @@ function deadlineTime(date, timeZone) {
   }
 }
 
-// Called periodically by the worker. Finds study-plan deadlines inside the
-// reminder window for linked students who have not submitted yet.
+// Called periodically by the worker (every 10 minutes). A reminder is due at
+// <deadlineReminderHour>:00 on the evening before the deadline day, in the
+// student's time zone. If that moment was missed by more than an hour (the
+// student linked Telegram late, or the server was down), it is sent in the
+// next daytime window, 09:00–21:59, and never at night. Linked students only,
+// and only while the work is not submitted.
 async function enqueueDeadlineReminders(pool) {
   if (!settings.enabled) return 0;
   const { rows } = await pool.query(
     `SELECT e.id, e.user_id, e.event_type, e.topic_id, e.mock_id, e.mock_version,
             e.deadline_at, FLOOR(EXTRACT(EPOCH FROM e.deadline_at))::BIGINT AS deadline_epoch,
-            COALESCE(p.timezone, 'Europe/Moscow') AS timezone
+            r.timezone,
+            (e.deadline_at AT TIME ZONE r.timezone)::DATE = (NOW() AT TIME ZONE r.timezone)::DATE AS due_today
        FROM study_schedule_events e
        JOIN users u ON u.id = e.user_id AND u.account_status = 'active'
        JOIN telegram_links t ON t.user_id = e.user_id
        LEFT JOIN student_study_plans p ON p.user_id = e.user_id
+      CROSS JOIN LATERAL (
+        SELECT COALESCE(p.timezone, 'Europe/Moscow') AS timezone
+      ) AS tz
+      CROSS JOIN LATERAL (
+        SELECT tz.timezone,
+               (((e.deadline_at AT TIME ZONE tz.timezone)::DATE - 1)
+                 + make_time($1::INT, 0, 0)) AT TIME ZONE tz.timezone AS remind_at
+      ) AS r
       WHERE e.status = 'scheduled'
         AND e.event_type IN ('homework_deadline', 'test_deadline', 'thematic_mock')
         AND e.deadline_at > NOW()
-        AND e.deadline_at <= NOW() + make_interval(hours => $1::INT)
+        AND e.deadline_at <= NOW() + INTERVAL '3 days'
+        AND NOW() >= r.remind_at
+        AND (NOW() < r.remind_at + INTERVAL '1 hour'
+             OR EXTRACT(HOUR FROM NOW() AT TIME ZONE r.timezone) BETWEEN 9 AND 21)
         AND NOT EXISTS (
           SELECT 1 FROM notification_outbox o
            WHERE o.recipient_user_id = e.user_id
@@ -194,11 +210,12 @@ async function enqueueDeadlineReminders(pool) {
            WHERE m.user_id = e.user_id AND m.mock_id = e.mock_id AND m.mock_version = e.mock_version))
       ORDER BY e.deadline_at
       LIMIT 200`,
-    [settings.deadlineReminderHours],
+    [settings.deadlineReminderHour],
   );
   for (const row of rows) {
     const when = deadlineTime(new Date(row.deadline_at), row.timezone);
-    const body = withLink(`⏰ Скоро дедлайн: ${deadlineSubject(row)} — до ${when}.`, "student");
+    const lead = row.due_today ? "Сегодня срок" : "Завтра срок";
+    const body = withLink(`⏰ ${lead}: ${deadlineSubject(row)} — до ${when}.`, "student");
     await pool.query(
       `INSERT INTO notification_outbox (recipient_user_id, kind, dedupe_key, body)
        VALUES ($1, 'deadline_reminder', $2, $3)

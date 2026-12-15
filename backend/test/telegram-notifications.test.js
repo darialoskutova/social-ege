@@ -60,7 +60,7 @@ test("Telegram config rejects a malformed token and accepts a real-looking one",
   assert.equal(config.enabled, true);
   assert.equal(config.username, "social_ege_bot");
   assert.equal(config.linkTtlMinutes, 15);
-  assert.equal(config.deadlineReminderHours, 24);
+  assert.equal(config.deadlineReminderHour, 22);
 });
 
 test("disabled notifications never touch the database", async () => {
@@ -151,8 +151,35 @@ test("deadline reminders skip submitted work and are queued once per deadline", 
   assert.match(select, /o\.kind = 'deadline_reminder'/);
   const insert = pool.calls[1];
   assert.equal(insert.values[1], "deadline:55:1797454740");
-  assert.match(insert.values[2], /Скоро дедлайн: сдать ДЗ «тема 44/);
+  assert.match(insert.values[2], /Завтра срок: сдать ДЗ «тема 44/);
   assert.match(insert.values[2], /16 декабря/);
+});
+
+test("deadline reminders go out at 22:00 the evening before, never at night", async () => {
+  outbox.configureNotifications({ enabled: true, deadlineReminderHour: 22 });
+  const pool = recordingClient((sql) => (
+    sql.startsWith("SELECT e.id")
+      ? { rows: [{
+        id: 56, user_id: 7, event_type: "test_deadline", topic_id: "law44",
+        deadline_at: new Date("2026-12-16T20:59:00Z"), deadline_epoch: "1797454740",
+        timezone: "Europe/Moscow", due_today: true,
+      }] }
+      : { rows: [], rowCount: 1 }
+  ));
+  assert.equal(await outbox.enqueueDeadlineReminders(pool), 1);
+  const select = pool.calls[0];
+  assert.deepEqual(select.values, [22]);
+  assert.match(select.sql, /::DATE - 1\)\s+\+ make_time\(\$1::INT, 0, 0\)\) AT TIME ZONE tz\.timezone AS remind_at/);
+  assert.match(select.sql, /NOW\(\) >= r\.remind_at/);
+  assert.match(select.sql, /NOW\(\) < r\.remind_at \+ INTERVAL '1 hour'/);
+  assert.match(select.sql, /BETWEEN 9 AND 21/, "late reminders wait for daytime");
+  assert.match(pool.calls[1].values[2], /^⏰ Сегодня срок: пройти тест «тема 44/);
+});
+
+test("reminder hour is configurable within 9..22", () => {
+  const base = { TELEGRAM_BOT_TOKEN: VALID_TOKEN, TELEGRAM_BOT_USERNAME: "daria_ege_bot" };
+  assert.equal(readTelegramConfig({ ...base, TELEGRAM_DEADLINE_REMINDER_HOUR: "19" }).deadlineReminderHour, 19);
+  assert.throws(() => readTelegramConfig({ ...base, TELEGRAM_DEADLINE_REMINDER_HOUR: "3" }));
 });
 
 test("worker: links a chat only from a private /start with a well-formed token", async () => {
