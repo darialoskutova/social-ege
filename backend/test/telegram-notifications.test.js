@@ -280,7 +280,7 @@ test("both pages include the Telegram block", () => {
   assert.doesNotMatch(script, /innerHTML/, "rendering uses DOM nodes only");
 });
 
-test("relay: config requires an https base and a secret", () => {
+test("relay: config requires an https base; the secret is optional", () => {
   const base = { TELEGRAM_BOT_TOKEN: VALID_TOKEN, TELEGRAM_BOT_USERNAME: "daria_ege_bot" };
   const direct = readTelegramConfig(base);
   assert.equal(direct.apiBase, "https://api.telegram.org");
@@ -291,7 +291,10 @@ test("relay: config requires an https base and a secret", () => {
   });
   assert.equal(relayed.apiBase, "https://tg-relay.example.workers.dev");
   assert.equal(relayed.relaySecret, secret);
-  assert.throws(() => readTelegramConfig({ ...base, TELEGRAM_API_BASE: "https://relay.example" }), /RELAY_SECRET/);
+  const ipOnly = readTelegramConfig({ ...base, TELEGRAM_API_BASE: "https://tg.daria-ege.ru" });
+  assert.equal(ipOnly.apiBase, "https://tg.daria-ege.ru");
+  assert.equal(ipOnly.relaySecret, "", "an IP-restricted relay needs no secret");
+  assert.throws(() => readTelegramConfig({ ...base, TELEGRAM_API_BASE: "https://relay.example", TELEGRAM_RELAY_SECRET: "short" }), /RELAY_SECRET/);
   assert.throws(() => readTelegramConfig({ ...base, TELEGRAM_API_BASE: "http://relay.example", TELEGRAM_RELAY_SECRET: secret }));
   assert.throws(() => readTelegramConfig({ ...base, TELEGRAM_API_BASE: "https://relay.example/?x=1", TELEGRAM_RELAY_SECRET: secret }));
 });

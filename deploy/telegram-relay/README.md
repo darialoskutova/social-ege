@@ -1,5 +1,12 @@
 # Telegram relay
 
+**Production choice (2026-12-16): a small VPS abroad.** `workers.dev` is
+blocked from the Moscow server too. `setup-vps.sh <domain> <moscow-ip>` turns a
+fresh Ubuntu 24.04 VPS into an nginx relay that accepts only the Moscow
+server's IP, at `https://tg.daria-ege.ru` (A record in Selectel DNS). Server
+`.env`: `TELEGRAM_API_BASE=https://tg.daria-ege.ru` (no secret needed).
+The Cloudflare Worker below is kept for reference.
+
 The production server in Moscow cannot reach `api.telegram.org` reliably
 (IPv4 connections time out, 2026-12-15). The bot can send its Bot API calls
 through a small relay outside Russia instead.

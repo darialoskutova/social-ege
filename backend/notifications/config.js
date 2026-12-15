@@ -24,7 +24,7 @@ function timeValue(env, name, fallback) {
 
 // Optional relay outside Russia: the Moscow server cannot reach
 // api.telegram.org reliably. HTTPS only, no query or fragment; a path prefix
-// is allowed. The relay checks TELEGRAM_RELAY_SECRET (32+ characters).
+// is allowed.
 const DEFAULT_API_BASE = "https://api.telegram.org";
 
 function apiBaseValue(env) {
@@ -42,11 +42,13 @@ function apiBaseValue(env) {
   return url.href.replace(/\/+$/, "");
 }
 
+// Optional: a relay that only accepts this server's IP needs no secret. When
+// set, it is sent as x-relay-secret (a Cloudflare-style relay checks it).
 function relaySecretValue(env, apiBase) {
   const secret = String(env.TELEGRAM_RELAY_SECRET || "").trim();
-  if (apiBase === DEFAULT_API_BASE) return "";
+  if (apiBase === DEFAULT_API_BASE || !secret) return "";
   if (!/^[A-Za-z0-9_-]{32,128}$/.test(secret)) {
-    throw new Error("TELEGRAM_RELAY_SECRET (32-128 letters, digits, _ or -) is required with TELEGRAM_API_BASE");
+    throw new Error("TELEGRAM_RELAY_SECRET must be 32-128 letters, digits, _ or -");
   }
   return secret;
 }
