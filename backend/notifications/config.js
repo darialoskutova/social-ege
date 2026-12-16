@@ -77,13 +77,13 @@ function readTelegramConfig(env = process.env) {
     username,
     linkTtlMinutes: integerValue(env, "TELEGRAM_LINK_TTL_MINUTES", 15, 5, 60),
     // Time on the evening before a deadline when the reminder goes out.
-    deadlineReminderTime: timeValue(env, "TELEGRAM_DEADLINE_REMINDER_TIME", "22:15"),
+    deadlineReminderTime: timeValue(env, "TELEGRAM_DEADLINE_REMINDER_TIME", "18:00"),
   });
 }
 
 // Evening reminder time, shared by every notification channel.
 function readDeadlineReminderTime(env = process.env) {
-  return timeValue(env, "TELEGRAM_DEADLINE_REMINDER_TIME", "22:15");
+  return timeValue(env, "TELEGRAM_DEADLINE_REMINDER_TIME", "18:00");
 }
 
 module.exports = { readDeadlineReminderTime, readTelegramConfig };

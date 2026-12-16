@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Build the stage 18 deploy bundle: notifications only for deadlines (test and
-second part) and the review of the second part, one reminder per evening,
+second part) at 18:00 and the review of the second part, one reminder per evening,
 no teacher block, and a log line for the test notification.
 
 Usage: python3 -I deploy/stage-18/build-bundle.py <output-dir> <previous-launcher>
@@ -30,7 +30,8 @@ LIVE_ABSENT = set()
 # repo path -> bundle path. offer.html and privacy.html are deliberately absent.
 WEB_FILES = ["index.html", "admin/index.html", "push-connect.js"]
 BACKEND_FILES = [
-    "notifications/outbox.js", "notifications/delivery.js", "notifications/push-router.js",
+    "notifications/config.js", "notifications/outbox.js", "notifications/delivery.js",
+    "notifications/push-router.js",
 ]
 FORBIDDEN = re.compile(r"(^|/)(generated|\.env|node_modules)(/|$)|offer\.html|privacy\.html")
 

@@ -18,7 +18,7 @@ through the browser: no app, no Telegram, no relay.
 ## What is sent
 
 The same outbox events as before: review results, teacher/student messages,
-new submissions for the teacher, and deadline reminders at 22:15 MSK on the
+new submissions for the teacher, and deadline reminders at 18:00 MSK on the
 evening before (catch-up 09:00–21:59, never at night, skipped when the work is
 already submitted). Text has no names, grades or message bodies. Payloads are
 end-to-end encrypted (RFC 8291); Google/Apple/Mozilla only relay ciphertext.
@@ -44,6 +44,8 @@ sudo -u postgres psql -d social_ege -c "SELECT user_id, created_at, last_success
 ## Stage 18 — only the essentials
 
 At the owner's request only three things notify a student:
+
+Reminders go out at **18:00 MSK** on the evening before.
 
 1. the evening before a **test** deadline (первая часть);
 2. the evening before a **second part** deadline (вторая часть);

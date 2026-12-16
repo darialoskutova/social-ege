@@ -61,7 +61,7 @@ test("Telegram config rejects a malformed token and accepts a real-looking one",
   assert.equal(config.enabled, true);
   assert.equal(config.username, "social_ege_bot");
   assert.equal(config.linkTtlMinutes, 15);
-  assert.equal(config.deadlineReminderTime, "22:15");
+  assert.equal(config.deadlineReminderTime, "18:00");
 });
 
 test("disabled notifications never touch the database", async () => {
@@ -133,8 +133,8 @@ test("deadline reminders skip submitted work and are queued once per deadline", 
   assert.match(insert.values[2], /^⏰ Завтра дедлайн по второй части! Не забудь отправить работу на платформу\.\n«тема 44/);
 });
 
-test("deadline reminders go out at 22:15 the evening before, never at night", async () => {
-  outbox.configureNotifications({ enabled: true, deadlineReminderTime: "22:15" });
+test("deadline reminders go out at 18:00 the evening before, never at night", async () => {
+  outbox.configureNotifications({ enabled: true, deadlineReminderTime: "18:00" });
   const pool = recordingClient((sql) => (
     sql.startsWith("SELECT e.id")
       ? { rows: [{
@@ -146,7 +146,7 @@ test("deadline reminders go out at 22:15 the evening before, never at night", as
   ));
   assert.equal(await outbox.enqueueDeadlineReminders(pool), 1);
   const select = pool.calls[0];
-  assert.deepEqual(select.values, ["22:15"]);
+  assert.deepEqual(select.values, ["18:00"]);
   assert.match(select.sql, /::DATE - 1\)\s+\+ \$1::TIME\) AT TIME ZONE tz\.timezone AS remind_at/);
   assert.match(select.sql, /NOW\(\) >= r\.remind_at/);
   assert.match(select.sql, /NOW\(\) < r\.remind_at \+ INTERVAL '1 hour'/);

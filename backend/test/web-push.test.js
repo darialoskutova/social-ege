@@ -197,6 +197,6 @@ test("TELEGRAM_ENABLED=false switches the bot off but keeps the reminder time", 
   };
   assert.deepEqual(readTelegramConfig(env), { enabled: false });
   assert.equal(readTelegramConfig({ ...env, TELEGRAM_ENABLED: "" }).enabled, true);
-  assert.equal(readDeadlineReminderTime({}), "22:15");
+  assert.equal(readDeadlineReminderTime({}), "18:00");
   assert.equal(readDeadlineReminderTime({ TELEGRAM_DEADLINE_REMINDER_TIME: "21:30" }), "21:30");
 });

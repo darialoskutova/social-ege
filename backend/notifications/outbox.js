@@ -16,9 +16,9 @@ const { findTopic } = require("../study-plan/course-catalog");
 // submissions and mocks do not notify anyone.
 const ENABLED_KINDS = Object.freeze(new Set(["deadline_reminder", "submission_reviewed"]));
 
-let settings = { enabled: false, publicOrigin: "", deadlineReminderTime: "22:15" };
+let settings = { enabled: false, publicOrigin: "", deadlineReminderTime: "18:00" };
 
-function configureNotifications({ enabled, publicOrigin = "", deadlineReminderTime = "22:15" }) {
+function configureNotifications({ enabled, publicOrigin = "", deadlineReminderTime = "18:00" }) {
   settings = Object.freeze({ enabled: Boolean(enabled), publicOrigin, deadlineReminderTime });
 }
 
