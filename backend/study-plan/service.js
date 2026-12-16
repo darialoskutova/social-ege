@@ -312,6 +312,29 @@ async function firstFutureLesson(client, userId, fromDate) {
   return rows[0] || null;
 }
 
+// No lesson is planned from fromDate on (for example, every future lesson was
+// removed): continue right after the last lesson already held, or from the
+// start topic when there was none. Null when the course is finished.
+async function resumeAfterPastLessons(client, userId, fromDate, settings) {
+  const { rows } = await client.query(
+    `SELECT topic_id, lesson_part FROM study_schedule_events
+      WHERE user_id = $1 AND event_type = 'lesson'
+        AND (status = 'completed' OR (status = 'scheduled' AND scheduled_date < $2::DATE))
+      ORDER BY scheduled_date DESC, lesson_part DESC, id DESC LIMIT 1`,
+    [userId, fromDate],
+  );
+  const startIndex = courseTopics.findIndex((topic) => topic.id === settings.startTopicId);
+  const last = rows[0];
+  const lastIndex = last ? courseTopics.findIndex((topic) => topic.id === last.topic_id) : -1;
+  if (lastIndex < startIndex) return { topic_id: settings.startTopicId, lesson_part: 1 };
+  const lastPart = settings.topicLessonCounts[last.topic_id] ?? settings.lessonsPerTopic;
+  if (Number(last.lesson_part) < lastPart) {
+    return { topic_id: last.topic_id, lesson_part: Number(last.lesson_part) + 1 };
+  }
+  const next = courseTopics[lastIndex + 1];
+  return next ? { topic_id: next.id, lesson_part: 1 } : null;
+}
+
 async function generateRemainingPlan(client, userId, settings, firstFuture, fromDate, options) {
   const topicId = firstFuture.topic_id;
   let startLessonPart = Number(firstFuture.lesson_part);
@@ -359,7 +382,8 @@ async function prepareStudyPlanUpdate(client, userId, settings, existing, option
   const startTopicChanged = validated.startTopicId !== existing.start_topic_id;
   const firstFuture = startTopicChanged
     ? { topic_id: validated.startTopicId, lesson_part: 1 }
-    : await firstFutureLesson(client, userId, fromDate);
+    : (await firstFutureLesson(client, userId, fromDate))
+      || await resumeAfterPastLessons(client, userId, fromDate, validated);
   const remaining = firstFuture
     ? await generateRemainingPlan(client, userId, {
       ...validated, effectiveFrom: settings.effectiveFrom,

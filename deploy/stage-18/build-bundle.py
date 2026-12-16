@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Build the stage 18 deploy bundle: notifications only for deadlines (test and
 second part) at 18:00 and the review of the second part, one reminder per evening,
-no teacher block, and a log line for the test notification.
+no teacher block, a log line for the test notification, and study plans
+that resume when no future lesson is left.
 
 Usage: python3 -I deploy/stage-18/build-bundle.py <output-dir> <previous-launcher>
 
@@ -31,7 +32,7 @@ LIVE_ABSENT = set()
 WEB_FILES = ["index.html", "admin/index.html", "push-connect.js"]
 BACKEND_FILES = [
     "notifications/config.js", "notifications/outbox.js", "notifications/delivery.js",
-    "notifications/push-router.js",
+    "notifications/push-router.js", "study-plan/service.js",
 ]
 FORBIDDEN = re.compile(r"(^|/)(generated|\.env|node_modules)(/|$)|offer\.html|privacy\.html")
 

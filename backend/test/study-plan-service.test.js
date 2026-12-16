@@ -102,6 +102,15 @@ function fixture(overrides = {}) {
         .sort((left, right) => left.scheduled_date.localeCompare(right.scheduled_date) || left.id - right.id);
       return { rows: rows.length ? [{ scheduled_date: rows[0].scheduled_date }] : [] };
     }
+    if (normalized.startsWith("SELECT topic_id, lesson_part FROM study_schedule_events")
+      && normalized.includes("ORDER BY scheduled_date DESC")) {
+      const rows = state.events.filter((event) => event.user_id === String(values[0])
+        && event.event_type === "lesson"
+        && (event.status === "completed" || (event.status === "scheduled" && event.scheduled_date < values[1])))
+        .sort((left, right) => right.scheduled_date.localeCompare(left.scheduled_date)
+          || right.lesson_part - left.lesson_part || right.id - left.id);
+      return { rows: rows.length ? [{ topic_id: rows[0].topic_id, lesson_part: rows[0].lesson_part }] : [] };
+    }
     if (normalized.startsWith("SELECT topic_id, lesson_part FROM study_schedule_events")) {
       const rows = state.events.filter((event) => event.user_id === String(values[0])
         && event.event_type === "lesson" && event.status === "scheduled" && event.scheduled_date >= values[1])
@@ -502,4 +511,42 @@ test("preview reports changed lesson dates and deadlines while leaving identical
   assert.equal(added.after, "2026-10-15");
   assert.deepEqual((await previewStudentStudyPlan(pool, "1", mixedSettings, NOW)).dateChanges, []);
   assert.equal(after.nextLesson.scheduledDate, "2026-10-13");
+});
+
+test("a plan with no future lessons continues after the last lesson held", async () => {
+  const pool = fixture();
+  const options = { now: new Date("2026-11-02T09:00:00Z") };
+  const settings = { startTopicId: "pol35", effectiveFrom: "2026-10-13", lessonWeekdays: [2, 4, 6] };
+  const preview = await previewStudentStudyPlan(pool, "1", settings, options);
+  const lessons = preview.events.filter((event) => event.eventType === "lesson" && event.status === "scheduled"
+    && event.scheduledDate >= "2026-11-02");
+  assert.ok(preview.summary.lessonCount > 0, "lessons are planned again");
+  assert.equal(lessons[0].topicId, "pol37");
+  assert.equal(lessons[0].lessonPart, 1);
+  assert.equal(lessons[0].scheduledDate, "2026-11-03");
+  const saved = await saveStudyPlan(pool, "1", settings, "9", options);
+  assert.equal(saved.nextLesson.topicId, "pol37");
+  assert.equal(saved.summary.lessonCount, preview.summary.lessonCount);
+  assert.equal(pool.state.events.find((event) => event.id === 7).status, "scheduled", "past lessons stay as they were");
+});
+
+test("a plan with no future lessons resumes mid-topic and stops after the last topic", async () => {
+  const half = fixture({
+    events: [baseEvent(1, "lesson", "pol35", "2026-10-13", { lessonPart: 1, status: "completed" })],
+  });
+  const options = { now: new Date("2026-11-02T09:00:00Z") };
+  const settings = { startTopicId: "pol35", effectiveFrom: "2026-10-13", lessonWeekdays: [2, 4, 6] };
+  const resumed = await previewStudentStudyPlan(half, "1", settings, options);
+  const first = resumed.events.find((event) => event.eventType === "lesson" && event.scheduledDate >= "2026-11-02");
+  assert.deepEqual([first.topicId, first.lessonPart], ["pol35", 2]);
+
+  const finished = fixture({
+    plan: { ...fixture().state.plan, start_topic_id: "law56" },
+    events: [
+      baseEvent(1, "lesson", "law56", "2026-10-13", { lessonPart: 1, status: "completed" }),
+      baseEvent(2, "lesson", "law56", "2026-10-15", { lessonPart: 2, status: "completed" }),
+    ],
+  });
+  const done = await previewStudentStudyPlan(finished, "1", { ...settings, startTopicId: "law56" }, options);
+  assert.equal(done.summary.lessonCount, 0);
 });
