@@ -10,7 +10,11 @@
 // non-personal topic or mock title, and the person opens the cabinet to read.
 
 const { findTopic } = require("../study-plan/course-catalog");
-const { findMock } = require("../learning/mock-catalog");
+
+// The owner keeps notifications to the essentials: deadline reminders (test
+// and second part) and the teacher's review of the second part. Messages, new
+// submissions and mocks do not notify anyone.
+const ENABLED_KINDS = Object.freeze(new Set(["deadline_reminder", "submission_reviewed"]));
 
 let settings = { enabled: false, publicOrigin: "", deadlineReminderTime: "22:15" };
 
@@ -91,7 +95,7 @@ async function enqueueForTeachers(client, kind, dedupeKey, body) {
 
 // Student uploaded (or re-uploaded) homework or a thematic mock.
 async function notifyStudentSubmission(client, { subjectType, subjectId }) {
-  if (!settings.enabled) return;
+  if (!settings.enabled || !ENABLED_KINDS.has("student_submission")) return;
   const label = await subjectLabel(client, subjectType, subjectId);
   await enqueueForTeachers(
     client,
@@ -103,7 +107,8 @@ async function notifyStudentSubmission(client, { subjectType, subjectId }) {
 
 // A message in a work conversation, from either side.
 async function notifyConversationMessage(client, { senderRole, studentId, subjectType, subjectId }) {
-  if (!settings.enabled) return;
+  const kind = senderRole === "teacher" ? "teacher_message" : "student_message";
+  if (!settings.enabled || !ENABLED_KINDS.has(kind)) return;
   const label = await subjectLabel(client, subjectType, subjectId);
   const dedupeKey = `message:${subjectType}:${subjectId}`;
   if (senderRole === "teacher") {
@@ -125,37 +130,51 @@ async function notifyConversationMessage(client, { senderRole, studentId, subjec
 }
 
 const REVIEW_TEXT = Object.freeze({
-  accepted: "✅ Работа проверена и принята",
-  needs_revision: "✏️ Работу нужно доработать",
+  accepted: "✅ Вторая часть проверена и принята",
+  needs_revision: "✏️ Вторую часть нужно доработать",
 });
 
-// Teacher set a final review status. "in_review" is not worth a ping.
+// Teacher set a final review status on a second-part homework. "in_review"
+// is not worth a ping; mock reviews do not notify.
 async function notifySubmissionReviewed(client, { studentId, subjectType, subjectId, status }) {
-  if (!settings.enabled || !REVIEW_TEXT[status]) return;
-  const label = await subjectLabel(client, subjectType, subjectId);
+  if (!settings.enabled || !REVIEW_TEXT[status] || subjectType !== "homework") return;
+  const { rows } = await client.query(
+    "SELECT topic_key FROM homework_submissions WHERE id = $1",
+    [subjectId],
+  );
+  const topic = topicLabel(rows[0]?.topic_key);
   await enqueueForStudent(
     client,
     studentId,
     "submission_reviewed",
     `review:${subjectType}:${subjectId}`,
-    `${REVIEW_TEXT[status]}: ${label}. Комментарий — в личном кабинете.`,
+    `${REVIEW_TEXT[status]}${topic ? `: «${topic}»` : ""}. Комментарий — в личном кабинете.`,
   );
 }
 
-// What the reminder is about: "второй части" (homework), "первой части"
-// (test) or "пробнику", plus the topic or mock title on its own line.
-function deadlineSubject(row) {
-  if (row.event_type === "homework_deadline") return { part: "второй части", title: topicLabel(row.topic_id) };
-  if (row.event_type === "test_deadline") return { part: "первой части", title: topicLabel(row.topic_id) };
-  const mock = findMock(row.mock_id, row.mock_version);
-  return { part: "пробнику", title: mock?.title || "" };
-}
+// "первой части" is the test, "второй части" the written homework.
+const PART = Object.freeze({ test_deadline: "первой", homework_deadline: "второй" });
+const PART_TITLE = Object.freeze({ test_deadline: "Первая часть", homework_deadline: "Вторая часть" });
 
-function deadlineReminderText(row) {
-  const { part, title } = deadlineSubject(row);
-  const day = row.due_today ? "Сегодня" : "Завтра";
+// One reminder per student and evening, even when a test and a second part
+// are due on the same day.
+function deadlineReminderText(rows) {
+  const ordered = [...rows].sort((left, right) => (left.event_type === "test_deadline" ? -1 : 1)
+    - (right.event_type === "test_deadline" ? -1 : 1));
+  const types = [...new Set(ordered.map((row) => row.event_type))];
+  const day = ordered[0].due_today ? "Сегодня" : "Завтра";
+  const part = types.length > 1 ? "первой и второй части" : `${PART[types[0]]} части`;
   const lines = [`⏰ ${day} дедлайн по ${part}! Не забудь отправить работу на платформу.`];
-  if (title) lines.push(`«${title}»`);
+  if (ordered.length === 1) {
+    const title = topicLabel(ordered[0].topic_id);
+    if (title) lines.push(`«${title}»`);
+  } else {
+    for (const type of types) {
+      const titles = ordered.filter((row) => row.event_type === type)
+        .map((row) => topicLabel(row.topic_id)).filter(Boolean).map((title) => `«${title}»`);
+      if (titles.length) lines.push(`${PART_TITLE[type]}: ${titles.join(", ")}`);
+    }
+  }
   return lines.join("\n");
 }
 
@@ -174,19 +193,13 @@ function deadlineTime(date, timeZone) {
   }
 }
 
-// Called periodically by the worker (every 10 minutes). A reminder is due at
-// <deadlineReminderTime> (22:15 by default) on the evening before the deadline day, in the
-// student's time zone. If that moment was missed by more than an hour (the
-// student linked Telegram late, or the server was down), it is sent in the
-// next daytime window, 09:00–21:59, and never at night. Students with push
-// notifications or Telegram only,
-// and only while the work is not submitted.
 async function enqueueDeadlineReminders(pool) {
   if (!settings.enabled) return 0;
   const { rows } = await pool.query(
-    `SELECT e.id, e.user_id, e.event_type, e.topic_id, e.mock_id, e.mock_version,
+    `SELECT e.id, e.user_id, e.event_type, e.topic_id,
             e.deadline_at, FLOOR(EXTRACT(EPOCH FROM e.deadline_at))::BIGINT AS deadline_epoch,
             r.timezone,
+            (e.deadline_at AT TIME ZONE r.timezone)::DATE AS deadline_day,
             (e.deadline_at AT TIME ZONE r.timezone)::DATE = (NOW() AT TIME ZONE r.timezone)::DATE AS due_today
        FROM study_schedule_events e
        JOIN users u ON u.id = e.user_id AND u.account_status = 'active'
@@ -202,7 +215,7 @@ async function enqueueDeadlineReminders(pool) {
       WHERE e.status = 'scheduled'
         AND (EXISTS (SELECT 1 FROM telegram_links t WHERE t.user_id = e.user_id)
             OR EXISTS (SELECT 1 FROM push_subscriptions s WHERE s.user_id = e.user_id))
-        AND e.event_type IN ('homework_deadline', 'test_deadline', 'thematic_mock')
+        AND e.event_type IN ('homework_deadline', 'test_deadline')
         AND e.deadline_at > NOW()
         AND e.deadline_at <= NOW() + INTERVAL '3 days'
         AND NOW() >= r.remind_at
@@ -220,26 +233,40 @@ async function enqueueDeadlineReminders(pool) {
         AND NOT (e.event_type = 'test_deadline' AND EXISTS (
           SELECT 1 FROM test_attempts a
            WHERE a.user_id = e.user_id AND a.test_key = e.test_key))
-        AND NOT (e.event_type = 'thematic_mock' AND EXISTS (
-          SELECT 1 FROM mock_submissions m
-           WHERE m.user_id = e.user_id AND m.mock_id = e.mock_id AND m.mock_version = e.mock_version))
-      ORDER BY e.deadline_at
-      LIMIT 200`,
+      ORDER BY e.user_id, e.deadline_at, e.id
+      LIMIT 500`,
     [settings.deadlineReminderTime],
   );
+  const groups = new Map();
   for (const row of rows) {
-    const body = withLink(deadlineReminderText(row), "student");
+    const key = `${row.user_id}|${String(row.deadline_day)}`;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(row);
+  }
+  for (const group of groups.values()) {
+    const [first, ...rest] = group;
     await pool.query(
       `INSERT INTO notification_outbox (recipient_user_id, kind, dedupe_key, body)
        VALUES ($1, 'deadline_reminder', $2, $3)
        ON CONFLICT DO NOTHING`,
-      [row.user_id, `deadline:${row.id}:${row.deadline_epoch}`, body],
+      [first.user_id, `deadline:${first.id}:${first.deadline_epoch}`, withLink(deadlineReminderText(group), "student")],
     );
+    // The other deadlines of the evening are covered by that one reminder:
+    // record them as done so they are not reminded separately.
+    for (const row of rest) {
+      await pool.query(
+        `INSERT INTO notification_outbox (recipient_user_id, kind, dedupe_key, body, cancelled_at, last_error)
+         VALUES ($1, 'deadline_reminder', $2, 'merged', NOW(), 'merged')
+         ON CONFLICT DO NOTHING`,
+        [row.user_id, `deadline:${row.id}:${row.deadline_epoch}`],
+      );
+    }
   }
-  return rows.length;
+  return groups.size;
 }
 
 module.exports = {
+  ENABLED_KINDS,
   configureNotifications,
   enqueueDeadlineReminders,
   notificationsEnabled,

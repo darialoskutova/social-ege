@@ -97,15 +97,21 @@ function createPushRouter(pool, authConfig, push) {
     requireAvailable();
     const subscriptions = await store.subscriptionsFor(pool, req.auth.user.id);
     let delivered = 0;
+    const results = [];
     for (const subscription of subscriptions) {
+      const host = new URL(subscription.endpoint).hostname;
       try {
-        const outcome = classifyPushStatus(await push.send(subscription, { ...TEST_MESSAGE, url: "/", tag: "test" }));
+        const status = await push.send(subscription, { ...TEST_MESSAGE, url: "/", tag: "test" });
+        const outcome = classifyPushStatus(status);
+        results.push({ host, status });
         if (outcome === "delivered") delivered += 1;
         if (outcome === "gone") await pool.query("DELETE FROM push_subscriptions WHERE id = $1", [subscription.id]);
       } catch (error) {
-        console.error("Push test failed", { name: error?.name, code: error?.cause?.code });
+        results.push({ host, error: `${error?.name}:${error?.cause?.code || ""}`.slice(0, 60) });
       }
     }
+    // Hosts and HTTP statuses only: no endpoint paths, keys or user data.
+    console.log("Push test", { devices: subscriptions.length, delivered, results });
     if (!delivered) {
       throw new HttpError(502, "push_failed", "Не удалось отправить уведомление. Попробуйте выключить и включить уведомления ещё раз");
     }

@@ -79,44 +79,21 @@ test("disabled notifications never touch the database", async () => {
   assert.equal(client.calls.length, 0);
 });
 
-test("a teacher reply notifies only the linked student, without the message text", async () => {
+test("messages, new submissions and mock reviews do not notify anyone", async () => {
   outbox.configureNotifications({ enabled: true, publicOrigin: "https://social-ege.example" });
-  const client = recordingClient((sql) => (
-    sql.startsWith("SELECT topic_key FROM homework_submissions")
-      ? { rows: [{ topic_key: "law44" }] }
-      : { rows: [], rowCount: 1 }
-  ));
+  const client = recordingClient(() => ({ rows: [{ topic_key: "law44", title: "Пробник" }], rowCount: 1 }));
   await outbox.notifyConversationMessage(client, {
     senderRole: "teacher", studentId: 7, subjectType: "homework", subjectId: 101,
   });
-  const insert = client.calls.find((call) => call.sql.startsWith("INSERT INTO notification_outbox"));
-  assert.ok(insert, "notification was queued");
-  assert.match(insert.sql, /EXISTS \(SELECT 1 FROM telegram_links t WHERE t\.user_id = u\.id\) OR EXISTS \(SELECT 1 FROM push_subscriptions s WHERE s\.user_id = u\.id\)/);
-  assert.match(insert.sql, /ON CONFLICT DO NOTHING/);
-  const [studentId, kind, dedupeKey, body] = insert.values;
-  assert.equal(studentId, 7);
-  assert.equal(kind, "teacher_message");
-  assert.equal(dedupeKey, "message:homework:101");
-  assert.match(body, /Новое сообщение от преподавателя/);
-  assert.match(body, /тема 44\. Система права/);
-  assert.match(body, /https:\/\/social-ege\.example\/$/);
-});
-
-test("a student message goes to teachers and links to the teacher panel", async () => {
-  outbox.configureNotifications({ enabled: true, publicOrigin: "https://social-ege.example" });
-  const client = recordingClient((sql) => (
-    sql.startsWith("SELECT mock_snapshot")
-      ? { rows: [{ title: "Пробник по праву" }] }
-      : { rows: [], rowCount: 1 }
-  ));
   await outbox.notifyConversationMessage(client, {
     senderRole: "student", studentId: 7, subjectType: "mock", subjectId: 201,
   });
-  const insert = client.calls.find((call) => call.sql.startsWith("INSERT INTO notification_outbox"));
-  assert.match(insert.sql, /u\.role IN \('admin', 'teacher'\)/);
-  assert.equal(insert.values[0], "student_message");
-  assert.match(insert.values[2], /пробник «Пробник по праву»/);
-  assert.match(insert.values[2], /\/admin\/$/);
+  await outbox.notifyStudentSubmission(client, { subjectType: "homework", subjectId: 101 });
+  await outbox.notifySubmissionReviewed(client, {
+    studentId: 7, subjectType: "mock", subjectId: 201, status: "accepted",
+  });
+  assert.equal(client.calls.length, 0);
+  assert.deepEqual([...outbox.ENABLED_KINDS].sort(), ["deadline_reminder", "submission_reviewed"]);
 });
 
 test("only final review statuses notify the student", async () => {
@@ -130,8 +107,9 @@ test("only final review statuses notify the student", async () => {
     studentId: 7, subjectType: "homework", subjectId: 101, status: "needs_revision",
   });
   const insert = client.calls.find((call) => call.sql.startsWith("INSERT INTO notification_outbox"));
+  assert.match(insert.sql, /EXISTS \(SELECT 1 FROM telegram_links t WHERE t\.user_id = u\.id\) OR EXISTS \(SELECT 1 FROM push_subscriptions s WHERE s\.user_id = u\.id\)/);
   assert.equal(insert.values[1], "submission_reviewed");
-  assert.match(insert.values[3], /нужно доработать/);
+  assert.equal(insert.values[3], "✏️ Вторую часть нужно доработать: «тема 44. Система права. Правоотношения». Комментарий — в личном кабинете.");
   assert.doesNotMatch(insert.values[3], /Открыть:/, "no link without a public origin");
 });
 
@@ -325,4 +303,29 @@ test("relay: API calls go to the relay with the secret header; errors hide the U
     assert.doesNotMatch(error.message, /bot\d|telegram\.org/);
     return true;
   });
+});
+
+test("a test and a second part due the same evening give one reminder", async () => {
+  outbox.configureNotifications({ enabled: true });
+  const deadline = new Date("2026-12-16T20:59:00Z");
+  const row = (id, eventType, topicId) => ({
+    id, user_id: 7, event_type: eventType, topic_id: topicId, deadline_at: deadline,
+    deadline_epoch: "1797454740", deadline_day: "2026-12-16", timezone: "Europe/Moscow", due_today: false,
+  });
+  const pool = recordingClient((sql) => (
+    sql.startsWith("SELECT e.id")
+      ? { rows: [row(60, "homework_deadline", "law43"), row(61, "test_deadline", "law44"),
+        { ...row(62, "test_deadline", "law44"), user_id: 8 }] }
+      : { rows: [], rowCount: 1 }
+  ));
+  assert.equal(await outbox.enqueueDeadlineReminders(pool), 2);
+  assert.doesNotMatch(pool.calls[0].sql, /thematic_mock/);
+  const inserts = pool.calls.filter((call) => call.sql.startsWith("INSERT INTO notification_outbox"));
+  assert.equal(inserts.length, 3);
+  assert.deepEqual(inserts[0].values.slice(0, 2), [7, "deadline:60:1797454740"]);
+  assert.match(inserts[0].values[2], /^⏰ Завтра дедлайн по первой и второй части! Не забудь отправить работу на платформу\.\nПервая часть: «тема 44\. [^»]+»\nВторая часть: «тема 43\. [^»]+»$/);
+  assert.match(inserts[1].sql, /cancelled_at, last_error\) VALUES \(\$1, 'deadline_reminder', \$2, 'merged', NOW\(\), 'merged'\)/);
+  assert.deepEqual(inserts[1].values, [7, "deadline:61:1797454740"]);
+  assert.deepEqual(inserts[2].values.slice(0, 2), [8, "deadline:62:1797454740"]);
+  assert.match(inserts[2].values[2], /^⏰ Завтра дедлайн по первой части!/);
 });

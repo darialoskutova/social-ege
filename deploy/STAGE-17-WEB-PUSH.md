@@ -40,3 +40,16 @@ end-to-end encrypted (RFC 8291); Google/Apple/Mozilla only relay ciphertext.
 journalctl -u social-ege.service --since "10 min ago" --no-pager | grep -E "Notification delivery started|Telegram"
 sudo -u postgres psql -d social_ege -c "SELECT user_id, created_at, last_success_at FROM push_subscriptions ORDER BY id;"
 ```
+
+## Stage 18 — only the essentials
+
+At the owner's request only three things notify a student:
+
+1. the evening before a **test** deadline (первая часть);
+2. the evening before a **second part** deadline (вторая часть);
+3. the teacher's review of a second part (принята / нужно доработать).
+
+A test and a second part due the same day give **one** reminder that names
+both. Messages, new submissions, mock deadlines and mock reviews notify nobody,
+and the teacher panel has no notification block. `POST /api/notifications/push/test`
+logs `Push test { devices, delivered, results: [{ host, status }] }`.

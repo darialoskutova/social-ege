@@ -4,7 +4,7 @@
 // browser push subscriptions and, when the bot is configured, Telegram.
 // Started by server.js; run exactly one backend process.
 
-const { enqueueDeadlineReminders } = require("./outbox");
+const { ENABLED_KINDS, enqueueDeadlineReminders } = require("./outbox");
 const { unlinkChat } = require("./telegram-links");
 
 const MAX_ATTEMPTS = 8;
@@ -119,6 +119,11 @@ async function deliverDue(pool, channels = {}) {
     [SEND_BATCH],
   );
   for (const row of rows) {
+    // Queued before the owner narrowed the notification list: drop quietly.
+    if (row.kind && !ENABLED_KINDS.has(row.kind)) {
+      await finish(pool, row.id, "cancelled", "kind_off");
+      continue;
+    }
     const results = [];
     if (push) results.push(await sendPush(pool, push, row));
     if (telegram) results.push(await sendTelegram(pool, telegram, row));

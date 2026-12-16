@@ -114,10 +114,11 @@ test("sender posts encrypted payloads with VAPID and TTL headers", async () => {
 function fakePool(subscriptionsByUser) {
   const calls = [];
   const claimed = [
-    { id: 1, recipient_user_id: 7, kind: "teacher_message", body: "a", attempts: 1, chat_id: null },
+    { id: 1, recipient_user_id: 7, kind: "submission_reviewed", body: "a", attempts: 1, chat_id: null },
     { id: 2, recipient_user_id: 8, kind: "deadline_reminder", body: "b", attempts: 1, chat_id: null },
-    { id: 3, recipient_user_id: 9, kind: "teacher_message", body: "c", attempts: 1, chat_id: null },
-    { id: 4, recipient_user_id: 10, kind: "teacher_message", body: "d", attempts: 1, chat_id: null },
+    { id: 3, recipient_user_id: 9, kind: "submission_reviewed", body: "c", attempts: 1, chat_id: null },
+    { id: 4, recipient_user_id: 10, kind: "submission_reviewed", body: "d", attempts: 1, chat_id: null },
+    { id: 5, recipient_user_id: 7, kind: "teacher_message", body: "e", attempts: 1, chat_id: null },
   ];
   return {
     calls,
@@ -145,7 +146,7 @@ test("delivery: push delivered, gone, retried and not linked", async () => {
     urgencies.push(options.urgency);
     return statuses[subscription.id];
   };
-  assert.equal(await deliverDue(pool, { push }), 4);
+  assert.equal(await deliverDue(pool, { push }), 5);
   const finishSql = (id) => pool.calls.find((call) => call.sql.startsWith("UPDATE notification_outbox SET") && call.values[0] === id)?.sql || "";
   assert.match(finishSql(1), /sent_at = NOW\(\)/);
   assert.ok(pool.calls.some((call) => call.sql.startsWith("UPDATE push_subscriptions SET last_success_at") && call.values[0] === 70));
@@ -155,6 +156,8 @@ test("delivery: push delivered, gone, retried and not linked", async () => {
   assert.match(finishSql(4), /cancelled_at = NOW\(\)/);
   assert.equal(pool.calls.find((call) => call.values[0] === 4 && call.sql.startsWith("UPDATE notification_outbox SET")).values[1], "not_linked");
   assert.deepEqual(urgencies, ["normal", "high", "normal"]);
+  assert.match(finishSql(5), /cancelled_at = NOW\(\)/, "switched-off kinds are dropped unsent");
+  assert.equal(pool.calls.find((call) => call.values[0] === 5 && call.sql.startsWith("UPDATE notification_outbox SET")).values[1], "kind_off");
 });
 
 test("migration 021 adds the push tables only", () => {
@@ -169,8 +172,9 @@ test("pages load the push block, the service worker and the manifest", () => {
   const root = path.resolve(__dirname, "../..");
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
   const admin = fs.readFileSync(path.join(root, "admin/index.html"), "utf8");
+  assert.match(index, /data-push-connect="student"/);
+  assert.doesNotMatch(admin, /data-push-connect=/, "the teacher gets no notifications");
   for (const html of [index, admin]) {
-    assert.match(html, /data-push-connect=/);
     assert.match(html, /push-connect\.js\?v=/);
     assert.match(html, /<link rel="manifest" href="(\/admin)?\/manifest\.webmanifest">/);
   }

@@ -107,7 +107,6 @@
         root.hidden = !server.available;
         if (!server.available) return;
 
-        const teacher = root.dataset.pushConnect === "teacher";
         const icon = element("div", "telegram-connect__icon push-connect__icon");
         icon.append(bellIcon("push-connect__bell"));
         const copy = element("div", "telegram-connect__copy");
@@ -121,9 +120,8 @@
             copy.append(
                 element("h2", "telegram-connect__title", "Уведомления включены"),
                 element("p", "telegram-connect__status", "✓ На этом устройстве"),
-                element("p", "telegram-connect__text", teacher
-                    ? "О новых работах и сообщениях учеников вы узнаете сразу, даже когда сайт закрыт."
-                    : "Напоминания о дедлайнах, результаты проверки и ответы преподавателя придут сразу, даже когда сайт закрыт.")
+                element("p", "telegram-connect__text",
+                    "Напоминания о дедлайнах и результат проверки второй части придут сразу, даже когда сайт закрыт.")
             );
             if (server.devices > 1) copy.append(element("p", "telegram-connect__hint", devicesText(server.devices)));
             actions.append(button("Прислать пробное", sendTest, "secondary"), button("Отключить", disable, "secondary"));
@@ -160,12 +158,9 @@
         } else {
             copy.append(
                 element("h2", "telegram-connect__title", "Уведомления на телефоне и компьютере"),
-                element("p", "telegram-connect__text", teacher
-                    ? "Узнавайте о новых работах и сообщениях учеников сразу — без приложений и Telegram."
-                    : "Узнавайте о дедлайнах и проверке работ сразу — без приложений и Telegram. Браузер спросит разрешение — нажмите «Разрешить»."),
-                list("chips", teacher
-                    ? ["Новые работы", "Сообщения учеников"]
-                    : ["Напоминания о дедлайнах", "Проверка работ", "Ответы преподавателя"])
+                element("p", "telegram-connect__text",
+                    "Накануне дедлайна напомним о тесте и второй части, а после проверки сообщим результат. Не чаще одного напоминания в вечер. Браузер спросит разрешение — нажмите «Разрешить»."),
+                list("chips", ["Дедлайн по тесту", "Дедлайн по второй части", "Проверка второй части"])
             );
             if (server.devices > 0) copy.append(element("p", "telegram-connect__hint", `${devicesText(server.devices)} Здесь — ещё нет.`));
             actions.append(button("Включить уведомления", enable, "primary", true));
