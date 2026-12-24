@@ -200,3 +200,15 @@ test("TELEGRAM_ENABLED=false switches the bot off but keeps the reminder time", 
   assert.equal(readDeadlineReminderTime({}), "18:00");
   assert.equal(readDeadlineReminderTime({ TELEGRAM_DEADLINE_REMINDER_TIME: "21:30" }), "21:30");
 });
+
+test("the block is compact and sits under the question machine", () => {
+  const root = path.resolve(__dirname, "../..");
+  const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  const machine = index.indexOf('<section class="oral-slot"');
+  const block = index.indexOf('data-push-connect="student"');
+  assert.ok(machine > 0 && block > index.indexOf("</section>", machine), "after the machine");
+  assert.equal(index.split("data-push-connect=").length, 2, "one block only");
+  const script = fs.readFileSync(path.join(root, "push-connect.js"), "utf8");
+  assert.match(script, /registrationPromise = null; \}\)/, "a failed worker registration can be retried");
+  assert.match(script, /включены для другого аккаунта/);
+});

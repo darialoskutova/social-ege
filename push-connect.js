@@ -1,7 +1,6 @@
 "use strict";
 
-// "Уведомления на телефоне и компьютере" block for the student cabinet and the
-// teacher panel. Browser (Web Push) notifications: no app and no Telegram.
+// Compact "Уведомления" block for the student cabinet. Browser (Web Push) notifications: no app and no Telegram.
 // Renders into every element with [data-push-connect]; stays hidden when the
 // backend has push switched off or the user is signed out.
 (function pushConnect() {
@@ -9,24 +8,61 @@
     const SVG_NS = "http://www.w3.org/2000/svg";
     const BELL_PATH = "M12 2.5a1.5 1.5 0 0 0-1.5 1.5v.6A6.5 6.5 0 0 0 5.5 11v3.6l-1.7 2.6A1.2 1.2 0 0 0 4.8 19h14.4a1.2 1.2 0 0 0 1-1.8l-1.7-2.6V11a6.5 6.5 0 0 0-5-6.4V4A1.5 1.5 0 0 0 12 2.5Zm-2.6 17.6a2.7 2.7 0 0 0 5.2 0Z";
 
+    const SENT_NOTE = "Отправили пробное уведомление. Если его не видно, проверьте режим «Не беспокоить» и разрешены ли уведомления браузеру в настройках устройства.";
+
     let server = { available: false, publicKey: "", devices: 0 };
     let subscribedHere = false;
+    // This browser already has a subscription, but for another account.
+    let otherAccount = false;
     let busy = false;
     let errorText = "";
     let noteText = "";
     let registrationPromise = null;
+    let helpOpen = false;
 
     const supported = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
     const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent)
         || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
     const standalone = window.matchMedia?.("(display-mode: standalone)").matches || navigator.standalone === true;
 
+    function withTimeout(promise, name, ms = 15000) {
+        let timer;
+        const timeout = new Promise((resolve, reject) => {
+            timer = setTimeout(() => reject(Object.assign(new Error(name), { name })), ms);
+        });
+        return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+    }
+
+    // Marks which browser step failed, so the message can name the reason.
+    function step(name, promise) {
+        return promise.catch((error) => {
+            error.step = name;
+            throw error;
+        });
+    }
+
     function registration() {
         if (!registrationPromise) {
-            registrationPromise = navigator.serviceWorker.register("/sw.js", { scope: "/" })
-                .then(() => navigator.serviceWorker.ready);
+            registrationPromise = step("worker", withTimeout(
+                navigator.serviceWorker.register("/sw.js", { scope: "/" }).then(() => navigator.serviceWorker.ready),
+                "WorkerTimeout"
+            ));
+            // A failed attempt must not block the next click.
+            registrationPromise.catch(() => { registrationPromise = null; });
         }
         return registrationPromise;
+    }
+
+    function browserErrorText(error, fallback) {
+        if (error.userMessage) return error.userMessage;
+        const code = error.step ? ` (код: ${error.step}/${error.name})` : "";
+        if (error.step === "worker") {
+            return `Браузер не дал включить уведомления. Откройте сайт в обычном окне Safari, Chrome или Яндекс Браузера, не в приватном режиме.${code}`;
+        }
+        if (error.step === "subscribe") {
+            return `Браузер не смог подключиться к своей службе уведомлений. Выключите VPN, проверьте, что окно не приватное, и попробуйте ещё раз.${code}`;
+        }
+        return fallback;
     }
 
     async function request(path, method = "GET", body) {
@@ -89,17 +125,15 @@
         return node;
     }
 
-    function list(className, items) {
-        const node = element(className === "chips" ? "ul" : "ol", `telegram-connect__${className}`);
-        items.forEach((item) => node.append(element("li", className === "chips" ? "telegram-connect__chip" : "", item)));
-        return node;
-    }
-
-    function devicesText(count) {
-        const mod10 = count % 10;
-        const mod100 = count % 100;
-        const word = mod10 === 1 && mod100 !== 11 ? "устройстве" : "устройствах";
-        return `Включены на ${count} ${word}.`;
+    // Longer instructions stay folded, so the block keeps its small size.
+    function instructions(label, items) {
+        const details = element("details", "push-connect__help");
+        const list = element("ol", "push-connect__steps");
+        items.forEach((item) => list.append(element("li", "", item)));
+        details.append(element("summary", "", label), list);
+        details.open = helpOpen;
+        details.addEventListener("toggle", () => { helpOpen = details.open; });
+        return details;
     }
 
     function renderInto(root) {
@@ -112,58 +146,39 @@
         const copy = element("div", "telegram-connect__copy");
         const actions = element("div", "telegram-connect__actions");
         const permission = supported ? Notification.permission : "default";
+        const say = (title, text) => copy.append(
+            element("h2", "telegram-connect__title", title),
+            element("p", "telegram-connect__text", text)
+        );
         root.classList.add("push-connect");
         root.classList.toggle("is-linked", subscribedHere);
-        copy.append(element("p", "telegram-connect__eyebrow", "Уведомления"));
 
         if (subscribedHere) {
-            copy.append(
-                element("h2", "telegram-connect__title", "Уведомления включены"),
-                element("p", "telegram-connect__status", "✓ На этом устройстве"),
-                element("p", "telegram-connect__text",
-                    "Напоминания о дедлайнах и результат проверки второй части придут сразу, даже когда сайт закрыт.")
-            );
-            if (server.devices > 1) copy.append(element("p", "telegram-connect__hint", devicesText(server.devices)));
-            actions.append(button("Прислать пробное", sendTest, "secondary"), button("Отключить", disable, "secondary"));
+            say("Уведомления включены", "Напомним о дедлайне накануне в 18:00 и сообщим о проверке второй части.");
+            actions.append(button("Проверить", sendTest, "secondary"), button("Отключить", disable, "secondary"));
         } else if (isIos && !standalone) {
-            copy.append(
-                element("h2", "telegram-connect__title", "Уведомления на iPhone"),
-                element("p", "telegram-connect__text",
-                    "На iPhone уведомления работают, когда сайт добавлен на экран «Домой». Это займёт минуту:"),
-                list("steps", [
-                    "Откройте этот сайт в Safari.",
-                    "Нажмите «Поделиться» (квадрат со стрелкой вверх).",
-                    "Выберите «На экран „Домой“» и нажмите «Добавить».",
-                    "Откройте сайт с новой иконки на экране и включите уведомления здесь же."
-                ])
-            );
+            say("Уведомления на iPhone", "Работают, если добавить сайт на экран «Домой».");
+            copy.append(instructions("Как включить", [
+                "Откройте этот сайт в Safari.",
+                "Нажмите «Поделиться» (квадрат со стрелкой вверх).",
+                "Выберите «На экран „Домой“» и нажмите «Добавить».",
+                "Откройте сайт с новой иконки, войдите и включите уведомления здесь же."
+            ]));
         } else if (!supported) {
-            copy.append(
-                element("h2", "telegram-connect__title", "Уведомления"),
-                element("p", "telegram-connect__text",
-                    "Этот браузер не умеет присылать уведомления. Откройте кабинет в Chrome, Яндекс Браузере, Edge, Firefox или Safari.")
-            );
+            say("Уведомления", "Этот браузер их не поддерживает. Откройте кабинет в Chrome, Яндекс Браузере или Safari, в обычном окне.");
         } else if (permission === "denied") {
-            copy.append(
-                element("h2", "telegram-connect__title", "Уведомления запрещены в браузере"),
-                element("p", "telegram-connect__text",
-                    "Раньше вы нажали «Запретить», поэтому браузер больше не спрашивает. Чтобы включить:"),
-                list("steps", [
-                    "Нажмите на значок слева от адреса сайта (замок или настройки).",
-                    "Найдите «Уведомления» и выберите «Разрешить».",
-                    "Обновите страницу и нажмите «Включить уведомления»."
-                ])
-            );
+            say("Уведомления запрещены в браузере", "В приватном окне (инкогнито) они не работают: откройте обычное.");
+            copy.append(instructions("Окно обычное — как разрешить", [
+                "Safari на Mac: меню Safari → «Настройки» → «Веб-сайты» → «Уведомления» → daria-ege.ru → «Разрешить».",
+                "Chrome и Яндекс Браузер: значок слева от адреса сайта → «Уведомления» → «Разрешить».",
+                "Обновите страницу и нажмите «Включить»."
+            ]));
             actions.append(button("Проверить снова", refresh, "secondary"));
         } else {
-            copy.append(
-                element("h2", "telegram-connect__title", "Уведомления на телефоне и компьютере"),
-                element("p", "telegram-connect__text",
-                    "Накануне дедлайна напомним о тесте и второй части, а после проверки сообщим результат. Не чаще одного напоминания в вечер. Браузер спросит разрешение — нажмите «Разрешить»."),
-                list("chips", ["Дедлайн по тесту", "Дедлайн по второй части", "Проверка второй части"])
-            );
-            if (server.devices > 0) copy.append(element("p", "telegram-connect__hint", `${devicesText(server.devices)} Здесь — ещё нет.`));
-            actions.append(button("Включить уведомления", enable, "primary", true));
+            say("Уведомления о дедлайнах", otherAccount
+                ? "На этом устройстве они включены для другого аккаунта. Нажмите «Включить», чтобы получать их для этого."
+                : "Напомним о тесте и второй части накануне в 18:00 и сообщим о проверке.");
+            actions.append(button("Включить", enable, "primary", true));
         }
 
         if (noteText) {
@@ -196,7 +211,7 @@
             if (error.status === 401) {
                 server = { available: false, publicKey: "", devices: 0 };
             } else {
-                errorText = error.userMessage || fallbackMessage;
+                errorText = browserErrorText(error, fallbackMessage);
             }
         } finally {
             busy = false;
@@ -213,11 +228,13 @@
     async function loadState() {
         server = await request("");
         subscribedHere = false;
+        otherAccount = false;
         if (!server.available || !supported || Notification.permission !== "granted") return;
         const subscription = await currentSubscription();
         if (!subscription) return;
         const status = await request("/status", "POST", { endpoint: subscription.endpoint });
         subscribedHere = Boolean(status.subscribed);
+        otherAccount = !subscribedHere;
     }
 
     function refresh() {
@@ -246,16 +263,19 @@
                 }
             }
             if (!subscription) {
-                subscription = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey });
+                subscription = await step("subscribe", withTimeout(
+                    reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey }), "SubscribeTimeout", 30000
+                ));
             }
             await request("/subscription", "POST", subscription.toJSON());
             subscribedHere = true;
+            otherAccount = false;
             server.devices = Math.max(server.devices, 1);
             try {
                 await request("/test", "POST");
-                noteText = "Готово! Мы прислали пробное уведомление.";
+                noteText = SENT_NOTE;
             } catch {
-                noteText = "Уведомления включены.";
+                noteText = "Уведомления включены, но пробное отправить не удалось. Нажмите «Проверить».";
             }
             server = { ...server, ...(await request("")) };
         }, "Не удалось включить уведомления. Попробуйте ещё раз.");
@@ -264,7 +284,7 @@
     function sendTest() {
         return run(async () => {
             await request("/test", "POST");
-            noteText = "Отправили пробное уведомление — оно появится через пару секунд.";
+            noteText = SENT_NOTE;
         }, "Не удалось отправить пробное уведомление.");
     }
 

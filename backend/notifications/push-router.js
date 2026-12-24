@@ -101,7 +101,7 @@ function createPushRouter(pool, authConfig, push) {
     for (const subscription of subscriptions) {
       const host = new URL(subscription.endpoint).hostname;
       try {
-        const status = await push.send(subscription, { ...TEST_MESSAGE, url: "/", tag: "test" });
+        const status = await push.send(subscription, { ...TEST_MESSAGE, url: "/", tag: `test-${Date.now()}` });
         const outcome = classifyPushStatus(status);
         results.push({ host, status });
         if (outcome === "delivered") delivered += 1;

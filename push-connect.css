@@ -76,3 +76,76 @@ html[data-theme="dark"] :is(#appView, body) .telegram-connect.push-connect.is-li
         radial-gradient(circle at 0% 0%, rgba(47, 160, 100, .22), transparent 45%),
         linear-gradient(135deg, #172c24 0%, #14202b 65%);
 }
+
+/* Compact size: one row under the question machine. */
+:is(#appView, body) .telegram-connect.push-connect {
+    gap: 10px 14px;
+    margin: 18px 0 0;
+    padding: 14px 18px;
+    border-radius: 16px;
+    box-shadow: none;
+}
+
+:is(#appView, body) .push-connect .push-connect__icon {
+    width: 38px;
+    height: 38px;
+    box-shadow: none;
+}
+
+:is(#appView, body) .push-connect.is-linked .telegram-connect__icon::after {
+    right: -5px;
+    bottom: -4px;
+    width: 18px;
+    height: 18px;
+    border-width: 2px;
+    font-size: 9px;
+}
+
+:is(#appView, body) .push-connect .telegram-connect__title {
+    margin: 0 0 2px;
+    font-size: 17px;
+    line-height: 1.25;
+}
+
+:is(#appView, body) .push-connect .telegram-connect__text {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.4;
+}
+
+:is(#appView, body) .push-connect .telegram-connect__hint,
+:is(#appView, body) .push-connect .telegram-connect__error {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+:is(#appView, body) .push-connect .telegram-connect__actions {
+    flex-direction: row;
+    gap: 8px;
+    min-width: 0;
+}
+
+:is(#appView, body) .push-connect .telegram-connect__button {
+    min-height: 44px;
+    gap: 7px;
+    padding: 8px 18px;
+    border-width: 1px;
+    box-shadow: none;
+    font-size: 15px;
+}
+
+:is(#appView, body) .push-connect .telegram-connect__button-icon {
+    width: 17px;
+    height: 17px;
+}
+
+:is(#appView, body) .push-connect__help { margin-top: 6px; font-size: 14px; }
+:is(#appView, body) .push-connect__help summary { padding: 4px 0; color: var(--tg-blue-dark); font-weight: 700; cursor: pointer; }
+:is(#appView, body) .push-connect__steps { margin: 4px 0 0; padding-left: 20px; color: var(--tg-ink); line-height: 1.45; }
+html[data-theme="dark"] :is(#appView, body) .push-connect__help summary { color: #8fb4ff; }
+
+@media (max-width: 760px) {
+    :is(#appView, body) .telegram-connect.push-connect { padding: 14px; }
+    :is(#appView, body) .push-connect .telegram-connect__button { flex: 1; }
+}
