@@ -37,6 +37,8 @@ async function rehearse({ pool, tokens, ids, variants, expire }) {
   const cookieParser = load("node_modules/cookie-parser");
   const { createExamAdminRouter, createExamRouter } = load("exams/router");
   const { HttpError } = load("lib/http-error");
+  const { importVariants } = load("scripts/import-exams");
+  await importVariants(pool, variants);
   const app = express();
   const config = { isProduction: false, cookieName: COOKIE, allowedOrigins: new Set([ORIGIN]) };
   app.use(express.json({ limit: "512kb" }), cookieParser());
@@ -117,7 +119,10 @@ async function rehearse({ pool, tokens, ids, variants, expire }) {
     const digit = second.answerKey[3].endsWith("1") ? "2" : "1";
     await call("teacher", "PATCH", `/admin/variants/${second.id}`, { answerKey: { 3: second.answerKey[3].slice(0, -1) + digit } });
     assert.equal((await call("boris", "GET", `/exams/${second.id}`)).attempt.part1Score, 0);
-    assert.equal((await call("teacher", "GET", `/admin/variants/${second.id}`)).answerKey[3].at(-1), digit);
+    // Loading the files again keeps the corrected key and the visibility.
+    await importVariants(pool, variants);
+    const kept = await call("teacher", "GET", `/admin/variants/${second.id}`);
+    assert.deepEqual([kept.answerKey[3].at(-1), kept.isPublished], [digit, true]);
   } finally {
     await new Promise((resolve) => server.close(resolve));
   }
