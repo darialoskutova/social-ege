@@ -10802,7 +10802,7 @@
         }
     </style>
     <link rel="stylesheet" href="landing.css?v=20261215-landing">
-    <link rel="stylesheet" href="cabinet.css?v=20261215-tg-design">
+    <link rel="stylesheet" href="cabinet.css?v=20261227-exams">
     <link rel="stylesheet" href="telegram-connect.css?v=20261215-tg-design">
     <link rel="stylesheet" href="push-connect.css?v=20261225-push3">
 </head>
@@ -12057,7 +12057,7 @@
                                 <button class="practice-path-card practice-path-card--variants" type="button" data-practice-view="variantsHub">
                                     <span class="practice-path-number">04</span>
                                     <span class="practice-path-icon"><img src="eva.JPG" alt=""></span>
-                                    <span><strong>Пробники</strong><small>Тематические и общие варианты в формате ЕГЭ</small></span>
+                                    <span><strong>Пробники</strong><small>Онлайн с таймером и тематические в файлах</small></span>
                                     <b aria-hidden="true">→</b>
                                 </button>
                             </div>
@@ -12178,6 +12178,11 @@
                                 </div>
                                 <div class="variants-hero-art" aria-hidden="true"><img src="eva.JPG" alt=""></div>
                             </div>
+                            <section class="online-exams" id="onlineExams" aria-labelledby="onlineExamsTitle" hidden>
+                                <h2 id="onlineExamsTitle">Онлайн, как на экзамене</h2>
+                                <p>3 часа 30 минут по таймеру. Первая часть проверяется сразу, вторую проверяет преподаватель.</p>
+                                <div class="online-exams-list" data-online-exams aria-live="polite"></div>
+                            </section>
                             <section class="library-shelf practice-variants-shelf" id="practiceVariantsShelf">
                                 <div class="practice-variants-groups" aria-live="polite"></div>
                             </section>
@@ -12336,7 +12341,7 @@
     <script src="data/test-image-transcriptions.js?v=20261210-law-tables"></script>
     <script src="data/practice-games.js?v=20260904-2"></script>
     <script src="data/thematic-mocks.js?v=20271009-1"></script>
-    <script src="frontend-state.js?v=20261204-submission-steps"></script>
+    <script src="frontend-state.js?v=20261227-exams"></script>
     <script src="practice-rounds.js"></script>
     <script src="feedback-renderer.js?v=20261020-feedback-ui"></script>
     <script src="telegram-connect.js?v=20261215-tg-design"></script>
@@ -12800,6 +12805,8 @@
             return Boolean(authenticatedUser && !document.getElementById("appView").hidden);
         }
 
+        let currentPracticeView = "";
+
         function replaceUiHash(hash) {
             if (window.location.hash === hash) return;
             window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}${hash}`);
@@ -12811,7 +12818,7 @@
                 ? { page: "lesson", topicId: currentTopic?.id, panel: currentLessonPanel }
                 : currentPage === "subjects"
                     ? { page: "subjects", subject: currentSubject }
-                    : { page: currentPage };
+                    : { page: currentPage, view: currentPage === "practice" ? currentPracticeView : "" };
             replaceUiHash(frontendState.hashForRoute(route));
         }
 
@@ -12831,6 +12838,7 @@
                 return;
             }
             showPage(route.page);
+            if (route.view === "mocks") showPracticePanel("variantsHub");
         }
 
         function scrollAppToTop() {
@@ -12893,7 +12901,12 @@
             document.querySelectorAll("#practicePage .practice-panel").forEach((panel) => {
                 panel.hidden = panel.id !== panelId;
             });
-            if (panelId === "variantsHub") renderThematicMocks();
+            if (panelId === "variantsHub") {
+                renderThematicMocks();
+                void renderOnlineExams();
+            }
+            currentPracticeView = panelId === "variantsHub" ? "mocks" : "";
+            updateCabinetHash();
             scrollAppToTop();
         }
 
@@ -12995,6 +13008,43 @@
                     </div>
                 </div>`).join("") + (customMocks.length ? `<div class="practice-variants-group"><h3>Дополнительные пробники</h3><div class="library-file-grid variant-list">${customMocks.map((material) => `<a class="library-file variant-row" href="${escapeHtml(material.downloadUrl)}"><span><strong>${escapeHtml(material.title)}</strong><small>${escapeHtml(material.sectionLabel)}</small></span><b>Скачать →</b></a>`).join("")}</div></div>` : "");
             document.querySelector("#practiceVariantsShelf .practice-variants-groups").classList.add("is-ready");
+        }
+
+        function onlineExamRow({ id, title, attempt, canStart }, serverNow) {
+            const retry = canStart ? " Можно написать ещё раз." : "";
+            let note = "Ещё не начат";
+            let action = "Начать";
+            if (attempt?.status === "active") {
+                const minutes = Math.max(1, Math.ceil((Date.parse(attempt.deadlineAt) - Date.parse(serverNow)) / 60000));
+                note = `Время идёт: осталось ${Math.floor(minutes / 60)} ч ${minutes % 60} мин`;
+                action = "Продолжить";
+            } else if (attempt?.status === "submitted") {
+                note = `Первая часть: ${attempt.part1Score} из ${attempt.part1Max}. Вторая на проверке.${retry}`;
+                action = "Ответы";
+            } else if (attempt) {
+                note = `${attempt.totalScore} из ${attempt.totalMax} первичных баллов.${retry}`;
+                action = "Разбор";
+            }
+            const main = !attempt || attempt.status === "active" || attempt.isNewReview;
+            return `<a class="online-exam" href="/exam/?variant=${encodeURIComponent(id)}">
+                <span><strong>${escapeHtml(title)}${attempt?.isNewReview ? '<em>Проверен</em>' : ""}</strong><small>${escapeHtml(note)}</small></span>
+                <b${main ? ' class="is-main"' : ""}>${action}</b>
+            </a>`;
+        }
+
+        // The section stays hidden until the teacher opens at least one online mock.
+        async function renderOnlineExams() {
+            const section = document.getElementById("onlineExams");
+            try {
+                const response = await fetch("/api/exams", { credentials: "same-origin", headers: { accept: "application/json" } });
+                if (!response.ok) throw new Error("exams_unavailable");
+                const { variants, serverNow } = await response.json();
+                section.querySelector("[data-online-exams]").innerHTML = variants.map((item) => onlineExamRow(item, serverNow)).join("");
+                section.hidden = !variants.length;
+            } catch {
+                section.querySelector("[data-online-exams]").innerHTML = '<p class="online-exams-error">Не удалось загрузить список. Обновите страницу.</p>';
+                section.hidden = false;
+            }
         }
 
         function renderMockSubmissionStatus() {

@@ -29,6 +29,7 @@
     if (parts[1] === "subjects") {
       return { page: "subjects", subject: parts[2] || "" };
     }
+    if (parts[1] === "practice" && parts[2] === "mocks") return { page: "practice", view: "mocks" };
     return { page: CABINET_PAGES.has(parts[1]) ? parts[1] : "dashboard" };
   }
 
@@ -42,6 +43,7 @@
         ? `#cabinet/subjects/${encodeURIComponent(route.subject)}`
         : "#cabinet/subjects";
     }
+    if (route.page === "practice" && route.view === "mocks") return "#cabinet/practice/mocks";
     return `#cabinet/${CABINET_PAGES.has(route.page) ? route.page : "dashboard"}`;
   }
 

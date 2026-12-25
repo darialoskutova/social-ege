@@ -9,6 +9,7 @@ const { createAdminRouter } = require("./admin/router");
 const { createAccountRouter } = require("./auth/account-router");
 const { readAuthConfig } = require("./auth/config");
 const { createAuthRouter } = require("./auth/router");
+const { createExamAdminRouter, createExamRouter } = require("./exams/router");
 const { createLearningRouter } = require("./learning/router");
 const { readUploadConfig } = require("./learning/file-storage");
 const { HttpError } = require("./lib/http-error");
@@ -119,6 +120,8 @@ app.get("/health", async (req, res) => {
 
 app.use("/api/auth", createAuthRouter(pool, authConfig));
 app.use("/api/account", createAccountRouter(pool, authConfig));
+app.use("/api/exams", createExamRouter(pool, authConfig));
+app.use("/api/admin/exams", createExamAdminRouter(pool, authConfig));
 app.use("/api/admin", createAdminRouter(
   pool, authConfig, uploadConfig, undefined, undefined, undefined,
   materialConfig, conversationAttachmentConfig,

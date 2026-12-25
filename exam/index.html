@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#112f6c">
+  <script>
+    try { document.documentElement.dataset.theme = localStorage.getItem("daria-ege-color-theme") === "dark" ? "dark" : "light"; } catch { /* Light by default. */ }
+  </script>
+  <title>Пробник</title>
+  <link rel="preload" href="/assets/fonts/onest-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="exam.css?v=1">
+  <link rel="stylesheet" href="exam-render.css?v=1">
+</head>
+<body>
+  <header class="site-bar" data-site-bar>
+    <a class="brand" href="/index.html"><span class="brand-mark">ЕГЭ</span>Обществознание</a>
+    <a class="back" href="/index.html#cabinet/practice/mocks">Все пробники</a>
+  </header>
+
+  <div class="exam-bar" data-exam-bar hidden>
+    <div class="exam-bar-row">
+      <div class="clock" role="timer" aria-label="Осталось времени"><span data-clock aria-hidden="true"></span><span class="visually-hidden" data-clock-spoken></span></div>
+      <div class="segments" role="tablist" aria-label="Части экзамена">
+        <button type="button" role="tab" id="tab-1" data-part="1" aria-controls="tasks" aria-selected="true">Часть 1</button>
+        <button type="button" role="tab" id="tab-2" data-part="2" aria-controls="tasks" aria-selected="false" tabindex="-1">Часть 2</button>
+      </div>
+      <p class="save-state" data-save-state role="status"></p>
+      <button class="button is-dark" type="button" data-ask-finish>Завершить</button>
+    </div>
+    <div class="track" aria-hidden="true"><i data-track></i></div>
+  </div>
+
+  <div class="notice" data-notice role="alert" hidden><p data-notice-text></p><button type="button" data-close-notice>Понятно</button></div>
+  <div class="notice is-error" data-error role="alert" hidden><p data-error-text></p><button type="button" data-retry>Повторить</button></div>
+
+  <main data-main><p class="loading" role="status">Загружаем пробник…</p></main>
+
+  <dialog class="finish-dialog" data-finish-dialog aria-labelledby="finish-title">
+    <h2 id="finish-title">Завершить пробник?</h2>
+    <div data-finish-summary></div>
+    <p>Вернуться к заданиям после этого нельзя.</p>
+    <div class="actions">
+      <button class="button" type="button" data-confirm-finish>Завершить</button>
+      <button class="button is-light" type="button" data-cancel-finish>Вернуться к заданиям</button>
+    </div>
+  </dialog>
+  <noscript><p class="loading">Включите JavaScript в браузере, чтобы открыть пробник.</p></noscript>
+  <script src="exam-render.js?v=1"></script>
+  <script src="exam.js?v=1"></script>
+</body>
+</html>

@@ -96,6 +96,8 @@
   const LONG_WAIT_DAYS = 5;
   const MAX_FILE_BYTES = 10 * 1024 * 1024;
   let activeConversation = null;
+  let examReturn = "home";
+  const adminExams = window.createAdminExams({ api, activatePanel, dayMonth, moscowDate, focusPanelHeading, onChange: renderToday });
 
   const statusNames = {
     pending_activation: "Ожидает активации", active: "Активен",
@@ -585,12 +587,19 @@
     return `<div class="today-row"><div><strong>${escapeHtml(name)}</strong>${lines}</div>${action}</div>`;
   }
 
-  function renderTodayWaiting(works, messages) {
+  function examNote(item) {
+    const days = daysAgo(moscowDate(item.finishedAt));
+    return `<span class="today-note${days >= LONG_WAIT_DAYS ? " is-late" : ""}">${days <= 0 ? "Сдан сегодня" : `Ждёт ${days} ${plural(days, "день", "дня", "дней")}`}. Первая часть ${item.part1Score} из ${item.part1Max}</span>`;
+  }
+
+  function renderTodayWaiting(works, exams, messages) {
     const target = document.querySelector("[data-today-waiting]");
     const tests = inboxItems.filter((item) => item.kind === "test");
     const low = new Set(tests.filter((item) => item.percentage !== null && item.percentage < LOW_SCORE).map((item) => item.studentId)).size;
     const rows = works.map((work) => todayRow(work.studentName, `<span>${escapeHtml(workLine(work))}</span>${waitingNote(work)}`,
       `<button class="primary-button" type="button" data-open-work-review="${work.type}:${work.id}">Проверить</button>`));
+    rows.push(...exams.map((item) => todayRow(item.studentName, `<span>${escapeHtml(item.title)}, вторая часть</span>${examNote(item)}`,
+      `<button class="primary-button" type="button" data-open-exam-review="${item.attemptId}">Проверить</button>`)));
     rows.push(...messages.map((item) => todayRow(item.studentName,
       `<span>Сообщение: «${escapeHtml(item.preview)}»</span><span class="today-note">${escapeHtml(relativeDay(moscowDate(item.occurredAt)))}</span>`,
       `<button class="secondary-button" type="button" data-answer-message="${item.studentId}:${item.subjectType}:${item.subjectId}">Ответить</button>`)));
@@ -638,7 +647,8 @@
     }
     const works = waitingWorks();
     const messages = inboxItems.filter((item) => item.kind === "message");
-    const count = works.length + messages.length;
+    const exams = adminExams.waiting();
+    const count = works.length + exams.length + messages.length;
     const parts = [count ? `${count} ${plural(count, "дело ждёт", "дела ждут", "дел ждут")} вас` : "Всё разобрано"];
     if (today) {
       const lessons = today.lessons.length;
@@ -647,7 +657,7 @@
     summary.textContent = parts.join(", ");
     badge.textContent = String(count);
     badge.hidden = !count;
-    renderTodayWaiting(works, messages);
+    renderTodayWaiting(works, exams, messages);
   }
 
   async function reloadToday() {
@@ -658,7 +668,7 @@
   async function refreshHome() {
     todayLoadedAt = Date.now();
     todayMessage.textContent = "";
-    const results = await Promise.allSettled([reloadInbox(), reloadHomeworkQueue(), reloadToday()]);
+    const results = await Promise.allSettled([reloadInbox(), reloadHomeworkQueue(), reloadToday(), adminExams.reload().then(renderToday)]);
     const failure = results.find((result) => result.status === "rejected");
     if (failure) todayMessage.textContent = failure.reason.message;
   }
@@ -1260,7 +1270,7 @@
       </div>
       <section class="card-more" aria-labelledby="card-more-title">
         <h2 id="card-more-title">Подробнее</h2>
-        <nav class="student-card-tabs" aria-label="Подробности об ученике"><button type="button" data-student-tab="review">Темы и рекомендации</button><button type="button" data-student-tab="tests">Попытки тестов</button><button type="button" data-student-tab="works">Все работы</button><button type="button" data-student-tab="overview">Итоги</button></nav>
+        <nav class="student-card-tabs" aria-label="Подробности об ученике"><button type="button" data-student-tab="review">Темы и рекомендации</button><button type="button" data-student-tab="tests">Попытки тестов</button><button type="button" data-student-tab="works">Все работы</button><button type="button" data-student-tab="exams">Пробники онлайн</button><button type="button" data-student-tab="overview">Итоги</button></nav>
         <div data-student-pane></div>
       </section>`;
     renderCardPlan();
@@ -1322,6 +1332,13 @@
     const pane = studentDetail.querySelector("[data-student-pane]");
     if (name === "review") {
       renderStudentReviewPane(pane, student);
+      return;
+    }
+    if (name === "exams") {
+      void adminExams.renderStudent(pane, student.id, (id) => adminExams.openReview(id, "students", () => {
+        renderStudentPane("exams");
+        studentDetail.querySelector("[data-student-tab='exams']").focus();
+      }));
       return;
     }
     if (name === "overview") {
@@ -2014,9 +2031,11 @@
       openedWork?.destroy();
       openedWork = null;
     }
+    if (activePanel === "exam-review" && name !== "exam-review" && !adminExams.leaveReview()) return false;
     const previous = activePanel;
+    if (name === "exam-review") examReturn = previous;
     activePanel = name;
-    const selectedTab = name === "review" ? reviewReturn : name === "tests" ? "materials" : name;
+    const selectedTab = { review: reviewReturn, "exam-review": examReturn, tests: "materials", exams: "materials", "exam-keys": "materials" }[name] || name;
     document.querySelectorAll("[data-tab]").forEach((item) => {
       const active = item.matches(".admin-tab, .utility-button") && item.dataset.tab === selectedTab;
       item.classList.toggle("is-active", active);
@@ -2030,6 +2049,7 @@
     if (name === "students" && !studentBrowse.hidden) void loadStudentProgress();
     if (name === "schedule") void openSchedule();
     if (name === "tests" || name === "materials") void openLibrary(name);
+    if (name === "exams") void adminExams.openList();
     if (name === "home" && previous !== "home" && Date.now() - todayLoadedAt > 60000) void refreshHome();
     return true;
   }
@@ -2315,6 +2335,8 @@
       });
       return;
     }
+    const exam = event.target.closest("[data-open-exam-review]");
+    if (exam) { void adminExams.openReview(exam.dataset.openExamReview, "home"); return; }
     if (event.target.closest("[data-show-overdue]")) { showAllOverdue = true; renderTodayPlan(); return; }
     if (event.target.closest("[data-show-new-tests]")) {
       activeInboxKind = "test";

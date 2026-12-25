@@ -10,6 +10,8 @@ const expectedTables = [
   "auth_sessions",
   "editable_test_versions",
   "editable_tests",
+  "exam_attempts",
+  "exam_variants",
   "account_tokens",
   "homework_submissions",
   "homework_submission_files",

@@ -183,3 +183,11 @@ test("topic steps count persisted submissions regardless of points, grade, or re
   }
   assert.equal(state.topicSubmissionSteps({ ...homeworkOnly, homeworkScorePercent: 100 }).completed, 1);
 });
+
+test("the list of mock exams has its own address inside practice", () => {
+  assert.deepEqual(state.routeFromHash("#cabinet/practice/mocks"), { page: "practice", view: "mocks" });
+  assert.deepEqual(state.routeFromHash("#cabinet/practice/other"), { page: "practice" });
+  assert.equal(state.hashForRoute({ page: "practice", view: "mocks" }), "#cabinet/practice/mocks");
+  assert.equal(state.hashForRoute({ page: "practice", view: "" }), "#cabinet/practice");
+  assert.equal(state.startupViewFor(null, "#cabinet/practice/mocks"), "login");
+});

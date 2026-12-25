@@ -8,6 +8,8 @@
   <title>Панель преподавателя</title>
   <link rel="stylesheet" href="/account-pages.css">
   <link rel="stylesheet" href="/admin/admin.css?v=20261226-today">
+  <link rel="stylesheet" href="/exam/exam-render.css?v=20261227">
+  <link rel="stylesheet" href="/admin/exams.css?v=20261227">
   <link rel="stylesheet" href="/telegram-connect.css?v=20261215-tg-design">
   <link rel="stylesheet" href="/push-connect.css?v=20261225-push3">
   <link rel="manifest" href="/admin/manifest.webmanifest">
@@ -165,10 +167,31 @@
         </section>
       </section>
 
+      <section class="is-hidden" data-panel="exams">
+        <div class="section-heading"><div><h1>Пробники онлайн</h1><p>Включите те, которые ученики могут писать. Время идёт по таймеру, первая часть проверяется сама, вторая приходит вам на страницу «Сегодня».</p></div><button class="action-button" type="button" data-tab="materials">К материалам</button></div>
+        <p class="admin-message" data-exams-message role="status"></p>
+        <p class="exams-active" data-exams-active></p>
+        <div class="admin-surface exam-variants" data-exams-list></div>
+      </section>
+
+      <section class="is-hidden" data-panel="exam-keys">
+        <button type="button" class="back-link" data-close-exam-keys><span data-admin-icon="arrow-left"></span>Пробники онлайн</button>
+        <div class="section-heading"><div><h1>Ответы</h1><p data-exam-keys-source></p></div></div>
+        <div class="exam-keys" data-exam-keys-body></div>
+      </section>
+
+      <section class="is-hidden" data-panel="exam-review">
+        <button type="button" class="back-link" data-close-exam-review><span data-admin-icon="arrow-left"></span><span data-exam-review-return>Сегодня</span></button>
+        <div class="section-heading"><div><h1>Пробник</h1><p data-exam-review-subtitle></p></div></div>
+        <div class="exam-review" data-exam-review-body></div>
+        <span class="exam-review-status" data-exam-review-status role="status"></span>
+      </section>
+
       <section class="is-hidden" data-panel="materials">
         <div class="section-heading">
           <div><h1>Материалы</h1></div>
           <div class="material-add-actions">
+            <button class="action-button" type="button" data-tab="exams">Пробники онлайн</button>
             <button class="action-button" type="button" data-tab="tests">Редактор тестов</button>
             <details class="row-menu">
               <summary class="primary-button"><span data-admin-icon="plus"></span>Добавить материал</summary>
@@ -301,6 +324,8 @@
   <script src="/telegram-connect.js?v=20261215-tg-design" defer></script>
   <script src="/push-connect.js?v=20261225-push3" defer></script>
   <script src="/admin/work-viewer.js?v=20261226-today" defer></script>
-  <script src="/admin/admin.js?v=20261226-today" defer></script>
+  <script src="/exam/exam-render.js?v=20261227" defer></script>
+  <script src="/admin/exams.js?v=20261227" defer></script>
+  <script src="/admin/admin.js?v=20261227-exams" defer></script>
 </body>
 </html>

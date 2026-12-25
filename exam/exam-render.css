@@ -1,0 +1,30 @@
+/* Matching tables, diagrams and graphs of a mock exam: the exam page and the teacher panel. */
+.match-table{--accent:var(--wine,#75162e);--edge:var(--line,#dce3ef);display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);width:100%;overflow:hidden;border:1px solid var(--edge);border-radius:12px;background:var(--card,#fffdf9);container-type:inline-size;font-size:16px;line-height:1.45}
+.match-table.is-short{grid-template-columns:minmax(0,1fr) minmax(200px,.36fr)}
+.match-table section{min-width:0}
+.match-table section+section{border-left:1px solid var(--edge)}
+.match-table h3{display:flex;align-items:center;min-height:48px;margin:0;padding:9px 15px;border-bottom:1px solid var(--edge);background:var(--head,#faede2);color:inherit;font-family:inherit;font-size:14.5px;font-weight:700;line-height:1.3;letter-spacing:0}
+.match-item{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:10px 15px}
+.match-item+.match-item{border-top:1px solid var(--edge)}
+.match-item>b{color:var(--accent);font-weight:700}
+.match-item>span{overflow-wrap:break-word}
+.match-item>i{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:var(--head,#faede2);font-style:normal;font-weight:700}
+@container (max-width:600px){.match-item{align-items:start}.match-item>:nth-child(3){grid-column:1/-1}}
+@media(max-width:600px){.match-table{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);font-size:15px;line-height:1.4}.match-table.is-short{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}.match-item>span{hyphens:auto}.match-table h3{padding:8px 9px;font-size:13.5px}.match-item{grid-template-columns:14px minmax(0,1fr);gap:7px;padding:10px 9px}}
+
+.exam-figure{--accent:var(--wine,#75162e);margin:8px 0;padding:18px 20px;border:1px solid var(--line,#e8d8c9);border-radius:12px;background:#fff;color:#1b2436}
+.exam-figure>svg{display:block;width:100%;max-width:620px;height:auto;font:500 15px Onest,sans-serif;fill:currentColor}
+.exam-figure.is-market>svg{max-width:350px}
+.figure-line{stroke:#d5dbe6}
+.figure-line.is-base{stroke:currentColor;stroke-width:1.5}
+.figure-bar{stroke:currentColor;stroke-width:1.5}
+.figure-paper{fill:#fff}
+.figure-group{font-weight:600}
+.exam-figure figcaption{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:9px 20px;margin-top:12px;font-size:15.5px;line-height:1.35}
+.exam-figure figcaption span{display:flex;align-items:center;gap:10px}
+.exam-figure figcaption svg{flex:none;width:34px;height:18px}
+.figure-axis,.figure-curve,.figure-arrow{fill:none;stroke:currentColor;stroke-width:2}
+.figure-curve.is-still{stroke-width:3}
+.figure-arrow{stroke:#8d2536;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.figure-letter{font:italic 600 18px Onest,sans-serif;text-anchor:middle}
+@media(max-width:600px){.exam-figure{padding:14px 12px}.exam-figure>svg{font-size:19px}.exam-figure.is-market>svg{font-size:15px}}
