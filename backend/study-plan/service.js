@@ -77,6 +77,16 @@ function eventKey(event) {
   return `${event.eventType}:${event.topicId}`;
 }
 
+function rowKey(row) {
+  return eventKey({
+    eventType: row.event_type,
+    topicId: row.topic_id,
+    lessonPart: row.lesson_part,
+    mockId: row.mock_id,
+    mockVersion: row.mock_version,
+  });
+}
+
 function compareScheduleDates(current, planned) {
   const grouped = new Map();
   for (const [side, events] of [["before", current], ["after", planned]]) {
@@ -196,7 +206,7 @@ function previewStudyPlan(settings, options = {}) {
 
 async function protectedEventKeys(client, userId, fromDate) {
   const { rows } = await client.query(
-    `SELECT event_type, topic_id, lesson_part, mock_id, mock_version
+    `SELECT event_type, topic_id, lesson_part, mock_id, mock_version, status, scheduled_date
        FROM study_schedule_events AS e
       WHERE e.user_id = $1
         AND e.status <> 'superseded'
@@ -219,13 +229,15 @@ async function protectedEventKeys(client, userId, fromDate) {
         )`,
     [userId, fromDate],
   );
-  return new Set(rows.map((row) => eventKey({
-    eventType: row.event_type,
-    topicId: row.topic_id,
-    lessonPart: row.lesson_part,
-    mockId: row.mock_id,
-    mockVersion: row.mock_version,
-  })));
+  // After a course restart the past still holds lessons with the same keys. An
+  // event that is planned again must survive the next save or recalculation.
+  const planned = new Set((await readEvents(client, userId))
+    .filter((row) => row.status === "scheduled" && dateOnly(row.scheduled_date) >= fromDate)
+    .map(rowKey));
+  return new Set(rows
+    .filter((row) => !(row.status === "scheduled" && dateOnly(row.scheduled_date) < fromDate
+      && planned.has(rowKey(row))))
+    .map(rowKey));
 }
 
 async function supersedeMutableFuture(client, userId, fromDate, { preserveSubmitted = true, keepIds = [] } = {}) {

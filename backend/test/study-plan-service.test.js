@@ -550,3 +550,35 @@ test("a plan with no future lessons resumes mid-topic and stops after the last t
   const done = await previewStudentStudyPlan(finished, "1", { ...settings, startTopicId: "law56" }, options);
   assert.equal(done.summary.lessonCount, 0);
 });
+
+test("a restarted course survives the next save, preview and recalculation", async () => {
+  const settings = (startTopicId, effectiveFrom) => ({
+    startTopicId, effectiveFrom, lessonWeekdays: [3, 4, 6], targetEndDate: null, topicLessonCounts: {},
+  });
+  const now = { now: new Date("2026-12-16T00:25:00Z") };
+  const pool = fixture({ plan: null, events: [] });
+  await saveStudyPlan(pool, "1", settings("soc9", "2026-01-13"), "9", { now: new Date("2026-01-10T09:00:00Z") });
+  await saveStudyPlan(pool, "1", settings("soc10", "2026-10-13"), "9", now);
+  await saveStudyPlan(pool, "1", settings("soc9", "2026-10-13"), "9", now);
+  const future = () => pool.state.events
+    .filter((event) => event.status === "scheduled" && event.scheduled_date >= "2026-12-16")
+    .map((event) => `${event.scheduled_date} ${event.event_type} ${event.topic_id} ${event.lesson_part}`).sort();
+  const past = () => JSON.stringify(pool.state.events.filter((event) => event.scheduled_date < "2026-12-16"));
+  const [planned, history] = [future(), past()];
+  assert.equal(planned.filter((line) => line.includes(" lesson ")).length, 96);
+
+  const preview = await previewStudentStudyPlan(pool, "1", settings("soc9", "2026-12-16"), now);
+  assert.equal(preview.summary.lessonCount, 96);
+  assert.deepEqual(preview.dateChanges, []);
+  await saveStudyPlan(pool, "1", settings("soc9", "2026-12-16"), "9", now);
+  assert.deepEqual(future(), planned);
+  await recalculateStudyPlan(pool, "1", "2026-12-16", "9", now);
+  assert.deepEqual(future(), planned);
+  assert.equal(past(), history);
+
+  // Ten days later: lessons already held in the new run are not planned twice.
+  const later = { now: new Date("2026-12-26T09:00:00Z") };
+  const before = future().filter((line) => line >= "2026-12-26");
+  await saveStudyPlan(pool, "1", settings("soc9", "2026-12-16"), "9", later);
+  assert.deepEqual(future().filter((line) => line >= "2026-12-26"), before);
+});
