@@ -111,17 +111,7 @@ async function ensureThread(client, studentId, subjectType, subjectId) {
   return thread;
 }
 
-async function messagesForThread(client, threadId, viewerRole) {
-  const { rows } = await client.query(
-    `SELECT m.id, m.sender_role, m.body, m.created_at,
-            m.student_read_at, m.teacher_read_at, u.display_name
-       FROM conversation_messages AS m
-       JOIN users AS u ON u.id = m.sender_user_id
-      WHERE m.thread_id = $1
-      ORDER BY m.created_at, m.id`,
-    [threadId],
-  );
-  if (!rows.length) return [];
+async function attachmentsByMessage(client, rows) {
   const attachments = await client.query(
     `SELECT id, message_id, original_filename, mime_type, size_bytes,
             has_message_text, created_at
@@ -136,6 +126,21 @@ async function messagesForThread(client, threadId, viewerRole) {
     if (!byMessage.has(key)) byMessage.set(key, []);
     byMessage.get(key).push(attachment);
   }
+  return byMessage;
+}
+
+async function messagesForThread(client, threadId, viewerRole) {
+  const { rows } = await client.query(
+    `SELECT m.id, m.sender_role, m.body, m.created_at,
+            m.student_read_at, m.teacher_read_at, u.display_name
+       FROM conversation_messages AS m
+       JOIN users AS u ON u.id = m.sender_user_id
+      WHERE m.thread_id = $1
+      ORDER BY m.created_at, m.id`,
+    [threadId],
+  );
+  if (!rows.length) return [];
+  const byMessage = await attachmentsByMessage(client, rows);
   return rows.map((row) => serializeMessage(
     row,
     viewerRole,
@@ -160,6 +165,27 @@ async function getConversation(pool, { viewerRole, viewerUserId, subjectType, su
     messages,
     unreadCount: messages.filter((message) => message.unread).length,
   };
+}
+
+// The latest messages of one student across all works, oldest first.
+async function listStudentMessages(pool, studentId, limit = 30) {
+  const { rows } = await pool.query(
+    `SELECT m.id, m.sender_role, m.body, m.created_at, m.student_read_at, m.teacher_read_at,
+            u.display_name, t.subject_type, t.subject_id
+       FROM conversation_messages AS m
+       JOIN conversation_threads AS t ON t.id = m.thread_id
+       JOIN users AS u ON u.id = m.sender_user_id
+      WHERE t.student_id = $1
+      ORDER BY m.created_at DESC, m.id DESC
+      LIMIT $2`,
+    [studentId, limit],
+  );
+  const attachments = rows.length ? await attachmentsByMessage(pool, rows) : new Map();
+  return rows.reverse().map((row) => ({
+    ...serializeMessage(row, "teacher", attachments.get(String(row.id)) || []),
+    subjectType: row.subject_type,
+    subjectId: String(row.subject_id),
+  }));
 }
 
 async function authorizeConversation(pool, {
@@ -431,6 +457,7 @@ module.exports = {
   findAttachment,
   getConversation,
   listAdminUnread,
+  listStudentMessages,
   listStudentUnread,
   markRead,
 };

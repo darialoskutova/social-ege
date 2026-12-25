@@ -7,7 +7,7 @@
   <meta name="referrer" content="same-origin">
   <title>Панель преподавателя</title>
   <link rel="stylesheet" href="/account-pages.css">
-  <link rel="stylesheet" href="/admin/admin.css?v=20261215-tg-design">
+  <link rel="stylesheet" href="/admin/admin.css?v=20261226-today">
   <link rel="stylesheet" href="/telegram-connect.css?v=20261215-tg-design">
   <link rel="stylesheet" href="/push-connect.css?v=20261225-push3">
   <link rel="manifest" href="/admin/manifest.webmanifest">
@@ -18,41 +18,48 @@
   <aside class="admin-sidebar" id="teacher-navigation">
     <a class="admin-brand" href="/admin/"><strong>С Дарьей</strong><span>Панель преподавателя</span></a>
     <nav class="admin-tabs" aria-label="Разделы панели">
-      <button class="admin-tab is-active" type="button" data-tab="home" aria-current="true"><span data-admin-icon="home"></span>Главная</button>
-      <button class="admin-tab" type="button" data-tab="homework"><span data-admin-icon="work"></span>Работы учеников <span class="tab-count" data-homework-count hidden></span></button>
-      <button class="admin-tab" type="button" data-tab="materials"><span data-admin-icon="layers"></span>Материалы</button>
-      <button class="admin-tab" type="button" data-tab="students"><span data-admin-icon="chart"></span>Ученики</button>
+      <button class="admin-tab is-active" type="button" data-tab="home" aria-current="true"><span data-admin-icon="home"></span>Сегодня <span class="tab-count" data-today-count hidden></span></button>
+      <button class="admin-tab" type="button" data-tab="students"><span data-admin-icon="people"></span>Ученики</button>
       <button class="admin-tab" type="button" data-tab="schedule"><span data-admin-icon="calendar"></span>Расписание</button>
-      <button class="admin-tab" type="button" data-tab="messages"><span data-admin-icon="chat"></span>Сообщения <span class="tab-count" data-message-count hidden></span></button>
+      <button class="admin-tab" type="button" data-tab="materials"><span data-admin-icon="layers"></span>Материалы</button>
+      <details class="admin-former" data-former-sections>
+        <summary>Прежние разделы</summary>
+        <button class="admin-tab" type="button" data-tab="homework"><span data-admin-icon="work"></span>Работы учеников</button>
+        <button class="admin-tab" type="button" data-tab="messages"><span data-admin-icon="chat"></span>Сообщения</button>
+        <button class="admin-tab" type="button" data-tab="inbox"><span data-admin-icon="bell"></span>Входящие</button>
+      </details>
       <button class="admin-tab" type="button" data-tab="settings"><span data-admin-icon="settings"></span>Настройки</button>
+      <a class="admin-tab" href="/"><span data-admin-icon="arrow-left"></span>На сайт</a>
     </nav>
   </aside>
 
   <div class="admin-layout">
     <header class="admin-header">
       <button class="utility-button menu-toggle" type="button" data-toggle-menu aria-expanded="false" aria-controls="teacher-navigation" aria-label="Открыть меню"><span data-admin-icon="menu"></span></button>
-      <div class="admin-user">
-        <button class="utility-button" type="button" data-tab="inbox" aria-label="Входящие"><span data-admin-icon="bell"></span><span class="tab-count" data-inbox-count hidden></span></button>
-        <details class="account-menu">
-          <summary><span class="avatar account-avatar" data-admin-initials aria-hidden="true"></span><span class="account-name"><strong data-admin-name>Проверяем доступ…</strong><small>Преподаватель</small></span><span data-admin-icon="chevron"></span></summary>
-          <div class="action-menu"><a href="/">На сайт</a></div>
-        </details>
-      </div>
+      <strong>С Дарьей</strong>
     </header>
 
     <main class="admin-main" id="teacher-workspace">
       <section data-panel="home">
-        <div class="section-heading"><div><h1 data-admin-greeting>Панель преподавателя</h1><p>Курс и работы учеников</p></div></div>
-        <div class="dashboard-stats" data-dashboard-stats hidden>
-          <button type="button" data-go-works="waiting"><span class="icon-tile" data-admin-icon="file"></span><span><strong data-dashboard-waiting></strong>Работ на проверке</span></button>
-          <button type="button" data-go-works="accepted"><span class="icon-tile" data-admin-icon="checked"></span><span><strong data-dashboard-reviewed></strong>Проверено работ</span></button>
-          <button type="button" data-tab="students" data-student-scope="active"><span class="icon-tile" data-admin-icon="people"></span><span><strong data-dashboard-students></strong>Активных учеников</span></button>
+        <div class="section-heading"><div><h1 data-today-title>Сегодня</h1><p data-today-summary>Загружаем…</p></div></div>
+        <p class="admin-message" data-today-message role="status"></p>
+        <div class="today-grid">
+          <section class="admin-surface today-card" aria-labelledby="today-waiting-title">
+            <h2 id="today-waiting-title">Ждут вас</h2>
+            <div data-today-waiting></div>
+          </section>
+          <div class="today-side">
+            <section class="admin-surface today-card" aria-labelledby="today-lessons-title">
+              <h2 id="today-lessons-title">Занятия сегодня</h2>
+              <div data-today-lessons></div>
+            </section>
+            <section class="admin-surface today-card" aria-labelledby="today-overdue-title">
+              <h2 id="today-overdue-title">Просрочили</h2>
+              <div data-today-overdue></div>
+            </section>
+          </div>
         </div>
-        <div class="admin-surface dashboard-recent">
-          <div class="surface-heading"><h2>Последние работы</h2><button class="quiet-button" type="button" data-go-works="all">Все работы <span data-admin-icon="arrow-right"></span></button></div>
-          <div data-recent-works></div>
-          <p class="table-state" data-dashboard-state>Загружаем работы…</p>
-        </div>
+        <button class="text-button" type="button" data-go-works="accepted">Все проверенные работы</button>
       </section>
 
       <section class="is-hidden" data-panel="homework">
@@ -81,7 +88,8 @@
       </section>
 
       <section class="is-hidden" data-panel="review" data-work-review-panel>
-        <div class="section-heading review-heading"><button type="button" class="utility-button" data-close-work-review aria-label="Вернуться к списку"><span data-admin-icon="arrow-left"></span></button><h1 data-work-review-title>Проверка работы</h1></div>
+        <button type="button" class="back-link" data-close-work-review><span data-admin-icon="arrow-left"></span><span data-review-return>Сегодня</span></button>
+        <div class="section-heading review-heading"><div><h1 data-work-review-title>Проверка работы</h1><p data-work-review-subtitle></p></div><p data-work-review-position></p></div>
         <div data-work-review-body></div>
         <p class="form-message" data-work-review-message role="status"></p>
       </section>
@@ -120,7 +128,7 @@
         <div class="filter-bar">
           <label>Ученик<select data-schedule-filter="student"><option value="">Все ученики</option></select></label>
           <label>Событие<select data-schedule-filter="type"><option value="">Все события</option><option value="lesson">Занятия</option><option value="test_deadline">Тесты</option><option value="homework_deadline">Вторая часть</option><option value="thematic_mock">Пробники</option></select></label>
-          <label>Показывать<select data-schedule-filter="period"><option value="future">Текущие и будущие</option><option value="all">Всё расписание</option></select></label>
+          <label>Показывать<select data-schedule-filter="period"><option value="near">Ближайшие 3 недели</option><option value="future">Все будущие</option><option value="all">Всё расписание</option></select></label>
         </div>
         <p class="admin-message" data-schedule-message role="status" aria-live="polite"></p>
         <div class="schedule-list" data-schedule-list></div>
@@ -292,6 +300,7 @@
   <script src="/frontend-state.js?v=20261127-checklist" defer></script>
   <script src="/telegram-connect.js?v=20261215-tg-design" defer></script>
   <script src="/push-connect.js?v=20261225-push3" defer></script>
-  <script src="/admin/admin.js?v=20261215-telegram" defer></script>
+  <script src="/admin/work-viewer.js?v=20261226-today" defer></script>
+  <script src="/admin/admin.js?v=20261226-today" defer></script>
 </body>
 </html>

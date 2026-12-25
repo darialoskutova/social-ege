@@ -9,7 +9,7 @@
   const homeworkList = document.querySelector("[data-homework-list]");
   const homeworkState = document.querySelector("[data-homework-state]");
   const homeworkMessage = document.querySelector("[data-homework-message]");
-  const recentWorks = document.querySelector("[data-recent-works]");
+  const todayMessage = document.querySelector("[data-today-message]");
   const threadList = document.querySelector("[data-thread-list]");
   const conversationHost = document.querySelector("[data-inline-message-host]");
   const conversationBody = document.querySelector("[data-conversation-body]");
@@ -42,6 +42,7 @@
   const conversationDialog = document.querySelector("[data-conversation-dialog]");
   const conversationForm = document.querySelector("[data-conversation-form]");
   const feedbackRenderer = window.EGE_FEEDBACK_RENDERER;
+  const workViewer = window.EGE_WORK_VIEWER;
   const { buildTeacherChecklist, rankTopicsForReview } = window.EGE_FRONTEND_STATE;
   const scoreNumber = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 2 });
 
@@ -69,7 +70,19 @@
   let adminTests = [];
   let activeAdminTest = null;
   let materials = [];
-  let activeStudentTab = "review";
+  let activeStudentTab = null;
+  let studentReturn = "students";
+  let studentMessages = [];
+  let messageSubject = null;
+  let today = null;
+  let todayLoadedAt = 0;
+  let showAllOverdue = false;
+  let reviewFiles = [];
+  let reviewTotal = 0;
+  let openedWork = null;
+  let scheduleLoaded = false;
+  const loadedPanels = new Set();
+  const checklistSections = new Map();
   let studentRequest = 0;
   let workQueueLoaded = false;
   let inboxLoaded = false;
@@ -78,6 +91,10 @@
   const conversationThreads = new Map();
   const studentReviewFilters = new Map();
   const pendingLessonCheckmarks = new Set();
+  // Below this result a test or a second part is shown in red.
+  const LOW_SCORE = 60;
+  const LONG_WAIT_DAYS = 5;
+  const MAX_FILE_BYTES = 10 * 1024 * 1024;
   let activeConversation = null;
 
   const statusNames = {
@@ -165,12 +182,36 @@
 
   function rawDate(value) { return value ? String(value).slice(0, 10) : ""; }
 
-  function todayMoscow() {
+  function moscowDate(value) {
     const parts = new Intl.DateTimeFormat("en-CA", {
       timeZone: "Europe/Moscow", year: "numeric", month: "2-digit", day: "2-digit",
-    }).formatToParts(new Date());
+    }).formatToParts(new Date(value));
     const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
     return `${values.year}-${values.month}-${values.day}`;
+  }
+
+  function todayMoscow() { return moscowDate(Date.now()); }
+
+  // Calendar days between a YYYY-MM-DD date and today, both in Moscow.
+  function daysAgo(date) {
+    return Math.round((Date.parse(todayMoscow()) - Date.parse(date)) / 86400000);
+  }
+
+  function dayMonth(date, options = {}) {
+    return new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "long", ...options, timeZone: "UTC" })
+      .format(new Date(`${rawDate(date)}T12:00:00Z`));
+  }
+
+  function relativeDay(date) {
+    const days = daysAgo(date);
+    return days === 0 ? "сегодня" : days === 1 ? "вчера" : days === -1 ? "завтра" : dayMonth(date);
+  }
+
+  function plural(count, one, few, many) {
+    const tens = count % 100;
+    const units = count % 10;
+    if (tens > 10 && tens < 20) return many;
+    return units === 1 ? one : units > 1 && units < 5 ? few : many;
   }
 
   function formatBytes(value) {
@@ -188,6 +229,26 @@
       downloadUrl: item.downloadUrl,
     }];
   }
+
+  function topicShort(id) {
+    const topic = courseTopics.find((item) => item.id === id);
+    return topic ? `Тема ${topic.lesson}` : id || "";
+  }
+
+  function topicLine(id) {
+    const topic = courseTopics.find((item) => item.id === id);
+    return topic ? `Тема ${topic.lesson}. ${topic.title}` : id || "";
+  }
+
+  function workLine(work) {
+    return work.type === "mock" ? `Пробник. ${workTitle(work)}` : `Вторая часть. ${topicLine(work.topicId)}`;
+  }
+
+  function isWaiting(work) {
+    return work.status === "submitted" || work.status === "in_review";
+  }
+
+  function submittedDate(work) { return work.submittedAt || work.updatedAt; }
 
   function submissionFilesMarkup(files) {
     if (!files.length) return '<span class="secondary-copy">Файл не загружен</span>';
@@ -312,13 +373,6 @@
       button.setAttribute("aria-pressed", String(selected));
       button.querySelector("[data-inbox-filter-count]").textContent = String(counts[button.dataset.inboxKind] || 0);
     });
-    const badge = document.querySelector("[data-inbox-count]");
-    const total = counts.all;
-    badge.textContent = String(total);
-    badge.hidden = !total;
-    const messages = document.querySelector("[data-message-count]");
-    messages.textContent = String(counts.message);
-    messages.hidden = !counts.message;
   }
 
   function conversationKind(type) {
@@ -347,34 +401,82 @@
   }
 
   function workReviewMarkup(item) {
-    const statuses = [
-      ["in_review", "На проверке"],
-      ["needs_revision", "Нужно исправить"],
-      ["accepted", "Принято"],
-    ];
-    const score = item.type === "homework" ? `
-      <label class="review-score-field">Выполнение второй части
-        <span class="review-score-input"><input data-review-score type="number" inputmode="numeric" min="0" max="100" step="1" value="${item.reviewScorePercent ?? ""}" placeholder="0–100"><span aria-hidden="true">%</span></span>
-      </label>` : "";
-    const errors = item.type === "homework" ? `
-      <section class="review-errors">
-        <div class="review-errors-heading">
-          <div><strong>Добавить в журнал ошибок</strong><span>Тема: ${escapeHtml(topicName(item.topicId))}</span></div>
-          <button class="action-button" type="button" data-add-review-error>Добавить ошибку</button>
-        </div>
-        <div data-review-error-list></div>
-      </section>` : "";
-    const statusField = `<label>Статус<select data-review-status>${statuses.map(([value, label]) => `<option value="${value}" ${(item.status === "submitted" ? "in_review" : item.status) === value ? "selected" : ""}>${label}</option>`).join("")}</select></label>`;
+    const isHomework = item.type === "homework";
+    const decisions = [["accepted", "Принято"], ["needs_revision", "Нужно исправить"]];
+    const score = isHomework ? `
+        <label class="review-score-field">Выполнено, %
+          <input data-review-score type="number" inputmode="numeric" min="0" max="100" step="1" value="${item.reviewScorePercent ?? ""}" placeholder="0–100">
+        </label>` : "";
+    const errors = isHomework ? `
+      <details class="review-options"><summary>Добавить ошибку в журнал</summary>
+        <section class="review-errors">
+          <div class="review-errors-heading">
+            <span>Тема: ${escapeHtml(topicLine(item.topicId))}</span>
+            <button class="action-button" type="button" data-add-review-error>Ещё ошибка</button>
+          </div>
+          <div data-review-error-list>${reviewErrorRowMarkup()}</div>
+        </section>
+      </details>` : "";
+    const actions = remainingReviewKeys.length
+      ? `<button class="primary-button" type="submit" data-save-review-next>Отправить и открыть следующую</button>
+         <button class="secondary-button" type="submit" data-save-review>Отправить</button>`
+      : '<button class="primary-button" type="submit" data-save-review>Отправить</button>';
     return `<form class="submission-review" data-work-review-form>
-      ${score}
-      <label>Комментарий ученику<textarea data-review-comment maxlength="4000" placeholder="Необязательно">${escapeHtml(item.teacherComment)}</textarea></label>
-      ${statusField}
-      ${errors ? `<details class="review-options"><summary>Замечания в журнал ошибок</summary>${errors}</details>` : ""}
-      <div class="submission-review-actions">
-        <button class="primary-button" type="submit" data-save-review>Сохранить проверку</button>
-        ${remainingReviewKeys.length ? '<button class="secondary-button" type="submit" data-save-review-next>Сохранить и открыть следующую</button>' : ""}
+      <div class="review-verdict">${score}
+        <fieldset class="review-decision"><legend>Решение</legend>
+          <div>${decisions.map(([value, label]) => `<label><input type="radio" name="review-status" value="${value}" required${item.status === value ? " checked" : ""}><span>${label}</span></label>`).join("")}</div>
+        </fieldset>
       </div>
+      <div class="review-documents">
+        <strong id="review-documents-title">Документ с разбором</strong>
+        <div data-review-sent-files></div>
+        <div data-review-files></div>
+        <label class="review-drop"><span>${icon("paperclip")}Перетащите файл или выберите</span>
+          <input type="file" multiple accept=".pdf,.docx,.jpg,.jpeg,.png" data-review-file-input aria-labelledby="review-documents-title"></label>
+        <small>Word, PDF или фото, до 10 МБ</small>
+      </div>
+      <label>Комментарий, если нужен<textarea data-review-comment maxlength="4000">${escapeHtml(item.teacherComment)}</textarea></label>
+      ${errors}
+      <div data-review-message-slot></div>
+      <div class="submission-review-actions">${actions}</div>
     </form>`;
+  }
+
+  function renderReviewFiles() {
+    const target = workReviewBody.querySelector("[data-review-files]");
+    if (!target) return;
+    target.innerHTML = reviewFiles.map((file, index) => `<div class="review-file">${icon("file")}
+      <span><strong>${escapeHtml(file.name)}</strong><small>${formatBytes(file.size)}</small></span>
+      <button class="text-button" type="button" data-remove-review-file="${index}" aria-label="Убрать файл ${escapeHtml(file.name)}">Убрать</button></div>`).join("");
+  }
+
+  function addReviewFiles(files) {
+    const problems = [];
+    for (const file of files) {
+      if (!/\.(pdf|docx|jpe?g|png)$/i.test(file.name)) problems.push(`«${file.name}» не подходит: нужен Word (.docx), PDF, JPG или PNG.`);
+      else if (file.size > MAX_FILE_BYTES) problems.push(`«${file.name}» больше 10 МБ.`);
+      else if (!file.size) problems.push(`«${file.name}» пустой.`);
+      else if (!reviewFiles.some((known) => known.name === file.name && known.size === file.size)) reviewFiles.push(file);
+    }
+    workReviewMessage.classList.remove("is-saved");
+    workReviewMessage.textContent = problems.join(" ");
+    renderReviewFiles();
+  }
+
+  // Documents that already went to the student with this work.
+  async function loadSentDocuments(work) {
+    try {
+      const { conversation } = await api(`/conversations/${work.type}/${work.id}`);
+      const target = workReviewBody.querySelector("[data-review-sent-files]");
+      if (activeWorkReview?.id !== work.id || activeWorkReview.type !== work.type || !target) return;
+      const sent = (conversation?.messages || []).filter((message) => message.sender === "teacher")
+        .flatMap((message) => (message.attachments || []).map((file) => ({ ...file, sentAt: message.createdAt })));
+      target.innerHTML = sent.map((file) => `<div class="review-file is-sent">${icon("checked")}
+        <span><strong>${escapeHtml(feedbackRenderer.displayFilename(file.originalFilename))}</strong><small>Отправлен ${relativeDay(moscowDate(file.sentAt))}</small></span>
+        <a class="text-button" href="${escapeHtml(file.downloadUrl)}">Скачать</a></div>`).join("");
+    } catch {
+      // The list of earlier documents is a hint; reviewing works without it.
+    }
   }
 
   function workTitle(item) {
@@ -423,11 +525,6 @@
     const allWorks = [...homeworkSubmissions, ...mockSubmissions].sort(
       (left, right) => new Date(right.submittedAt || right.updatedAt) - new Date(left.submittedAt || left.updatedAt),
     );
-    const isWaiting = (work) => work.status === "submitted" || work.status === "in_review";
-    const waiting = allWorks.filter(isWaiting);
-    const badge = document.querySelector("[data-homework-count]");
-    badge.textContent = String(waiting.length);
-    badge.hidden = !waiting.length;
     const filter = document.querySelector("[data-homework-filter]").value;
     const section = document.querySelector("[data-homework-section]").value;
     const query = document.querySelector("[data-homework-search]").value.trim().toLocaleLowerCase("ru");
@@ -447,15 +544,7 @@
     homeworkList.hidden = !visible.length;
     homeworkState.hidden = Boolean(visible.length);
     homeworkState.textContent = allWorks.length ? "Работ по выбранным фильтрам нет." : "Отправленных работ пока нет.";
-    if (!workQueueLoaded) return;
-    document.querySelector("[data-dashboard-stats]").hidden = false;
-    document.querySelector("[data-dashboard-waiting]").textContent = waiting.length;
-    document.querySelector("[data-dashboard-reviewed]").textContent = allWorks.filter(statuses.accepted).length;
-    document.querySelector("[data-dashboard-students]").textContent = students.filter((student) => student.status === "active").length;
-    recentWorks.innerHTML = workRows(allWorks.slice(0, 5));
-    const state = document.querySelector("[data-dashboard-state]");
-    state.hidden = Boolean(allWorks.length);
-    state.textContent = "Отправленных работ пока нет.";
+    renderToday();
   }
 
   async function reloadHomeworkQueue() {
@@ -473,17 +562,117 @@
       homeworkState.hidden = true;
       homeworkMessage.textContent = error.message;
       homeworkMessage.hidden = false;
-      if (!workQueueLoaded) document.querySelector("[data-dashboard-state]").textContent = error.message;
+      todayMessage.textContent = error.message;
       return false;
     } finally {
       button.disabled = false;
     }
   }
 
+  function waitingWorks() {
+    return [...homeworkSubmissions, ...mockSubmissions].filter(isWaiting)
+      .sort((left, right) => new Date(submittedDate(left)) - new Date(submittedDate(right)));
+  }
+
+  function waitingNote(work) {
+    const days = daysAgo(moscowDate(submittedDate(work)));
+    const age = days <= 0 ? "Пришла сегодня" : `Ждёт ${days} ${plural(days, "день", "дня", "дней")}`;
+    const graded = work.reviewScorePercent == null ? "" : `. Стоит ${work.reviewScorePercent}%, осталось выбрать решение`;
+    return `<span class="today-note${days >= LONG_WAIT_DAYS ? " is-late" : ""}">${age}${graded}</span>`;
+  }
+
+  function todayRow(name, lines, action) {
+    return `<div class="today-row"><div><strong>${escapeHtml(name)}</strong>${lines}</div>${action}</div>`;
+  }
+
+  function renderTodayWaiting(works, messages) {
+    const target = document.querySelector("[data-today-waiting]");
+    const tests = inboxItems.filter((item) => item.kind === "test");
+    const low = new Set(tests.filter((item) => item.percentage !== null && item.percentage < LOW_SCORE).map((item) => item.studentId)).size;
+    const rows = works.map((work) => todayRow(work.studentName, `<span>${escapeHtml(workLine(work))}</span>${waitingNote(work)}`,
+      `<button class="primary-button" type="button" data-open-work-review="${work.type}:${work.id}">Проверить</button>`));
+    rows.push(...messages.map((item) => todayRow(item.studentName,
+      `<span>Сообщение: «${escapeHtml(item.preview)}»</span><span class="today-note">${escapeHtml(relativeDay(moscowDate(item.occurredAt)))}</span>`,
+      `<button class="secondary-button" type="button" data-answer-message="${item.studentId}:${item.subjectType}:${item.subjectId}">Ответить</button>`)));
+    if (!rows.length) rows.push('<p class="detail-empty today-empty">Всё проверено, новых сообщений нет.</p>');
+    if (tests.length) {
+      const note = low ? `${low === 1 ? "У одного ученика" : `У ${low} учеников`} ниже ${LOW_SCORE}%. Отвечать не нужно` : "Отвечать не нужно";
+      rows.push(`<div class="today-row is-quiet"><div><span class="today-tests">Новые результаты тестов: ${tests.length}</span><span class="today-note">${note}</span></div>
+        <button class="text-button" type="button" data-show-new-tests>Посмотреть</button></div>`);
+    }
+    target.innerHTML = rows.join("");
+  }
+
+  function renderTodayPlan() {
+    const lessonsHost = document.querySelector("[data-today-lessons]");
+    const overdueHost = document.querySelector("[data-today-overdue]");
+    if (!today) {
+      lessonsHost.innerHTML = overdueHost.innerHTML = '<p class="detail-empty today-empty">Загружаем…</p>';
+      return;
+    }
+    lessonsHost.innerHTML = today.lessons.length ? today.lessons.map((item) => todayRow(item.studentName,
+      `<span>${escapeHtml(topicLine(item.topicId))}${item.lessonPart ? `, занятие ${item.lessonPart}` : ""}</span>${item.note ? `<span class="today-note">Заметка: ${escapeHtml(item.note)}</span>` : ""}`,
+      `<button class="secondary-button" type="button" data-open-card="${item.studentId}">Карточка</button>`)).join("")
+      : '<p class="detail-empty today-empty">Сегодня занятий нет.</p>';
+    const shown = showAllOverdue ? today.overdue : today.overdue.slice(0, 5);
+    overdueHost.innerHTML = shown.length ? shown.map((item, index) => {
+      const what = item.eventType === "test_deadline" ? "Тест" : "Вторая часть";
+      const topic = courseTopics.find((entry) => entry.id === item.topicId);
+      const more = item.count > 1 ? `<span class="today-note">Всего не сдано в срок: ${item.count}</span>` : "";
+      return todayRow(item.studentName, `<span>${what} по теме ${topic?.lesson ?? "—"}, срок был ${relativeDay(item.date)}</span>${more}`,
+        `<button class="secondary-button" type="button" data-write-overdue="${index}">Написать</button>`);
+    }).join("") + (shown.length < today.overdue.length
+      ? `<button class="text-button" type="button" data-show-overdue>Показать всех: ${today.overdue.length}</button>` : "")
+      : '<p class="detail-empty today-empty">Никто не просрочил.</p>';
+  }
+
+  function renderToday() {
+    const date = dayMonth(todayMoscow(), { weekday: "long" });
+    document.querySelector("[data-today-title]").textContent = date.charAt(0).toLocaleUpperCase("ru") + date.slice(1);
+    const summary = document.querySelector("[data-today-summary]");
+    const badge = document.querySelector("[data-today-count]");
+    renderTodayPlan();
+    if (!workQueueLoaded || !inboxLoaded || !courseTopics.length) {
+      document.querySelector("[data-today-waiting]").innerHTML = '<p class="detail-empty today-empty">Загружаем…</p>';
+      return;
+    }
+    const works = waitingWorks();
+    const messages = inboxItems.filter((item) => item.kind === "message");
+    const count = works.length + messages.length;
+    const parts = [count ? `${count} ${plural(count, "дело ждёт", "дела ждут", "дел ждут")} вас` : "Всё разобрано"];
+    if (today) {
+      const lessons = today.lessons.length;
+      parts.push(lessons ? `${lessons} ${plural(lessons, "занятие", "занятия", "занятий")} сегодня` : "занятий сегодня нет");
+    }
+    summary.textContent = parts.join(", ");
+    badge.textContent = String(count);
+    badge.hidden = !count;
+    renderTodayWaiting(works, messages);
+  }
+
+  async function reloadToday() {
+    today = await api("/today");
+    renderToday();
+  }
+
+  async function refreshHome() {
+    todayLoadedAt = Date.now();
+    todayMessage.textContent = "";
+    const results = await Promise.allSettled([reloadInbox(), reloadHomeworkQueue(), reloadToday()]);
+    const failure = results.find((result) => result.status === "rejected");
+    if (failure) todayMessage.textContent = failure.reason.message;
+  }
+
   function findWork(type, id) {
     return [...homeworkSubmissions, ...submissions, ...(activeStudentDetails?.works || []), ...mockSubmissions]
       .filter((item) => item.type === type && item.id === id)
       .sort((left, right) => right.fileRevision - left.fileRevision || new Date(right.updatedAt) - new Date(left.updatedAt))[0];
+  }
+
+  // Works that still belong to the list the review was opened from.
+  function reviewQueueKeys() {
+    if (reviewReturn === "home") return waitingWorks().map((work) => `${work.type}:${work.id}`);
+    return reviewReturn === "homework" ? visibleWorkKeys : [];
   }
 
   function openWorkReview(type, id) {
@@ -493,23 +682,37 @@
     if (activePanel !== "review") {
       reviewReturn = activePanel;
       reviewTrigger = document.activeElement;
-      const index = activePanel === "homework" ? visibleWorkKeys.indexOf(`${type}:${id}`) : -1;
-      remainingReviewKeys = index === -1 ? [] : visibleWorkKeys.slice(index + 1);
+      const keys = reviewQueueKeys();
+      const index = keys.indexOf(`${type}:${id}`);
+      remainingReviewKeys = index === -1 ? [] : keys.slice(index + 1);
+      reviewTotal = index === -1 ? 0 : keys.length;
     }
-    workReviewBody.innerHTML = `<div class="admin-surface review-identity"><div class="name-cell">${avatar(work.studentName)}<h2>${escapeHtml(work.studentName)}</h2></div>
-      <div><strong class="work-review-topic">${escapeHtml(workTitle(work))}</strong><p class="secondary-copy">Редакция ${work.fileRevision} · ${dateTime(work.submittedAt || work.updatedAt)}</p></div>
-      <div data-current-work-status>${workStatus(work)}</div></div>
-      <div class="work-review-grid"><section class="admin-surface review-area"><h2>Загруженная работа</h2>
-        ${submissionFilesMarkup(submissionFiles(work))}
-        ${work.studentComment ? `<p class="submission-note"><strong>Комментарий ученика</strong> ${escapeHtml(work.studentComment)}</p>` : ""}
-        <button class="action-button" type="button" data-open-work-conversation="${work.type}:${work.id}">Переписка и обратная связь</button>
-      </section><section class="admin-surface review-area"><h2>Оценка работы</h2>${workReviewMarkup(work)}
-        ${work.type === "homework" ? `<div class="review-history-block"><h3>История оценённых редакций</h3><div data-review-history>${reviewHistoryMarkup(work)}</div></div>` : ""}
+    reviewFiles = [];
+    openedWork?.destroy();
+    document.querySelector("[data-review-return]").textContent = {
+      home: "Сегодня", homework: "Работы учеников", inbox: "Входящие", messages: "Сообщения",
+    }[reviewReturn] || work.studentName;
+    document.querySelector("[data-work-review-title]").textContent = work.studentName;
+    document.querySelector("[data-work-review-subtitle]").textContent = `${workLine(work)}. Отправлена ${dayMonth(moscowDate(submittedDate(work)))}${work.fileRevision > 1 ? `, версия ${work.fileRevision}` : ""}`;
+    document.querySelector("[data-work-review-position]").textContent = reviewTotal > 1
+      ? `Работа ${reviewTotal - remainingReviewKeys.length} из ${reviewTotal}` : "";
+    workReviewBody.innerHTML = `<div class="work-review-grid"><section class="admin-surface review-area" aria-label="Работа ученика">
+        ${work.studentComment ? `<p class="submission-note"><strong>Комментарий ученика:</strong> ${escapeHtml(work.studentComment)}</p>` : ""}
+        <div data-work-stage></div>
+      </section><section class="admin-surface review-area"><div class="review-form-heading"><h2>Ваша проверка</h2><div data-current-work-status>${workStatus(work)}</div></div>${workReviewMarkup(work)}
+        <div class="review-extra">
+          <button class="text-button" type="button" data-open-work-conversation="${work.type}:${work.id}">Переписка по работе</button>
+          ${work.type === "homework" ? `<details class="review-history-block"><summary>Прошлые оценки</summary><div data-review-history>${reviewHistoryMarkup(work)}</div></details>` : ""}
+        </div>
       </section></div>`;
     workReviewMessage.textContent = "";
     workReviewMessage.classList.remove("is-saved");
+    workReviewBody.querySelector("[data-review-message-slot]").append(workReviewMessage);
     activatePanel("review");
-    workReviewPanel.querySelector("[data-close-work-review]").focus();
+    openedWork = workViewer.mount(workReviewBody.querySelector("[data-work-stage]"), submissionFiles(work)
+      .map((file) => ({ ...file, fileName: feedbackRenderer.displayFilename(file.fileName) })));
+    void loadSentDocuments(work);
+    workReviewPanel.querySelector("[data-close-work-review]").focus({ preventScroll: true });
   }
 
   function renderTestInboxItem(item) {
@@ -541,6 +744,7 @@
       return renderMessageInboxItem(item);
     }).join("");
     renderThreads();
+    renderToday();
   }
 
   function renderThreads() {
@@ -745,51 +949,69 @@
     renderReviewRecommendations();
   }
 
-  function updateChecklistTotals(details) {
-    const checklist = buildTeacherChecklist(courseTopics, details);
-    studentDetail.querySelector("[data-checklist-percent]").textContent = reviewPercent(checklist.percent);
-    for (const name of ["lesson", "homework", "test"]) {
-      const count = studentDetail.querySelector(`[data-checklist-count="${name}"]`);
-      if (count) count.textContent = `${checklist.counts[name]} / ${checklist.rows.length}`;
+  function checklistSection(details) {
+    const { id } = details.student;
+    if (!checklistSections.has(id)) {
+      const next = courseTopics.find((topic) => topic.id === details.studyPlan?.nextLesson?.topicId);
+      checklistSections.set(id, next?.sectionId || courseTopics[0]?.sectionId || "all");
     }
-    const total = studentDetail.querySelector("[data-checklist-total]");
-    if (total) total.textContent = `${checklist.completed} из ${checklist.total} отметок`;
+    return checklistSections.get(id);
   }
 
-  function renderChecklistPane(pane, details) {
-    const checklist = buildTeacherChecklist(courseTopics, details);
-    const groups = new Map();
-    for (const row of checklist.rows) {
-      const sectionId = row.topic.sectionId;
-      if (!groups.has(sectionId)) groups.set(sectionId, []);
-      groups.get(sectionId).push(row);
-    }
-    const nextTopic = courseTopics.find((topic) => topic.id === details.studyPlan?.nextLesson?.topicId);
-    const firstSection = nextTopic?.sectionId || groups.keys().next().value;
-    const autoMark = (done) => `<span class="checklist-auto-mark${done ? " is-done" : ""}">
-      <span aria-hidden="true">${done ? "✓" : "—"}</span><span class="sr-only">${done ? "Отправлено" : "Ожидается"}</span></span>`;
-    pane.innerHTML = `<section class="detail-block checklist-pane">
-      <h3>Чек-лист курса</h3>
-      <p class="secondary-copy">Отмечайте проведённые уроки. Вторая часть и тест отмечаются автоматически после отправки.</p>
-      <dl class="checklist-counts">
-        <div><dt>Уроки</dt><dd data-checklist-count="lesson"></dd></div>
-        <div><dt>Вторая часть</dt><dd data-checklist-count="homework"></dd></div>
-        <div><dt>Тесты</dt><dd data-checklist-count="test"></dd></div>
-      </dl>
-      <p class="checklist-status"><span data-checklist-total></span><span class="form-message" data-checklist-message role="status"></span></p>
-      ${Array.from(groups, ([sectionId, rows]) => `<details class="checklist-section"${sectionId === firstSection ? " open" : ""}>
-        <summary>${escapeHtml(sectionNames[sectionId] || sectionId)}</summary>
-        <table class="checklist-table">
-          <thead><tr><th scope="col">Тема</th><th scope="col">Урок</th><th scope="col">ДЗ</th><th scope="col">Тест</th></tr></thead>
-          <tbody>${rows.map((row) => `<tr>
-            <th scope="row" id="checklist-topic-${row.topic.id}"><span class="checklist-lesson-number">${row.topic.lesson}</span>${escapeHtml(row.topic.title)}</th>
-            <td><label class="checklist-lesson-toggle"><span class="sr-only" id="checklist-lesson-${row.topic.id}">Урок по теме</span><input type="checkbox" aria-labelledby="checklist-lesson-${row.topic.id} checklist-topic-${row.topic.id}" data-lesson-checkmark="${row.topic.id}"${row.lesson ? " checked" : ""}${pendingLessonCheckmarks.has(`${details.student.id}:${row.topic.id}`) ? " disabled" : ""}></label></td>
-            <td>${autoMark(row.homework)}</td><td>${autoMark(row.test)}</td>
-          </tr>`).join("")}</tbody>
-        </table>
-      </details>`).join("")}
-    </section>`;
+  function updateChecklistTotals(details) {
+    const { rows, counts } = buildTeacherChecklist(courseTopics, details);
+    const select = studentDetail.querySelector("[data-checklist-section]");
+    const sections = [...new Set(courseTopics.map((topic) => topic.sectionId))];
+    const option = (value, label, items) => `<option value="${escapeHtml(value)}">${escapeHtml(label)}, ${items.filter((row) => row.lesson).length} из ${items.length}</option>`;
+    select.innerHTML = option("all", "Весь курс", rows)
+      + sections.map((id) => option(id, sectionNames[id] || id, rows.filter((row) => row.topic.sectionId === id))).join("");
+    select.value = checklistSection(details);
+    studentDetail.querySelector("[data-checklist-counts]").textContent = `По всему курсу: занятия ${counts.lesson}, тесты ${counts.test}, вторые части ${counts.homework} из ${rows.length}.`;
+  }
+
+  function checklistScore(percent, label, attributes) {
+    const low = Number.isFinite(percent) && percent < LOW_SCORE;
+    const value = Number.isFinite(percent) ? `${Math.round(percent)}%` : "";
+    const text = `<span aria-hidden="true">✓</span>${value}`;
+    return attributes
+      ? `<button class="checklist-score${low ? " is-low" : ""}" type="button" ${attributes} aria-label="${escapeHtml(`${label}${value ? `, ${value}` : ""}`)}">${text}</button>`
+      : `<span class="checklist-score${low ? " is-low" : ""}">${text}<span class="sr-only">Сдано</span></span>`;
+  }
+
+  function checklistTest(row, details, progress) {
+    const attempts = details.tests.filter((item) => item.topicId === row.topic.id);
+    const attempt = attempts.find((item) => item.percentage !== null) || attempts[0];
+    if (!row.test && !attempt) return '<span class="checklist-none">нет</span>';
+    return checklistScore(progress?.testPercent, "Открыть ответы теста", attempt ? `data-open-attempt="${escapeHtml(attempt.id)}"` : "");
+  }
+
+  function checklistHomework(row, details, progress) {
+    const work = details.works.find((item) => item.type === "homework" && item.topicId === row.topic.id);
+    if (!work) return row.homework ? checklistScore(progress?.homeworkScorePercent, "", "") : '<span class="checklist-none">нет</span>';
+    const attributes = `data-open-work-review="homework:${escapeHtml(work.id)}"`;
+    if (isWaiting(work)) return `<button class="primary-button checklist-review" type="button" ${attributes}>Проверить</button>`;
+    return checklistScore(progress?.homeworkScorePercent, "Открыть вторую часть", attributes)
+      + (work.status === "needs_revision" ? '<span class="secondary-copy">исправляет</span>' : "");
+  }
+
+  function renderChecklist() {
+    const details = activeStudentDetails;
+    const section = checklistSection(details);
+    const progress = new Map((details.progressHub?.overview?.topicProgress || []).map((item) => [item.topicId, item]));
+    const currentTopic = details.studyPlan?.nextLesson?.topicId;
     updateChecklistTotals(details);
+    studentDetail.querySelector("[data-checklist-rows]").innerHTML = buildTeacherChecklist(courseTopics, details).rows
+      .filter((row) => section === "all" || row.topic.sectionId === section)
+      .map((row) => {
+        const { id, lesson, title } = row.topic;
+        const busy = pendingLessonCheckmarks.has(`${details.student.id}:${id}`);
+        return `<tr${id === currentTopic ? ' class="is-current" aria-current="true"' : ""}>
+          <th scope="row" id="checklist-topic-${id}"><span class="checklist-lesson-number">${lesson}</span><span>${escapeHtml(title)}</span></th>
+          <td data-label="Занятие"><label class="checklist-lesson-toggle"><span class="sr-only" id="checklist-lesson-${id}">Занятие проведено</span><input type="checkbox" aria-labelledby="checklist-lesson-${id} checklist-topic-${id}" data-lesson-checkmark="${id}"${row.lesson ? " checked" : ""}${busy ? " disabled" : ""}></label></td>
+          <td data-label="Тест">${checklistTest(row, details, progress.get(id))}</td>
+          <td data-label="2 часть">${checklistHomework(row, details, progress.get(id))}</td>
+        </tr>`;
+      }).join("");
   }
 
   async function saveLessonCheckmark(input) {
@@ -831,7 +1053,7 @@
       visibleInput.disabled = false;
       const visibleMessage = studentDetail.querySelector("[data-checklist-message]");
       visibleMessage.classList.toggle("is-saved", !failure);
-      visibleMessage.textContent = failure || (completed ? "Урок отмечен." : "Отметка снята.");
+      visibleMessage.textContent = failure || (completed ? "Занятие отмечено." : "Отметка снята.");
     }
   }
 
@@ -855,7 +1077,7 @@
       field.value = nextLessonNote;
       status.classList.add("is-saved");
       status.textContent = nextLessonNote ? "Заметка сохранена." : "Заметка удалена.";
-      void reloadSchedule().catch((error) => { scheduleMessage.textContent = error.message; });
+      refreshPlanViews();
     } catch (error) {
       status.textContent = error.message;
     } finally {
@@ -864,45 +1086,242 @@
     }
   }
 
+  // Test and second-part deadlines that have come, and how many of them are handed in.
+  function assignedSummary({ studyPlan, progress }) {
+    const now = todayMoscow();
+    const done = new Map(progress.map((item) => [item.topicId, item]));
+    const assigned = new Map();
+    for (const event of studyPlan.events || []) {
+      if (!["test_deadline", "homework_deadline"].includes(event.eventType)
+        || !["scheduled", "completed"].includes(event.status) || event.scheduledDate > now) continue;
+      const state = done.get(event.topicId);
+      assigned.set(`${event.eventType}:${event.topicId}`, Boolean(event.eventType === "test_deadline"
+        ? state?.testCompletedAt : state?.homeworkSubmittedAt));
+    }
+    return { total: assigned.size, done: [...assigned.values()].filter(Boolean).length };
+  }
+
+  function renderCardPlan() {
+    const { studyPlan } = activeStudentDetails;
+    const lesson = studyPlan.nextLesson;
+    const { total, done } = assignedSummary(activeStudentDetails);
+    studentDetail.querySelector("[data-card-summary]").textContent = !studyPlan.plan
+      ? "Учебный план не настроен"
+      : [lesson ? topicShort(lesson.topicId) : "Занятий впереди нет",
+        total ? `Сдано ${done} из ${total} заданных` : "Пока ничего не задано"].join(". ");
+    studentDetail.querySelector("[data-card-lesson-title]").textContent = lesson
+      ? `Занятие ${lesson.scheduledDate === todayMoscow() ? "сегодня" : relativeDay(lesson.scheduledDate)}` : "Следующее занятие";
+    studentDetail.querySelector("[data-card-lesson]").textContent = lesson
+      ? `${topicLine(lesson.topicId)}${lesson.lessonPart ? `, занятие ${lesson.lessonPart}` : ""}` : "Пока не запланировано.";
+  }
+
+  function subjectLabel(type, id) {
+    const { works, tests } = activeStudentDetails;
+    if (type === "test_attempt") {
+      const attempt = tests.find((item) => item.id === id);
+      return attempt ? `${topicShort(attempt.topicId)}, тест` : "Тест";
+    }
+    const work = works.find((item) => item.type === type && item.id === id);
+    if (type === "mock") return work ? workTitle(work) : "Пробник";
+    return work ? `${topicShort(work.topicId)}, вторая часть` : "Вторая часть";
+  }
+
+  // A message always belongs to a work or a test. The latest attempt is enough for each test.
+  function messageSubjects() {
+    const { works, tests } = activeStudentDetails;
+    const discussed = new Set(studentMessages.map((message) => `${message.subjectType}:${message.subjectId}`));
+    const seenTests = new Set();
+    const subjects = works.map((work) => ({ key: `${work.type}:${work.id}`, at: submittedDate(work) }));
+    for (const attempt of tests) {
+      const key = `test_attempt:${attempt.id}`;
+      if (seenTests.has(attempt.testId) && !discussed.has(key)) continue;
+      seenTests.add(attempt.testId);
+      subjects.push({ key, at: attempt.submittedAt });
+    }
+    const known = new Set(subjects.map((item) => item.key));
+    for (const key of discussed) if (!known.has(key)) subjects.push({ key, at: 0 });
+    return subjects.sort((left, right) => new Date(right.at) - new Date(left.at)).map((item) => item.key);
+  }
+
+  function renderStudentMessages() {
+    const history = studentDetail.querySelector("[data-student-messages]");
+    const form = studentDetail.querySelector("[data-student-message-form]");
+    const lastUnread = new Map();
+    for (const message of studentMessages) {
+      if (message.unread) lastUnread.set(`${message.subjectType}:${message.subjectId}`, message.id);
+    }
+    history.innerHTML = studentMessages.length ? studentMessages.map((message) => {
+      const key = `${message.subjectType}:${message.subjectId}`;
+      return `<article class="conversation-message ${message.sender === "teacher" ? "is-teacher" : "is-student"}">
+        ${message.text ? (message.sender === "teacher" ? `<div class="feedback-markdown">${feedbackRenderer.formatFeedbackMarkdown(message.text)}</div>` : `<p>${escapeHtml(message.text)}</p>`) : ""}
+        ${(message.attachments || []).map(conversationAttachmentMarkup).join("")}
+        <small>${message.sender === "teacher" ? "Вы" : escapeHtml(activeStudentDetails.student.firstName || message.author || "Ученик")}, ${dateTime(message.createdAt)}. ${escapeHtml(subjectLabel(message.subjectType, message.subjectId))}</small>
+        ${lastUnread.get(key) === message.id ? `<button class="text-button" type="button" data-mark-read="${key}">Ответ не нужен</button>` : ""}
+      </article>`;
+    }).join("") : '<p class="detail-empty">Сообщений пока нет.</p>';
+    history.scrollTop = history.scrollHeight;
+    const subjects = messageSubjects();
+    form.hidden = !subjects.length;
+    studentDetail.querySelector("[data-no-subjects]").hidden = Boolean(subjects.length);
+    if (!subjects.length) return;
+    const latest = studentMessages.at(-1);
+    if (!subjects.includes(messageSubject)) messageSubject = latest ? `${latest.subjectType}:${latest.subjectId}` : subjects[0];
+    const select = form.elements.subject;
+    select.innerHTML = subjects.map((key) => `<option value="${key}">${escapeHtml(subjectLabel(...key.split(":")))}</option>`).join("");
+    select.value = messageSubject;
+  }
+
+  async function sendStudentMessage(form) {
+    const status = form.querySelector("[data-inline-message]");
+    const button = form.querySelector('button[type="submit"]');
+    const body = form.elements.body.value.trim();
+    const file = form.elements.attachment.files[0] || null;
+    if (button.disabled) return;
+    status.classList.remove("is-saved");
+    if (!body && !file) { status.textContent = "Добавьте текст или файл."; return; }
+    button.disabled = true;
+    status.textContent = "Отправляем…";
+    const [type, id] = form.elements.subject.value.split(":");
+    try {
+      await sendConversationMessage(type, id, body, file);
+      form.elements.body.value = "";
+      resetConversationAttachment(form);
+      status.classList.add("is-saved");
+      status.textContent = "Отправлено.";
+      await Promise.allSettled([form.isConnected ? reloadStudentMessages() : null, reloadInbox()]);
+    } catch (error) {
+      status.textContent = error.message;
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  async function reloadStudentMessages() {
+    const details = activeStudentDetails;
+    const { messages } = await api(`/students/${details.student.id}/messages`);
+    if (details !== activeStudentDetails) return;
+    studentMessages = messages;
+    renderStudentMessages();
+  }
+
   function renderStudentDetail(payload) {
     activeStudentDetails = payload;
     const { student } = payload;
+    studentMessages = payload.messages || [];
     studentBrowse.hidden = true;
     studentDetail.hidden = false;
+    const status = student.status === "active" ? "" : `<span class="status status-${student.status}">${statusNames[student.status] || escapeHtml(student.status)}</span>`;
     studentDetail.innerHTML = `
-      <div class="student-detail-header"><div><button class="action-button" type="button" data-close-student>← К списку</button><h2>${escapeHtml(student.name)}</h2><span class="student-login">${escapeHtml(student.login)}</span></div><div class="student-header-summary"><span class="status status-${student.status}">${statusNames[student.status] || escapeHtml(student.status)}</span><button class="checklist-summary" type="button" data-open-checklist><span>Отметки по курсу</span><strong data-checklist-percent></strong><span class="sr-only">Открыть чек-лист</span></button></div></div>
-      <form class="student-lesson-note" data-next-lesson-note-form>
-        <label for="next-lesson-note">Заметка к следующему занятию <small>Только для вас</small></label>
-        <div>
-          <textarea id="next-lesson-note" name="body" rows="2" maxlength="500" placeholder="Например, разобрать задание 18">${escapeHtml(payload.nextLessonNote)}</textarea>
-          <button class="secondary-button" type="submit" disabled>Сохранить</button>
+      ${studentBackLink()}
+      <div class="section-heading card-heading">
+        <div><h1>${escapeHtml(student.name)}</h1><p><span data-card-summary></span> ${status}</p></div>
+        <div class="card-actions">
+          <button class="secondary-button" type="button" data-open-study-plan="${student.id}">Учебный план</button>
+          <details class="row-menu"><summary class="secondary-button">Аккаунт</summary><div class="action-menu"><p>Логин: ${escapeHtml(student.login)}</p>${accountActions(student)}</div></details>
         </div>
-        <p class="form-message" data-next-lesson-note-message role="status"></p>
-      </form>
-      <nav class="student-card-tabs" aria-label="Карточка ученика"><button type="button" data-student-tab="review">Темы на разбор</button><button type="button" data-student-tab="checklist">Чек-лист</button><button type="button" data-student-tab="overview">Обзор</button><button type="button" data-student-tab="plan">Учебный план</button><button type="button" data-student-tab="tests">Попытки тестов</button><button type="button" data-student-tab="works">Работы</button></nav>
-      <div data-student-pane></div>`;
-    updateChecklistTotals(payload);
+      </div>
+      <p class="admin-message" data-card-message role="status"></p>
+      <div class="card-grid">
+        <section class="admin-surface today-card card-checklist" aria-labelledby="card-checklist-title">
+          <div class="card-checklist-heading"><h2 id="card-checklist-title">Чек-лист</h2><select data-checklist-section aria-label="Раздел курса"></select></div>
+          <table class="checklist-table">
+            <thead><tr><th scope="col">Тема</th><th scope="col">Занятие</th><th scope="col">Тест</th><th scope="col">2 часть</th></tr></thead>
+            <tbody data-checklist-rows></tbody>
+          </table>
+          <p class="form-message" data-checklist-message role="status"></p>
+          <p class="checklist-help">Занятие отмечаете вы, остальное отмечается само. Красным: ниже ${LOW_SCORE}%. Нажмите на процент, чтобы открыть тест или работу.</p>
+          <p class="checklist-help" data-checklist-counts></p>
+        </section>
+        <div class="today-side">
+          <section class="admin-surface today-card" aria-labelledby="card-lesson-title">
+            <h2 id="card-lesson-title" data-card-lesson-title></h2>
+            <p data-card-lesson></p>
+            <form class="student-lesson-note" data-next-lesson-note-form>
+              <label for="next-lesson-note">Заметка для вас</label>
+              <textarea id="next-lesson-note" name="body" rows="2" maxlength="500" placeholder="Например, разобрать задание 18">${escapeHtml(payload.nextLessonNote)}</textarea>
+              <button class="secondary-button" type="submit" disabled>Сохранить заметку</button>
+              <p class="form-message" data-next-lesson-note-message role="status"></p>
+            </form>
+          </section>
+          <section class="admin-surface today-card" aria-labelledby="card-messages-title">
+            <h2 id="card-messages-title">Переписка</h2>
+            <div class="conversation-history card-messages" data-student-messages></div>
+            <p class="detail-empty" data-no-subjects hidden>Написать можно, когда ученик сдаст первый тест или работу. Пока можно отправить рекомендацию: откройте «Темы и рекомендации» ниже.</p>
+            <form class="card-message-form" data-student-message-form>
+              <label>О чём<select name="subject"></select></label>
+              <label class="sr-only" for="student-message-text">Сообщение ученику</label>
+              <textarea id="student-message-text" name="body" rows="2" maxlength="6000" placeholder="Написать ученику"></textarea>
+              ${conversationAttachmentPickerMarkup("student-message-file")}
+              <button class="primary-button" type="submit">Отправить</button>
+              <p class="form-message" data-inline-message role="status"></p>
+            </form>
+          </section>
+        </div>
+      </div>
+      <section class="card-more" aria-labelledby="card-more-title">
+        <h2 id="card-more-title">Подробнее</h2>
+        <nav class="student-card-tabs" aria-label="Подробности об ученике"><button type="button" data-student-tab="review">Темы и рекомендации</button><button type="button" data-student-tab="tests">Попытки тестов</button><button type="button" data-student-tab="works">Все работы</button><button type="button" data-student-tab="overview">Итоги</button></nav>
+        <div data-student-pane></div>
+      </section>`;
+    renderCardPlan();
+    renderChecklist();
+    renderStudentMessages();
     renderStudentPane(activeStudentTab);
-    studentDetail.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (payload.messagesError) studentDetail.querySelector("[data-student-messages]").innerHTML = `<p class="detail-empty">${escapeHtml(payload.messagesError)}</p>`;
+  }
+
+  function studentBackLink() {
+    const label = { home: "Сегодня", schedule: "Расписание", inbox: "Входящие" }[studentReturn] || "Ученики";
+    return `<button class="back-link" type="button" data-close-student>${icon("arrow-left")}${label}</button>`;
+  }
+
+  // Prepares a message in the open card. Nothing is sent until the teacher presses the button.
+  function composeMessage({ subject = null, text = "", topicId = "" } = {}) {
+    if (!activeStudentDetails) return;
+    const form = studentDetail.querySelector("[data-student-message-form]");
+    if (form.hidden) {
+      renderStudentPane("review");
+      studentDetail.querySelector("[data-recommendation-topic]").value = topicId;
+      const field = studentDetail.querySelector("[data-new-recommendation]");
+      field.value = text;
+      field.focus();
+      field.scrollIntoView({ block: "center" });
+      return;
+    }
+    if (subject && [...form.elements.subject.options].some((option) => option.value === subject)) {
+      messageSubject = subject;
+      form.elements.subject.value = subject;
+    }
+    if (text) form.elements.body.value = text;
+    form.elements.body.focus({ preventScroll: true });
+    form.scrollIntoView({ block: "center" });
+  }
+
+  async function openCard(id, from, compose = null) {
+    studentReturn = from;
+    activeStudentTab = null;
+    messageSubject = null;
+    studentBrowse.hidden = true;
+    activatePanel("students");
+    if (await openStudent(id) && compose) composeMessage(compose);
   }
 
   function renderStudentPane(name) {
     if (!activeStudentDetails) return;
-    activeStudentTab = name;
+    activeStudentTab = name || null;
     studentDetail.querySelectorAll("[data-student-tab]").forEach((button) => {
       const active = button.dataset.studentTab === name;
       button.classList.toggle("is-active", active);
-      if (active) button.setAttribute("aria-current", "true");
-      else button.removeAttribute("aria-current");
+      button.setAttribute("aria-expanded", String(active));
     });
+    if (!name) {
+      studentDetail.querySelector("[data-student-pane]").replaceChildren();
+      return;
+    }
     const { student, studyPlan, works, tests, progressHub = {} } = activeStudentDetails;
     const pane = studentDetail.querySelector("[data-student-pane]");
     if (name === "review") {
       renderStudentReviewPane(pane, student);
-      return;
-    }
-    if (name === "checklist") {
-      renderChecklistPane(pane, activeStudentDetails);
       return;
     }
     if (name === "overview") {
@@ -912,11 +1331,7 @@
         ...works.map((item) => ({ at: item.updatedAt, text: item.type === "mock" ? `Пробник · ${item.mock?.title || item.mockId}` : `Вторая часть · ${topicName(item.topicId)}` })),
       ].sort((left, right) => new Date(right.at) - new Date(left.at)).slice(0, 4);
       const overview = progressHub.overview || {};
-      pane.innerHTML = `<div class="student-detail-grid"><section class="detail-block"><h3>Прогресс</h3><p><strong>${reviewPercent(overview.overallPercent)}</strong> общий результат</p><p><strong>${reviewPercent(overview.firstPartAverage)}</strong> первая часть</p><p><strong>${reviewPercent(overview.secondPartAverage)}</strong> вторая часть</p><p><strong>${overview.activeErrors ?? 0}</strong> активных ошибок</p><p><strong>${waiting}</strong> работ ждут проверки</p></section><section class="detail-block"><h3>Сейчас в плане</h3><p><strong>${studyPlan.nextLesson ? escapeHtml(topicName(studyPlan.nextLesson.topicId)) : "Тема не определена"}</strong></p><p>Следующее занятие: ${studyPlan.nextLesson ? dateOnly(studyPlan.nextLesson.scheduledDate) : "не запланировано"}</p></section><section class="detail-block detail-block-wide"><h3>Последние действия</h3>${recent.length ? `<div class="detail-list">${recent.map((item) => `<div class="detail-line"><strong>${escapeHtml(item.text)}</strong><span class="secondary-copy">${dateTime(item.at)}</span></div>`).join("")}</div>` : `<p class="detail-empty">Действий пока нет.</p>`}</section><section class="detail-block detail-block-wide"><h3>Аккаунт</h3><div class="detail-actions">${accountActions(student)}</div></section></div>`;
-      return;
-    }
-    if (name === "plan") {
-      pane.innerHTML = `<section class="detail-block"><h3>Учебный план</h3>${studyPlan.plan ? `<p>Старт: ${escapeHtml(topicName(studyPlan.plan.startTopicId))}</p><p>Следующее занятие: ${studyPlan.nextLesson ? `${dateOnly(studyPlan.nextLesson.scheduledDate)} · ${escapeHtml(studyPlan.nextLesson.topic?.title || studyPlan.nextLesson.topicId)}` : "не запланировано"}</p>` : `<p class="detail-empty">План пока не настроен.</p>`}<button class="action-button" type="button" data-open-study-plan="${student.id}">Настроить план</button></section>`;
+      pane.innerHTML = `<div class="student-detail-grid"><section class="detail-block"><h3>Прогресс</h3><p><strong>${reviewPercent(overview.overallPercent)}</strong> общий результат</p><p><strong>${reviewPercent(overview.firstPartAverage)}</strong> первая часть</p><p><strong>${reviewPercent(overview.secondPartAverage)}</strong> вторая часть</p><p><strong>${overview.activeErrors ?? 0}</strong> активных ошибок</p><p><strong>${waiting}</strong> работ ждут проверки</p></section><section class="detail-block"><h3>Сейчас в плане</h3><p><strong>${studyPlan.nextLesson ? escapeHtml(topicName(studyPlan.nextLesson.topicId)) : "Тема не определена"}</strong></p><p>Следующее занятие: ${studyPlan.nextLesson ? dateOnly(studyPlan.nextLesson.scheduledDate) : "не запланировано"}</p></section><section class="detail-block detail-block-wide"><h3>Последние действия</h3>${recent.length ? `<div class="detail-list">${recent.map((item) => `<div class="detail-line"><strong>${escapeHtml(item.text)}</strong><span class="secondary-copy">${dateTime(item.at)}</span></div>`).join("")}</div>` : `<p class="detail-empty">Действий пока нет.</p>`}</section></div>`;
       return;
     }
     if (name === "works") {
@@ -1040,9 +1455,11 @@
   async function openAttempt(attemptId) {
     const pane = studentDetail.querySelector("[data-student-pane]");
     if (!pane || !activeStudentDetails) return;
-    const returnTab = activeStudentTab === "review" ? "review" : "tests";
-    const backButton = `<button class="action-button" type="button" data-back-to-attempts="${returnTab}">← ${returnTab === "review" ? "К темам на разбор" : "Ко всем попыткам"}</button>`;
+    const returnTab = ["review", "tests"].includes(activeStudentTab) ? activeStudentTab : "";
+    const backLabel = { review: "← К темам на разбор", tests: "← Ко всем попыткам" }[returnTab] || "Закрыть ответы";
+    const backButton = `<button class="action-button" type="button" data-back-to-attempts="${returnTab}">${backLabel}</button>`;
     pane.innerHTML = `<div class="table-state">Загружаем ответы…</div>`;
+    pane.scrollIntoView({ block: "start" });
     const loading = pane.firstElementChild;
     try {
       const [payload, conversationPayload] = await Promise.all([
@@ -1071,15 +1488,16 @@
     activeStudentDetails = null;
     studentBrowse.hidden = true;
     studentDetail.hidden = false;
-    const backButton = '<button class="action-button" type="button" data-close-student>← К списку</button>';
+    const backButton = studentBackLink();
     studentDetail.innerHTML = `<div class="detail-block">${backButton}<div class="table-state">Загружаем карточку ученика…</div></div>`;
     try {
-      const [details, progressHub] = await Promise.all([
+      const [details, progressHub, conversation] = await Promise.all([
         api(`/students/${id}/details`),
         api(`/students/${id}/progress-hub`),
+        api(`/students/${id}/messages`).catch((error) => ({ messages: [], error: error.message })),
       ]);
       if (request !== studentRequest) return false;
-      renderStudentDetail({ ...details, progressHub });
+      renderStudentDetail({ ...details, progressHub, messages: conversation.messages, messagesError: conversation.error });
       return true;
     }
     catch (error) {
@@ -1107,25 +1525,69 @@
     const student = document.querySelector("[data-schedule-filter='student']").value;
     const type = document.querySelector("[data-schedule-filter='type']").value;
     const period = document.querySelector("[data-schedule-filter='period']").value;
-    const today = todayMoscow();
+    const currentDay = todayMoscow();
     const filtered = scheduleEvents.filter((event) => (!student || event.student.id === student)
-      && (!type || event.eventType === type) && (period === "all" || event.scheduledDate >= today));
+      && (!type || event.eventType === type) && (period === "all" || event.scheduledDate >= currentDay));
     scheduleState.hidden = Boolean(filtered.length);
     scheduleState.textContent = scheduleEvents.length ? "По выбранным фильтрам событий нет" : "Расписание пока не настроено";
     scheduleList.innerHTML = filtered.map((event) => `<article class="schedule-row ${event.status === "cancelled" ? "is-cancelled" : ""}" data-schedule-event="${event.id}" data-student-id="${event.student.id}">
       <div class="schedule-date"><strong>${dateOnly(event.scheduledDate)}</strong><span>${eventTypeNames[event.eventType]}</span></div>
       <div class="schedule-copy"><strong>${escapeHtml(event.student.name)}</strong><span>${escapeHtml(event.student.login)}</span><button class="action-button" type="button" data-open-schedule-student="${event.student.id}">Открыть карточку</button></div>
       <div class="schedule-copy"><strong>${escapeHtml(eventTitle(event))}</strong><span>${event.status === "cancelled" ? "Отменено" : event.originalScheduledDate ? `Перенесено с ${dateOnly(event.originalScheduledDate)}` : "Запланировано"}</span>
-        ${event.nextLessonNote && event.eventType === "lesson" && event.status === "scheduled" && event.scheduledDate >= today
+        ${event.nextLessonNote && event.eventType === "lesson" && event.status === "scheduled" && event.scheduledDate >= currentDay
           ? `<p class="schedule-lesson-note" data-schedule-lesson-note><strong>Заметка</strong> ${escapeHtml(event.nextLessonNote)}</p>` : ""}
       </div>
       <div class="schedule-actions">${scheduleActions(event)}</div>
     </article>`).join("");
   }
 
+  let scheduleRun = 0;
   async function reloadSchedule() {
-    scheduleEvents = (await api("/schedule")).events;
+    const run = scheduleRun += 1;
+    const period = document.querySelector("[data-schedule-filter='period']").value;
+    const from = todayMoscow();
+    const to = new Date(Date.parse(from) + 21 * 86400000).toISOString().slice(0, 10);
+    const { events } = await api({ near: `/schedule?from=${from}&to=${to}`, future: `/schedule?from=${from}` }[period] || "/schedule");
+    if (run !== scheduleRun) return;
+    scheduleEvents = events;
+    scheduleLoaded = true;
     renderSchedule();
+  }
+
+  async function openSchedule() {
+    scheduleMessage.textContent = "";
+    if (!scheduleLoaded) scheduleState.hidden = false;
+    try {
+      await reloadSchedule();
+    } catch (error) {
+      scheduleMessage.textContent = error.message;
+      if (!scheduleLoaded) scheduleState.hidden = true;
+    }
+  }
+
+  // A plan or a note changed: the day and, if it was opened, the schedule follow.
+  function refreshPlanViews() {
+    void reloadToday().catch((error) => { todayMessage.textContent = error.message; });
+    if (scheduleLoaded) void reloadSchedule().catch((error) => { scheduleMessage.textContent = error.message; });
+  }
+
+  async function openLibrary(name) {
+    if (loadedPanels.has(name)) return;
+    loadedPanels.add(name);
+    try {
+      if (name === "tests") {
+        adminTests = (await api("/tests")).tests || [];
+        renderAdminTests();
+      } else {
+        materials = (await api("/materials")).materials || [];
+        renderMaterials();
+      }
+    } catch (error) {
+      loadedPanels.delete(name);
+      const state = name === "tests" ? document.querySelector("[data-tests-state]") : materialState;
+      state.hidden = false;
+      state.textContent = error.message;
+    }
   }
 
   function renderAdminTests() {
@@ -1212,7 +1674,7 @@
 
   function showAccessError(error) {
     document.body.classList.add("has-access-error");
-    document.querySelectorAll("[data-panel], .admin-sidebar, [data-toggle-menu], [data-tab='inbox']").forEach((element) => element.classList.add("is-hidden"));
+    document.querySelectorAll("[data-panel], .admin-sidebar, [data-toggle-menu]").forEach((element) => element.classList.add("is-hidden"));
     document.querySelector("[data-access-state]").classList.remove("is-hidden");
     document.querySelector("[data-access-message]").textContent = error.status === 403
       ? "Эта страница доступна только преподавателю."
@@ -1346,32 +1808,31 @@
 
   async function loadWorkspace() {
     try {
-      const access = await api("/access");
-      document.querySelector("[data-admin-name]").textContent = access.user.name;
-      document.querySelector("[data-admin-initials]").textContent = initials(access.user.name);
-      const firstName = access.user.firstName || access.user.name.trim().split(/\s+/)[0];
-      document.querySelector("[data-admin-greeting]").textContent = firstName ? `Добро пожаловать, ${firstName}!` : "Панель преподавателя";
-      window.TelegramConnect?.refresh();
-      window.PushConnect?.refresh();
-      const [studentPayload, inboxPayload, catalogPayload, schedulePayload, testsPayload, materialsPayload] = await Promise.all([
-        api("/students"), api("/inbox"), api("/course-catalog"), api("/schedule"), api("/tests"), api("/materials"),
-      ]);
+      await api("/access");
+    } catch (error) {
+      showAccessError(error);
+      return;
+    }
+    window.TelegramConnect?.refresh();
+    window.PushConnect?.refresh();
+    renderToday();
+    const home = refreshHome();
+    try {
+      const [studentPayload, catalogPayload] = await Promise.all([api("/students"), api("/course-catalog")]);
       students = studentPayload.students;
-      inboxItems = inboxPayload.items || [];
-      submissions = inboxPayload.submissions || [];
-      inboxCounts = inboxPayload.counts || {};
       courseTopics = catalogPayload.topics || [];
       courseSections = catalogPayload.sections || [];
-      scheduleEvents = schedulePayload.events || [];
-      adminTests = testsPayload.tests || [];
-      materials = materialsPayload.materials || [];
-      inboxLoaded = true;
       document.querySelector("[data-homework-section]").innerHTML += courseSections.map(
         (section) => `<option value="${section.id}">${escapeHtml(section.label || section.name)}</option>`,
       ).join("");
-      fillMaterialOptions(); updateFilterOptions(); renderInbox(); renderStudents(); renderSettings(); renderSchedule(); renderAdminTests(); renderMaterials();
-      void reloadHomeworkQueue();
-    } catch (error) { showAccessError(error); }
+      fillMaterialOptions(); updateFilterOptions(); renderStudents(); renderSettings();
+      if (inboxLoaded) renderInbox();
+      if (workQueueLoaded) renderHomeworkQueue();
+      renderToday();
+    } catch (error) {
+      await home;
+      todayMessage.textContent = `${error.message}. Обновите страницу.`;
+    }
   }
 
   function openStudentDialog(student = null) {
@@ -1406,8 +1867,9 @@
     const action = button.dataset.accountAction;
     if (action === "edit") { openStudentDialog(student); return; }
     if (action === "archive" && !window.confirm(`Перенести ${student.name} в архив?`)) return;
+    const message = button.closest("[data-student-detail]")?.querySelector("[data-card-message]") || adminMessage;
     button.disabled = true;
-    adminMessage.textContent = "";
+    message.textContent = "";
     try {
       const routes = { activation: "activation-link", reset: "password-reset-link", block: "block", unblock: "unblock", archive: "archive" };
       const payload = await api(`/students/${student.id}/${routes[action]}`, { method: "POST" });
@@ -1418,7 +1880,7 @@
       }
       renderStudents(); renderSettings(); updateFilterOptions();
       if (activeStudentDetails?.student.id === student.id && payload.student) await openStudent(student.id);
-    } catch (error) { adminMessage.textContent = error.message; button.disabled = false; }
+    } catch (error) { message.textContent = error.message; button.disabled = false; }
   }
 
   function planFormValue() {
@@ -1467,7 +1929,8 @@
     activeStudyPlan = payload;
     if (activePlanStudent.id === activeStudentDetails?.student.id) {
       activeStudentDetails.studyPlan = payload;
-      if (activeStudentTab === "plan") renderStudentPane("plan");
+      renderCardPlan();
+      renderChecklist();
     }
     const section = document.querySelector("[data-study-plan-current]");
     const container = document.querySelector("[data-study-plan-events]");
@@ -1544,9 +2007,16 @@
   }
 
   function activatePanel(name) {
-    if (activePanel === "review" && name !== "review" && workReviewBody.querySelector("[data-save-review]:disabled")) return;
+    if (activePanel === "review" && name !== "review") {
+      if (workReviewBody.querySelector("[data-save-review]:disabled")) return false;
+      if (reviewFiles.length && !window.confirm("Документ с разбором ещё не отправлен. Уйти без отправки?")) return false;
+      reviewFiles = [];
+      openedWork?.destroy();
+      openedWork = null;
+    }
+    const previous = activePanel;
     activePanel = name;
-    const selectedTab = name === "review" ? "homework" : name === "tests" ? "materials" : name;
+    const selectedTab = name === "review" ? reviewReturn : name === "tests" ? "materials" : name;
     document.querySelectorAll("[data-tab]").forEach((item) => {
       const active = item.matches(".admin-tab, .utility-button") && item.dataset.tab === selectedTab;
       item.classList.toggle("is-active", active);
@@ -1556,7 +2026,12 @@
     document.querySelectorAll("[data-panel]").forEach((panel) => panel.classList.toggle("is-hidden", panel.dataset.panel !== name));
     setNavigation(false);
     window.scrollTo(0, 0);
-    if (name === "students") void loadStudentProgress();
+    if (["homework", "messages", "inbox"].includes(selectedTab)) document.querySelector("[data-former-sections]").open = true;
+    if (name === "students" && !studentBrowse.hidden) void loadStudentProgress();
+    if (name === "schedule") void openSchedule();
+    if (name === "tests" || name === "materials") void openLibrary(name);
+    if (name === "home" && previous !== "home" && Date.now() - todayLoadedAt > 60000) void refreshHome();
+    return true;
   }
   const navigationToggle = document.querySelector("[data-toggle-menu]");
   function setNavigation(open) {
@@ -1581,7 +2056,7 @@
     });
   });
   function showWorkFilter(filter) {
-    activatePanel("homework");
+    if (!activatePanel("homework")) return;
     document.querySelector("[data-homework-filter]").value = filter;
     document.querySelector("[data-homework-section]").value = "";
     document.querySelector("[data-homework-search]").value = "";
@@ -1597,15 +2072,17 @@
   }
   document.querySelectorAll("[data-go-works]").forEach((button) => button.addEventListener("click", () => showWorkFilter(button.dataset.goWorks)));
   document.querySelectorAll("[data-tab]").forEach((tab) => tab.addEventListener("click", () => {
+    if (!activatePanel(tab.dataset.tab)) return;
     if (tab.dataset.tab === "students") {
+      studentReturn = "students";
       studentBrowse.hidden = false;
       studentDetail.hidden = true;
       activeStudentDetails = null;
       studentRequest += 1;
       document.querySelector("[data-student-status]").value = tab.dataset.studentScope || "";
       renderStudents();
+      void loadStudentProgress();
     }
-    activatePanel(tab.dataset.tab);
     focusPanelHeading(activePanel);
   }));
   threadList.addEventListener("click", (event) => {
@@ -1620,7 +2097,10 @@
     activeInboxKind = button.dataset.inboxKind;
     renderInbox();
   });
-  document.querySelectorAll("[data-schedule-filter]").forEach((filter) => filter.addEventListener("change", renderSchedule));
+  document.querySelectorAll("[data-schedule-filter]").forEach((filter) => filter.addEventListener("change", () => {
+    if (filter.dataset.scheduleFilter === "period") void openSchedule();
+    else renderSchedule();
+  }));
   document.querySelectorAll("[data-material-filter]").forEach((filter) => filter.addEventListener(filter.type === "search" ? "input" : "change", renderMaterials));
   materialForm.elements.type.addEventListener("change", () => syncMaterialScopeFields());
   materialForm.elements.scope.addEventListener("change", () => syncMaterialScopeFields(true));
@@ -1662,7 +2142,28 @@
       button.textContent = "Сохранить тест";
     }
   });
+  workReviewPanel.addEventListener("change", (event) => {
+    if (!event.target.matches("[data-review-file-input]")) return;
+    addReviewFiles(event.target.files);
+    event.target.value = "";
+  });
+  // The whole page accepts the document, so a near miss does not open the file instead of the site.
+  for (const type of ["dragover", "dragleave", "drop"]) {
+    workReviewPanel.addEventListener(type, (event) => {
+      if (![...(event.dataTransfer?.types || [])].includes("Files")) return;
+      event.preventDefault();
+      workReviewPanel.classList.toggle("is-dropping", type === "dragover");
+      if (type === "drop" && !workReviewBody.querySelector("[data-save-review]:disabled")) addReviewFiles(event.dataTransfer.files);
+    });
+  }
   workReviewPanel.addEventListener("click", (event) => {
+    const removeFile = event.target.closest("[data-remove-review-file]");
+    if (removeFile && !workReviewBody.querySelector("[data-save-review]:disabled")) {
+      reviewFiles.splice(Number(removeFile.dataset.removeReviewFile), 1);
+      renderReviewFiles();
+      workReviewBody.querySelector("[data-review-file-input]").focus();
+      return;
+    }
     const add = event.target.closest("[data-add-review-error]");
     if (add) {
       const list = add.closest(".review-errors").querySelector("[data-review-error-list]");
@@ -1676,9 +2177,9 @@
       remove.closest("[data-review-error-row]").remove();
       headingButton.focus();
     }
-    if (event.target.closest("[data-close-work-review]") && !workReviewBody.querySelector("[data-save-review]:disabled")) {
+    if (event.target.closest("[data-close-work-review]")) {
+      if (!activatePanel(reviewReturn)) return;
       activeWorkReview = null;
-      activatePanel(reviewReturn);
       if (reviewTrigger?.isConnected) reviewTrigger.focus();
       else focusPanelHeading(reviewReturn);
     }
@@ -1698,7 +2199,7 @@
     if (button.disabled) return;
     button.disabled = true;
     if (nextButton) nextButton.disabled = true;
-    workReviewMessage.textContent = "Сохраняем…";
+    workReviewMessage.textContent = "Отправляем…";
     workReviewMessage.classList.remove("is-saved");
     try {
       const scoreInput = form.querySelector("[data-review-score]");
@@ -1712,7 +2213,7 @@
         } : null;
       }).filter(Boolean);
       const { submission } = await api(`/submissions/${work.type}/${work.id}/review`, { method: "PATCH", body: JSON.stringify({
-        status: form.querySelector("[data-review-status]").value,
+        status: form.elements["review-status"].value,
         teacherComment: form.querySelector("[data-review-comment]").value,
         fileRevision: work.fileRevision,
         ...(scoreInput ? { ...(scoreInput.value === "" ? {} : { scorePercent: scoreInput.valueAsNumber }), errors } : {}),
@@ -1721,7 +2222,9 @@
         scoreInput.value = submission.reviewScorePercent ?? "";
         workReviewBody.querySelector("[data-review-history]").innerHTML = reviewHistoryMarkup(submission);
       }
-      form.querySelector("[data-review-error-list]")?.replaceChildren();
+      const errorList = form.querySelector("[data-review-error-list]");
+      if (errorList) errorList.innerHTML = reviewErrorRowMarkup();
+      form.closest(".review-area").querySelector(".review-options")?.removeAttribute("open");
       activeWorkReview = submission;
       homeworkSubmissions = homeworkSubmissions.map((item) =>
         item.type === submission.type && item.id === submission.id ? submission : item);
@@ -1730,30 +2233,45 @@
       progressByStudent.delete(submission.studentId);
       workReviewBody.querySelector("[data-current-work-status]").innerHTML = workStatus(submission);
       renderHomeworkQueue();
-      workReviewMessage.textContent = submission.reviewScorePercent == null
-        ? "Проверка сохранена." : `Сохранено: ${submission.reviewScorePercent}%.`;
-      workReviewMessage.classList.add("is-saved");
+      // The grade is stored first: if a document fails, only the document is sent again.
+      let documentError = "";
+      const documentCount = reviewFiles.length;
+      while (reviewFiles.length && !documentError) {
+        const [file] = reviewFiles;
+        workReviewMessage.textContent = `Отправляем документ «${file.name}»…`;
+        try {
+          await sendConversationMessage(work.type, work.id, "", file);
+          reviewFiles.shift();
+          renderReviewFiles();
+        } catch (error) {
+          documentError = `Оценка отправлена, а документ «${file.name}» нет: ${error.message}. Нажмите «Отправить» ещё раз.`;
+        }
+      }
+      if (documentCount) void loadSentDocuments(submission);
+      const result = submission.reviewScorePercent == null ? "" : `: ${submission.reviewScorePercent}%`;
+      workReviewMessage.textContent = documentError || `Отправлено ученику${result}${documentCount ? `, документов: ${documentCount}` : ""}.`;
+      workReviewMessage.classList.toggle("is-saved", !documentError);
       const queueRefresh = reloadHomeworkQueue();
       void Promise.allSettled([
         refreshWorkLists(),
         activeStudentDetails?.student.id === submission.studentId ? openStudent(submission.studentId) : null,
       ]);
-      if (openNext) {
+      if (openNext && !documentError) {
         if (!await queueRefresh) {
-          workReviewMessage.textContent = "Проверка сохранена. Не удалось обновить очередь работ.";
+          workReviewMessage.textContent = "Проверка отправлена, но список работ не обновился. Вернитесь назад и откройте следующую работу.";
           return;
         }
         // The saved work may no longer match the filter. Continue from its position in the original queue.
-        const visible = new Set(visibleWorkKeys);
+        const visible = new Set(reviewQueueKeys());
         remainingReviewKeys = remainingReviewKeys.filter((key) => visible.has(key));
         const next = remainingReviewKeys.shift();
         if (next) {
           openWorkReview(...next.split(":"));
-          workReviewMessage.textContent = "Предыдущая работа сохранена.";
+          workReviewMessage.textContent = "Предыдущая проверка отправлена.";
           workReviewMessage.classList.add("is-saved");
         } else {
           nextButton.hidden = true;
-          workReviewMessage.textContent = "Проверка сохранена. Следующих работ по этим фильтрам нет.";
+          workReviewMessage.textContent = "Отправлено. Больше работ в этом списке нет.";
         }
       }
     } catch (error) {
@@ -1768,7 +2286,7 @@
   });
   document.querySelector(".admin-main").addEventListener("click", (event) => {
     const conversation = event.target.closest("[data-open-work-conversation]");
-    if (conversation && (workReviewPanel.contains(conversation) || homeworkList.contains(conversation) || recentWorks.contains(conversation))) {
+    if (conversation && (workReviewPanel.contains(conversation) || homeworkList.contains(conversation))) {
       const [type, id] = conversation.dataset.openWorkConversation.split(":");
       void openAdminConversation(type, id);
       return;
@@ -1777,6 +2295,33 @@
     if (!button) return;
     const [type, id] = button.dataset.openWorkReview.split(":");
     openWorkReview(type, id);
+  });
+  document.querySelector("[data-panel='home']").addEventListener("click", (event) => {
+    const card = event.target.closest("[data-open-card]");
+    if (card) { void openCard(card.dataset.openCard, "home"); return; }
+    const answer = event.target.closest("[data-answer-message]");
+    if (answer) {
+      const [studentId, type, id] = answer.dataset.answerMessage.split(":");
+      void openCard(studentId, "home", { subject: `${type}:${id}` });
+      return;
+    }
+    const overdue = event.target.closest("[data-write-overdue]");
+    if (overdue) {
+      const item = today.overdue[Number(overdue.dataset.writeOverdue)];
+      const what = item.eventType === "test_deadline" ? "тест" : "вторую часть";
+      void openCard(item.studentId, "home", {
+        topicId: item.topicId,
+        text: `Напоминаю про ${what}. ${topicLine(item.topicId)}. Срок был ${dayMonth(item.date)}.`,
+      });
+      return;
+    }
+    if (event.target.closest("[data-show-overdue]")) { showAllOverdue = true; renderTodayPlan(); return; }
+    if (event.target.closest("[data-show-new-tests]")) {
+      activeInboxKind = "test";
+      renderInbox();
+      activatePanel("inbox");
+      focusPanelHeading("inbox");
+    }
   });
   document.querySelector("[data-homework-filter]").addEventListener("change", renderHomeworkQueue);
   document.querySelector("[data-homework-section]").addEventListener("change", renderHomeworkQueue);
@@ -1794,6 +2339,7 @@
     const attemptButton = event.target.closest("[data-open-inbox-attempt]");
     if (attemptButton) {
       const [studentId, attemptId] = attemptButton.dataset.openInboxAttempt.split(":");
+      studentReturn = "inbox";
       activatePanel("students");
       activeStudentTab = "tests";
       if (!await openStudent(studentId)) return;
@@ -1819,8 +2365,7 @@
   studentList.addEventListener("click", (event) => {
     const button = event.target.closest("[data-open-student]");
     if (!button) return;
-    activeStudentTab = "review";
-    void openStudent(button.dataset.openStudent);
+    void openCard(button.dataset.openStudent, "students");
   });
   studentDetail.addEventListener("click", async (event) => {
     const removeAttachment = event.target.closest("[data-remove-conversation-file]");
@@ -1833,13 +2378,23 @@
       studentDetail.hidden = true;
       studentBrowse.hidden = false;
       activeStudentDetails = null;
-      studentSearch.focus();
+      if (studentReturn === "students") { window.scrollTo(0, 0); studentSearch.focus({ preventScroll: true }); void loadStudentProgress(); }
+      else { activatePanel(studentReturn); focusPanelHeading(studentReturn); }
+      studentReturn = "students";
       return;
     }
-    const tab = event.target.closest("[data-student-tab]"); if (tab) { renderStudentPane(tab.dataset.studentTab); return; }
-    if (event.target.closest("[data-open-checklist]")) {
-      renderStudentPane("checklist");
-      studentDetail.querySelector('[data-student-tab="checklist"]').focus();
+    const tab = event.target.closest("[data-student-tab]"); if (tab) { renderStudentPane(tab.classList.contains("is-active") ? null : tab.dataset.studentTab); return; }
+    const read = event.target.closest("[data-mark-read]");
+    if (read) {
+      const [type, id] = read.dataset.markRead.split(":");
+      read.disabled = true;
+      try {
+        await readConversation(type, id);
+        await reloadStudentMessages();
+      } catch (error) {
+        studentDetail.querySelector("[data-inline-message]").textContent = error.message;
+        read.disabled = false;
+      }
       return;
     }
     const attempt = event.target.closest("[data-open-attempt]"); if (attempt) { await openAttempt(attempt.dataset.openAttempt); return; }
@@ -1850,7 +2405,11 @@
       return;
     }
     const back = event.target.closest("[data-back-to-attempts]");
-    if (back) { renderStudentPane(back.dataset.backToAttempts); return; }
+    if (back) {
+      renderStudentPane(back.dataset.backToAttempts);
+      if (!back.dataset.backToAttempts) studentDetail.querySelector(".card-checklist").scrollIntoView({ block: "nearest" });
+      return;
+    }
     if (event.target.closest("[data-review-show-all]")) {
       const filters = studentReviewFilters.get(activeStudentDetails.student.id);
       filters.showAll = !filters.showAll;
@@ -1912,6 +2471,12 @@
       await saveStudentLessonNote(note);
       return;
     }
+    const message = event.target.closest("[data-student-message-form]");
+    if (message) {
+      event.preventDefault();
+      await sendStudentMessage(message);
+      return;
+    }
     const form = event.target.closest("[data-inline-conversation-form]");
     if (!form) return;
     event.preventDefault();
@@ -1941,6 +2506,13 @@
       void saveLessonCheckmark(event.target);
       return;
     }
+    if (event.target.matches("[data-checklist-section]")) {
+      checklistSections.set(activeStudentDetails.student.id, event.target.value);
+      studentDetail.querySelector("[data-checklist-message]").textContent = "";
+      renderChecklist();
+      return;
+    }
+    if (event.target.matches('[name="subject"]')) { messageSubject = event.target.value; return; }
     if (event.target.matches("[data-topic-review-part], [data-topic-review-threshold]")) {
       const filters = studentReviewFilters.get(activeStudentDetails.student.id);
       filters.part = studentDetail.querySelector("[data-topic-review-part]").value;
@@ -1957,7 +2529,7 @@
   settingsList.addEventListener("click", (event) => { const button = event.target.closest("[data-account-action]"); if (button) performAccountAction(button); });
   scheduleList.addEventListener("click", async (event) => {
     const studentButton = event.target.closest("[data-open-schedule-student]");
-    if (studentButton) { activatePanel("students"); await openStudent(studentButton.dataset.openScheduleStudent); return; }
+    if (studentButton) { await openCard(studentButton.dataset.openScheduleStudent, "schedule"); return; }
     const button = event.target.closest("[data-schedule-action]"); if (!button) return;
     const row = button.closest("[data-schedule-event]");
     const body = { action: button.dataset.scheduleAction };
@@ -1967,6 +2539,7 @@
     try {
       await api(`/students/${row.dataset.studentId}/study-plan/events/${row.dataset.scheduleEvent}`, { method: "PATCH", body: JSON.stringify(body) });
       await reloadSchedule();
+      void reloadToday().catch(() => {});
       scheduleMessage.textContent = "Расписание обновлено.";
     } catch (error) { scheduleMessage.textContent = error.message; button.disabled = false; }
   });
@@ -2123,7 +2696,7 @@
         previewSignature = JSON.stringify(planFormValue());
         status.textContent = "Учебный план сохранён.";
       }
-      await reloadSchedule();
+      refreshPlanViews();
       const refreshed = await api("/students"); students = refreshed.students; renderStudents(); renderSettings(); updateFilterOptions();
     } catch (error) {
       if (isCurrentStudyPlan(request)) status.textContent = error.message;
@@ -2140,7 +2713,7 @@
     button.disabled = true;
     try {
       const payload = await api(`/students/${activePlanStudent.id}/study-plan/events/${row.dataset.planEvent}`, { method: "PATCH", body: JSON.stringify(body) });
-      void reloadSchedule().catch((error) => { scheduleMessage.textContent = error.message; });
+      refreshPlanViews();
       if (!isCurrentStudyPlan(request)) return;
       renderStudyPlanEvents(payload); document.querySelector("[data-study-plan-message]").textContent = payload.warnings?.join(" ") || "Расписание обновлено.";
     } catch (error) {
@@ -2162,7 +2735,7 @@
       applyStudyPlanForm(payload.plan);
       renderStudyPlanEvents(payload); if (payload.summary) renderPlanPreview({ settings: payload.plan, summary: payload.summary });
       document.querySelector("[data-study-plan-message]").textContent = payload.warnings?.map((warning) => warning.message || warning).join(" ") || "Будущее расписание пересчитано.";
-      await reloadSchedule();
+      refreshPlanViews();
     } catch (error) {
       if (isCurrentStudyPlan(request)) document.querySelector("[data-study-plan-message]").textContent = error.message;
     } finally { button.disabled = false; }

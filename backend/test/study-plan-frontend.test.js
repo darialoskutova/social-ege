@@ -72,10 +72,11 @@ test("007 test-editor migration is additive and snapshots attempts", () => {
   assert.doesNotMatch(testMigration, /^\s*(?:DROP|TRUNCATE|DELETE)\b/im);
 });
 
-test("teacher workspace starts on the dashboard and keeps work review, inbox and account operations accessible", () => {
+test("teacher workspace starts on today and keeps work review, inbox and account operations accessible", () => {
   assert.match(adminHtml, /class="admin-tab is-active"[^>]*data-tab="home"/);
-  assert.match(adminHtml, /data-go-works="waiting"/);
-  assert.match(adminHtml, /data-tab="inbox"[^>]*aria-label="Входящие"/);
+  assert.match(adminHtml, /data-go-works="accepted"/);
+  for (const name of ["homework", "messages", "inbox"]) assert.match(adminHtml, new RegExp(`<details class="admin-former"[\\s\\S]*data-tab="${name}"[\\s\\S]*</details>`));
+  assert.equal((adminHtml.match(/class="tab-count"/g) || []).length, 1, "one counter for everything that waits");
   assert.match(adminHtml, /data-tab="tests"/);
   assert.match(adminHtml, /data-panel="review"/);
   assert.match(adminHtml, /data-panel="messages"/);

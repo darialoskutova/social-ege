@@ -135,8 +135,72 @@ function buildUnifiedInbox({ submissions, attempts, conversations }) {
   };
 }
 
+const TODAY_SQL = "(NOW() AT TIME ZONE 'Europe/Moscow')::DATE";
+
+// One row per student: the latest missed deadline plus how many are missed in all.
+function groupOverdue(rows) {
+  const byStudent = new Map();
+  for (const row of rows) {
+    const id = String(row.user_id);
+    const known = byStudent.get(id);
+    if (known) {
+      known.count += 1;
+      continue;
+    }
+    byStudent.set(id, {
+      studentId: id,
+      studentName: row.display_name,
+      eventType: row.event_type,
+      topicId: row.topic_id,
+      date: row.scheduled_date,
+      count: 1,
+    });
+  }
+  return [...byStudent.values()];
+}
+
+// What the teacher needs on opening the panel. The full schedule stays in /schedule.
+async function getToday(pool) {
+  const [lessons, overdue] = await Promise.all([
+    pool.query(
+      `SELECT e.user_id, u.display_name, e.topic_id, e.lesson_part, note.body AS next_lesson_note
+         FROM study_schedule_events AS e
+         JOIN users AS u ON u.id = e.user_id
+         LEFT JOIN student_next_lesson_notes AS note ON note.user_id = e.user_id
+        WHERE e.event_type = 'lesson' AND e.status = 'scheduled'
+          AND e.scheduled_date = ${TODAY_SQL}
+          AND u.role = 'student' AND u.account_status = 'active'
+        ORDER BY u.display_name, e.id`,
+    ),
+    pool.query(
+      `SELECT e.user_id, u.display_name, e.event_type, e.topic_id,
+              TO_CHAR(e.scheduled_date, 'YYYY-MM-DD') AS scheduled_date
+         FROM study_schedule_events AS e
+         JOIN users AS u ON u.id = e.user_id
+         LEFT JOIN user_progress AS p ON p.user_id = e.user_id AND p.topic_key = e.topic_id
+        WHERE e.status = 'scheduled'
+          AND e.scheduled_date < ${TODAY_SQL}
+          AND u.role = 'student' AND u.account_status = 'active'
+          AND ((e.event_type = 'test_deadline' AND p.test_completed_at IS NULL)
+            OR (e.event_type = 'homework_deadline' AND p.homework_submitted_at IS NULL))
+        ORDER BY e.scheduled_date DESC, e.id DESC`,
+    ),
+  ]);
+  return {
+    lessons: lessons.rows.map((row) => ({
+      studentId: String(row.user_id),
+      studentName: row.display_name,
+      topicId: row.topic_id,
+      lessonPart: row.lesson_part === null ? null : Number(row.lesson_part),
+      note: row.next_lesson_note || "",
+    })),
+    overdue: groupOverdue(overdue.rows),
+  };
+}
+
 module.exports = {
   buildUnifiedInbox,
+  getToday,
   listUnseenTestAttempts,
   markTestAttemptSeen,
 };

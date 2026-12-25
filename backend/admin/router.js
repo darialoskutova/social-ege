@@ -111,6 +111,10 @@ const recommendationSchema = z.object({
   }
 });
 const materialIdSchema = z.string().regex(/^[1-9]\d{0,18}$/);
+const scheduleRangeSchema = z.object({
+  from: z.iso.date().optional(),
+  to: z.iso.date().optional(),
+});
 const conversationSubjectTypeSchema = z.enum(["homework", "mock", "test_attempt"]);
 const conversationSubjectIdSchema = z.string().regex(/^[1-9]\d{0,18}$/);
 const conversationMessageSchema = z.object({
@@ -516,6 +520,13 @@ function createAdminRouter(
     }),
   );
 
+  router.get(
+    "/today",
+    asyncHandler(async (req, res) => {
+      res.set("Cache-Control", "no-store").json(await inboxService.getToday(pool));
+    }),
+  );
+
   router.post(
     "/inbox/test-attempts/:attemptId/seen",
     asyncHandler(async (req, res) => {
@@ -803,6 +814,15 @@ function createAdminRouter(
     }),
   );
 
+  router.get(
+    "/students/:studentId/messages",
+    asyncHandler(async (req, res) => {
+      const id = studentId(req.params.studentId);
+      const messages = await conversationService.listStudentMessages(pool, id);
+      res.set("Cache-Control", "no-store").json({ messages });
+    }),
+  );
+
   router.put(
     "/students/:studentId/next-lesson-note",
     asyncHandler(async (req, res) => {
@@ -976,6 +996,8 @@ function createAdminRouter(
   router.get(
     "/schedule",
     asyncHandler(async (req, res) => {
+      const range = scheduleRangeSchema.safeParse(req.query);
+      if (!range.success) throw new HttpError(400, "invalid_schedule_range", "Проверьте даты расписания");
       const { rows } = await pool.query(
         `WITH next_lesson_notes AS (
            SELECT lesson.id AS event_id, note.body
@@ -996,7 +1018,10 @@ function createAdminRouter(
            JOIN users AS u ON u.id = e.user_id
            LEFT JOIN next_lesson_notes AS note ON note.event_id = e.id
           WHERE e.status <> 'superseded' AND u.role = 'student'
+            AND ($1::DATE IS NULL OR e.scheduled_date >= $1::DATE)
+            AND ($2::DATE IS NULL OR e.scheduled_date <= $2::DATE)
           ORDER BY e.scheduled_date, e.id`,
+        [range.data.from || null, range.data.to || null],
       );
       res.set("Cache-Control", "no-store").json({
         events: rows.map((row) => ({
