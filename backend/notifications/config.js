@@ -53,13 +53,13 @@ function relaySecretValue(env, apiBase) {
   return secret;
 }
 
-// Telegram stays fully disabled (no queries, no network) until both the bot
-// token and the bot username are configured.
-// TELEGRAM_ENABLED=false switches the bot off while keeping the token.
+// The owner switched Telegram off: notifications go through the browser only.
+// The bot stays fully disabled (no queries, no network) even when its token is
+// still configured. TELEGRAM_ENABLED=true brings it back.
 function readTelegramConfig(env = process.env) {
   const token = (env.TELEGRAM_BOT_TOKEN || "").trim();
   const username = (env.TELEGRAM_BOT_USERNAME || "").trim().replace(/^@/, "");
-  if ((!token && !username) || String(env.TELEGRAM_ENABLED || "").trim().toLowerCase() === "false") {
+  if ((!token && !username) || String(env.TELEGRAM_ENABLED || "").trim().toLowerCase() !== "true") {
     return Object.freeze({ enabled: false });
   }
   if (!TOKEN_PATTERN.test(token)) {

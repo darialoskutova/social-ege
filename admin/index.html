@@ -6,19 +6,22 @@
   <meta name="robots" content="noindex,nofollow">
   <meta name="referrer" content="same-origin">
   <title>Панель преподавателя</title>
+  <script>
+    try { document.documentElement.dataset.theme = localStorage.getItem("daria-ege-color-theme") === "dark" ? "dark" : "light"; } catch { /* Light by default. */ }
+  </script>
   <link rel="stylesheet" href="/account-pages.css">
-  <link rel="stylesheet" href="/admin/admin.css?v=20261226-today">
+  <link rel="stylesheet" href="/admin/admin.css?v=20261228-live">
   <link rel="stylesheet" href="/exam/exam-render.css?v=20261227">
-  <link rel="stylesheet" href="/admin/exams.css?v=20261227">
+  <link rel="stylesheet" href="/admin/exams.css?v=20261228-live">
   <link rel="stylesheet" href="/telegram-connect.css?v=20261215-tg-design">
   <link rel="stylesheet" href="/push-connect.css?v=20261225-push3">
   <link rel="manifest" href="/admin/manifest.webmanifest">
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
-  <meta name="theme-color" content="#1746a2">
+  <meta name="theme-color" content="#3d5f9e">
 </head>
 <body>
   <aside class="admin-sidebar" id="teacher-navigation">
-    <a class="admin-brand" href="/admin/"><strong>С Дарьей</strong><span>Панель преподавателя</span></a>
+    <a class="admin-brand" href="/admin/"><span class="brand-tile">ЕГЭ</span><span><strong>Обществознание</strong>Преподаватель</span></a>
     <nav class="admin-tabs" aria-label="Разделы панели">
       <button class="admin-tab is-active" type="button" data-tab="home" aria-current="true"><span data-admin-icon="home"></span>Сегодня <span class="tab-count" data-today-count hidden></span></button>
       <button class="admin-tab" type="button" data-tab="students"><span data-admin-icon="people"></span>Ученики</button>
@@ -31,6 +34,7 @@
         <button class="admin-tab" type="button" data-tab="inbox"><span data-admin-icon="bell"></span>Входящие</button>
       </details>
       <button class="admin-tab" type="button" data-tab="settings"><span data-admin-icon="settings"></span>Настройки</button>
+      <button class="admin-tab" type="button" data-toggle-theme><span data-admin-icon="moon"></span><span data-theme-label>Тёмная тема</span></button>
       <a class="admin-tab" href="/"><span data-admin-icon="arrow-left"></span>На сайт</a>
     </nav>
   </aside>
@@ -38,12 +42,12 @@
   <div class="admin-layout">
     <header class="admin-header">
       <button class="utility-button menu-toggle" type="button" data-toggle-menu aria-expanded="false" aria-controls="teacher-navigation" aria-label="Открыть меню"><span data-admin-icon="menu"></span></button>
-      <strong>С Дарьей</strong>
+      <a class="admin-brand" href="/admin/"><span class="brand-tile">ЕГЭ</span><span><strong>Обществознание</strong>Преподаватель</span></a>
     </header>
 
     <main class="admin-main" id="teacher-workspace">
       <section data-panel="home">
-        <div class="section-heading"><div><h1 data-today-title>Сегодня</h1><p data-today-summary>Загружаем…</p></div></div>
+        <div class="section-heading panel-hero is-home"><div><h1 data-today-title>Сегодня</h1><p data-today-summary>Загружаем…</p><div class="hero-actions" data-today-actions></div></div><img class="hero-sticker" data-today-sticker alt="" hidden></div>
         <p class="admin-message" data-today-message role="status"></p>
         <div class="today-grid">
           <section class="admin-surface today-card" aria-labelledby="today-waiting-title">
@@ -51,11 +55,11 @@
             <div data-today-waiting></div>
           </section>
           <div class="today-side">
-            <section class="admin-surface today-card" aria-labelledby="today-lessons-title">
+            <section class="admin-surface today-card today-lessons" aria-labelledby="today-lessons-title">
               <h2 id="today-lessons-title">Занятия сегодня</h2>
               <div data-today-lessons></div>
             </section>
-            <section class="admin-surface today-card" aria-labelledby="today-overdue-title">
+            <section class="admin-surface today-card today-overdue" aria-labelledby="today-overdue-title">
               <h2 id="today-overdue-title">Просрочили</h2>
               <div data-today-overdue></div>
             </section>
@@ -109,7 +113,7 @@
 
       <section class="is-hidden" data-panel="students">
         <div data-student-browse>
-          <div class="section-heading"><div><h1>Ученики</h1></div></div>
+          <div class="section-heading panel-hero"><div><h1>Ученики</h1><p data-students-summary></p></div><img class="hero-sticker" src="/assets/progress/progress4.png" alt="" ></div>
           <div class="filter-bar student-filters">
             <label>Поиск ученика<input type="search" data-student-search placeholder="Имя, фамилия или логин"></label>
             <label>Статус<select data-student-status><option value="">Все ученики</option><option value="active">Активные</option><option value="pending_activation">Ожидают активации</option><option value="blocked">Заблокированные</option></select></label>
@@ -126,7 +130,7 @@
       </section>
 
       <section class="is-hidden" data-panel="schedule">
-        <div class="section-heading"><div><h1>Расписание</h1><p>Занятия и дедлайны всех учеников в одной ленте.</p></div></div>
+        <div class="section-heading panel-hero"><div><h1>Расписание</h1><p>Занятия и дедлайны всех учеников в одной ленте.</p></div><img class="hero-sticker is-photo" src="/assets/stickers/when.jpg" alt="" ></div>
         <div class="filter-bar">
           <label>Ученик<select data-schedule-filter="student"><option value="">Все ученики</option></select></label>
           <label>Событие<select data-schedule-filter="type"><option value="">Все события</option><option value="lesson">Занятия</option><option value="test_deadline">Тесты</option><option value="homework_deadline">Вторая часть</option><option value="thematic_mock">Пробники</option></select></label>
@@ -138,9 +142,10 @@
       </section>
 
       <section class="is-hidden" data-panel="settings">
-        <div class="section-heading">
-          <div><h1>Настройки</h1><p>Аккаунты учеников, активация и смена пароля.</p></div>
-          <button class="primary-button" type="button" data-create-student>Добавить ученика</button>
+        <div class="section-heading panel-hero">
+          <div><h1>Настройки</h1><p>Аккаунты учеников, активация и смена пароля.</p>
+            <div class="hero-actions"><button class="primary-button" type="button" data-create-student>Добавить ученика</button></div></div>
+          <img class="hero-sticker is-photo" src="/wtf.jpg" alt="">
         </div>
         <section class="telegram-connect" data-telegram-connect="teacher" aria-label="Уведомления в Telegram" hidden></section>
         <p class="admin-message" data-admin-message role="status" aria-live="polite"></p>
@@ -168,7 +173,7 @@
       </section>
 
       <section class="is-hidden" data-panel="exams">
-        <div class="section-heading"><div><h1>Пробники онлайн</h1><p>Включите те, которые ученики могут писать. Время идёт по таймеру, первая часть проверяется сама, вторая приходит вам на страницу «Сегодня».</p></div><button class="action-button" type="button" data-tab="materials">К материалам</button></div>
+        <div class="section-heading panel-hero"><div><h1>Пробники онлайн</h1><p>Включите те, которые ученики могут писать. Время идёт по таймеру, первая часть проверяется сама, вторая приходит вам на страницу «Сегодня».</p><div class="hero-actions"><button class="action-button" type="button" data-tab="materials">К материалам</button></div></div><img class="hero-sticker" src="/assets/progress/progress3.png" alt="" ></div>
         <p class="admin-message" data-exams-message role="status"></p>
         <p class="exams-active" data-exams-active></p>
         <div class="admin-surface exam-variants" data-exams-list></div>
@@ -188,8 +193,8 @@
       </section>
 
       <section class="is-hidden" data-panel="materials">
-        <div class="section-heading">
-          <div><h1>Материалы</h1></div>
+        <div class="section-heading panel-hero">
+          <div><h1>Материалы</h1>
           <div class="material-add-actions">
             <button class="action-button" type="button" data-tab="exams">Пробники онлайн</button>
             <button class="action-button" type="button" data-tab="tests">Редактор тестов</button>
@@ -201,7 +206,8 @@
                 <button type="button" data-create-material="additional">Другой материал</button>
               </div>
             </details>
-          </div>
+          </div></div>
+          <img class="hero-sticker" src="/assets/stickers/books.svg" alt="" >
         </div>
         <div class="filter-bar material-filters">
           <label class="material-search">Поиск<input type="search" data-material-filter="search" placeholder="Название или файл"></label>
@@ -326,6 +332,6 @@
   <script src="/admin/work-viewer.js?v=20261226-today" defer></script>
   <script src="/exam/exam-render.js?v=20261227" defer></script>
   <script src="/admin/exams.js?v=20261227" defer></script>
-  <script src="/admin/admin.js?v=20261227-exams" defer></script>
+  <script src="/admin/admin.js?v=20261228-live" defer></script>
 </body>
 </html>
