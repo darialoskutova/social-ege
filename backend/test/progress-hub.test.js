@@ -287,7 +287,7 @@ test("progress API enforces admin-only recommendations and isolates personal stu
     if (query.startsWith("INSERT INTO audit_log")) return { rows: [] };
     if (query.startsWith("INSERT INTO student_recommendations")) {
       const [user_id, body, entity_type, entity_key] = values;
-      const row = { id: 1, user_id, body, entity_type, entity_key, status: "active", author_name: "Дарья", created_at: new Date() };
+      const row = { id: 1, user_id, body, entity_type, entity_key, status: "active", created_at: new Date() };
       recommendations.push(row);
       return { rows: [row] };
     }
@@ -352,7 +352,7 @@ test("progress API enforces admin-only recommendations and isolates personal stu
   const hub = "/learning/progress-hub";
   const owner = await request(hub, credentials.studentA);
   assert.equal(owner.status, 200);
-  assert.equal((await owner.json()).recommendations[0].author, "Дарья");
+  assert.equal((await owner.json()).recommendations[0].author, "Преподаватель");
   const other = await request(hub, credentials.studentB);
   assert.equal(other.status, 200);
   assert.deepEqual((await other.json()).recommendations, []);

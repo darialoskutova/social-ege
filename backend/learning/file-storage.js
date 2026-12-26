@@ -15,7 +15,12 @@ const TYPES = Object.freeze({
   "image/png": { extensions: new Set([".png"]), extension: ".png" },
 });
 
-const DEFAULT_MIMES = Object.freeze(["application/pdf", "image/jpeg", "image/png"]);
+const DEFAULT_MIMES = Object.freeze([
+  "application/pdf",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "image/jpeg",
+  "image/png",
+]);
 
 function integer(name, fallback, minimum, maximum) {
   const raw = process.env[name];

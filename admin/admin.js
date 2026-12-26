@@ -133,6 +133,7 @@
     chat: '<path d="M4 5h16v12H9l-5 4zm4 5h8m-8 3h5"/>',
     settings: '<circle cx="12" cy="12" r="3"/><path d="m10 3-.7 2.4-2.1 1.2-2.4-.6-2 3.5 1.8 1.8v2.4L2.8 15l2 3.5 2.4-.6 2.1 1.2L10 21h4l.7-1.9 2.1-1.2 2.4.6 2-3.5-1.8-1.3v-2.4l1.8-1.8-2-3.5-2.4.6-2.1-1.2L14 3z"/>',
     bell: '<path d="M5 17h14l-2-4V9a5 5 0 0 0-10 0v4zm5 3a2 2 0 0 0 4 0"/>',
+    moon: '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>',
     menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
     chevron: '<path d="m7 10 5 5 5-5"/>',
     file: '<path d="M6 3h8l5 5v13H6zm8 0v6h5m-9 4h5m-5 4h5"/>',
@@ -159,7 +160,18 @@
   }
 
   function avatar(name) {
-    return `<span class="avatar" aria-hidden="true">${escapeHtml(initials(name))}</span>`;
+    const tone = Array.from(name || "").reduce((sum, letter) => sum + letter.codePointAt(0), 0) % 4;
+    return `<span class="avatar tone-${tone}" aria-hidden="true">${escapeHtml(initials(name))}</span>`;
+  }
+
+  // Pixel picture of a course section, the same set as in the student cabinet.
+  const SECTION_STICKERS = new Set(["human_society", "social_relations", "economics", "politics", "law"]);
+  function sectionSticker(sectionId) {
+    return SECTION_STICKERS.has(sectionId) ? `<img class="section-sticker" src="/assets/stickers/section-${sectionId}.svg" alt="">` : "";
+  }
+
+  function topicSticker(topicId) {
+    return sectionSticker(courseTopics.find((topic) => topic.id === topicId)?.sectionId);
   }
 
   function workStatus(item) {
@@ -583,8 +595,8 @@
     return `<span class="today-note${days >= LONG_WAIT_DAYS ? " is-late" : ""}">${age}${graded}</span>`;
   }
 
-  function todayRow(name, lines, action) {
-    return `<div class="today-row"><div><strong>${escapeHtml(name)}</strong>${lines}</div>${action}</div>`;
+  function todayRow(name, lines, action, art) {
+    return `<div class="today-row">${art || avatar(name)}<div><strong>${escapeHtml(name)}</strong>${lines}</div>${action}</div>`;
   }
 
   function examNote(item) {
@@ -592,14 +604,30 @@
     return `<span class="today-note${days >= LONG_WAIT_DAYS ? " is-late" : ""}">${days <= 0 ? "Сдан сегодня" : `Ждёт ${days} ${plural(days, "день", "дня", "дней")}`}. Первая часть ${item.part1Score} из ${item.part1Max}</span>`;
   }
 
+  const EXAM_STICKER = '<img class="section-sticker" src="/assets/progress/progress3.png" alt="">';
+
+  // The dog reads while works are waiting. Isaac appears only when everything is done.
+  function renderTodayHero(works, exams, count) {
+    const sticker = document.querySelector("[data-today-sticker]");
+    const source = count ? "/assets/progress/progress5.png" : "/assets/stickers/isaac.svg";
+    if (sticker.getAttribute("src") !== source) sticker.src = source;
+    sticker.hidden = false;
+    const oldest = [
+      ...works.map((work) => [submittedDate(work), `data-open-work-review="${work.type}:${work.id}"`]),
+      ...exams.map((item) => [item.finishedAt, `data-open-exam-review="${item.attemptId}"`]),
+    ].sort((left, right) => new Date(left[0]) - new Date(right[0]))[0]?.[1];
+    document.querySelector("[data-today-actions]").innerHTML = oldest
+      ? `<button class="primary-button" type="button" ${oldest}>${works.length + exams.length > 1 ? "Начать с самой давней" : "Проверить работу"}</button>` : "";
+  }
+
   function renderTodayWaiting(works, exams, messages) {
     const target = document.querySelector("[data-today-waiting]");
     const tests = inboxItems.filter((item) => item.kind === "test");
     const low = new Set(tests.filter((item) => item.percentage !== null && item.percentage < LOW_SCORE).map((item) => item.studentId)).size;
     const rows = works.map((work) => todayRow(work.studentName, `<span>${escapeHtml(workLine(work))}</span>${waitingNote(work)}`,
-      `<button class="primary-button" type="button" data-open-work-review="${work.type}:${work.id}">Проверить</button>`));
+      `<button class="primary-button" type="button" data-open-work-review="${work.type}:${work.id}">Проверить</button>`, work.type === "mock" ? EXAM_STICKER : topicSticker(work.topicId)));
     rows.push(...exams.map((item) => todayRow(item.studentName, `<span>${escapeHtml(item.title)}, вторая часть</span>${examNote(item)}`,
-      `<button class="primary-button" type="button" data-open-exam-review="${item.attemptId}">Проверить</button>`)));
+      `<button class="primary-button" type="button" data-open-exam-review="${item.attemptId}">Проверить</button>`, EXAM_STICKER)));
     rows.push(...messages.map((item) => todayRow(item.studentName,
       `<span>Сообщение: «${escapeHtml(item.preview)}»</span><span class="today-note">${escapeHtml(relativeDay(moscowDate(item.occurredAt)))}</span>`,
       `<button class="secondary-button" type="button" data-answer-message="${item.studentId}:${item.subjectType}:${item.subjectId}">Ответить</button>`)));
@@ -621,7 +649,7 @@
     }
     lessonsHost.innerHTML = today.lessons.length ? today.lessons.map((item) => todayRow(item.studentName,
       `<span>${escapeHtml(topicLine(item.topicId))}${item.lessonPart ? `, занятие ${item.lessonPart}` : ""}</span>${item.note ? `<span class="today-note">Заметка: ${escapeHtml(item.note)}</span>` : ""}`,
-      `<button class="secondary-button" type="button" data-open-card="${item.studentId}">Карточка</button>`)).join("")
+      `<button class="secondary-button" type="button" data-open-card="${item.studentId}">Карточка</button>`, topicSticker(item.topicId))).join("")
       : '<p class="detail-empty today-empty">Сегодня занятий нет.</p>';
     const shown = showAllOverdue ? today.overdue : today.overdue.slice(0, 5);
     overdueHost.innerHTML = shown.length ? shown.map((item, index) => {
@@ -657,6 +685,7 @@
     summary.textContent = parts.join(", ");
     badge.textContent = String(count);
     badge.hidden = !count;
+    renderTodayHero(works, exams, count);
     renderTodayWaiting(works, exams, messages);
   }
 
@@ -785,6 +814,8 @@
     const visible = students.filter((student) => student.status !== "archived"
       && (!status || student.status === status)
       && `${student.name} ${student.login}`.toLocaleLowerCase("ru").includes(query));
+    const active = students.filter((student) => student.status === "active").length;
+    document.querySelector("[data-students-summary]").textContent = active ? `${active} ${plural(active, "активный", "активных", "активных")}` : "";
     if (!visible.length) {
       studentList.innerHTML = "";
       tableState.hidden = false;
@@ -797,7 +828,7 @@
         <td data-label="Ученик"><span class="name-cell">${avatar(student.name)}<span><button class="table-open student-name" type="button" data-open-student="${student.id}">${escapeHtml(student.name)}</button><span class="student-login">${escapeHtml(student.login)}</span></span></span></td>
         <td data-label="Статус"><span class="status status-${student.status}">${statusNames[student.status] || escapeHtml(student.status)}</span></td>
         <td data-label="Прогресс" data-student-progress="${student.id}">${progressMarkup(student.id)}</td>
-        <td data-label="Ждут проверки">${student.waitingReviewCount}</td>
+        <td data-label="Ждут проверки"><span class="count-tile${Number(student.waitingReviewCount) ? " is-waiting" : ""}">${student.waitingReviewCount}</span></td>
         <td data-label="Последний вход">${shortDate(student.lastLoginAt)}</td>
       </tr>`).join("");
   }
@@ -1010,13 +1041,17 @@
     const progress = new Map((details.progressHub?.overview?.topicProgress || []).map((item) => [item.topicId, item]));
     const currentTopic = details.studyPlan?.nextLesson?.topicId;
     updateChecklistTotals(details);
+    studentDetail.querySelector("[data-checklist-sticker]").innerHTML = sectionSticker(section);
     studentDetail.querySelector("[data-checklist-rows]").innerHTML = buildTeacherChecklist(courseTopics, details).rows
       .filter((row) => section === "all" || row.topic.sectionId === section)
       .map((row) => {
         const { id, lesson, title } = row.topic;
         const busy = pendingLessonCheckmarks.has(`${details.student.id}:${id}`);
+        const scores = progress.get(id);
+        const low = [scores?.testPercent, scores?.homeworkScorePercent].some((value) => Number.isFinite(value) && value < LOW_SCORE);
+        const tone = id === currentTopic ? " is-now" : low ? " is-low" : row.lesson && row.test && row.homework ? " is-done" : "";
         return `<tr${id === currentTopic ? ' class="is-current" aria-current="true"' : ""}>
-          <th scope="row" id="checklist-topic-${id}"><span class="checklist-lesson-number">${lesson}</span><span>${escapeHtml(title)}</span></th>
+          <th scope="row" id="checklist-topic-${id}"><span class="checklist-lesson-number${tone}">${lesson}</span><span>${escapeHtml(title)}</span></th>
           <td data-label="Занятие"><label class="checklist-lesson-toggle"><span class="sr-only" id="checklist-lesson-${id}">Занятие проведено</span><input type="checkbox" aria-labelledby="checklist-lesson-${id} checklist-topic-${id}" data-lesson-checkmark="${id}"${row.lesson ? " checked" : ""}${busy ? " disabled" : ""}></label></td>
           <td data-label="Тест">${checklistTest(row, details, progress.get(id))}</td>
           <td data-label="2 часть">${checklistHomework(row, details, progress.get(id))}</td>
@@ -1119,6 +1154,9 @@
       ? "Учебный план не настроен"
       : [lesson ? topicShort(lesson.topicId) : "Занятий впереди нет",
         total ? `Сдано ${done} из ${total} заданных` : "Пока ничего не задано"].join(". ");
+    const mood = studentDetail.querySelector("[data-card-mood]");
+    mood.hidden = !studyPlan.plan || !total;
+    if (!mood.hidden) mood.src = `/assets/stickers/mood-${done >= total ? "happy" : done * 2 >= total ? "so-so" : "sad"}.png`;
     studentDetail.querySelector("[data-card-lesson-title]").textContent = lesson
       ? `Занятие ${lesson.scheduledDate === todayMoscow() ? "сегодня" : relativeDay(lesson.scheduledDate)}` : "Следующее занятие";
     studentDetail.querySelector("[data-card-lesson]").textContent = lesson
@@ -1223,17 +1261,18 @@
     const status = student.status === "active" ? "" : `<span class="status status-${student.status}">${statusNames[student.status] || escapeHtml(student.status)}</span>`;
     studentDetail.innerHTML = `
       ${studentBackLink()}
-      <div class="section-heading card-heading">
-        <div><h1>${escapeHtml(student.name)}</h1><p><span data-card-summary></span> ${status}</p></div>
+      <div class="section-heading panel-hero card-heading">
+        <div><h1>${escapeHtml(student.name)}</h1><p><span data-card-summary></span> ${status}</p>
         <div class="card-actions">
           <button class="secondary-button" type="button" data-open-study-plan="${student.id}">Учебный план</button>
           <details class="row-menu"><summary class="secondary-button">Аккаунт</summary><div class="action-menu"><p>Логин: ${escapeHtml(student.login)}</p>${accountActions(student)}</div></details>
-        </div>
+        </div></div>
+        <img class="hero-sticker is-mood" data-card-mood alt="" hidden>
       </div>
       <p class="admin-message" data-card-message role="status"></p>
       <div class="card-grid">
         <section class="admin-surface today-card card-checklist" aria-labelledby="card-checklist-title">
-          <div class="card-checklist-heading"><h2 id="card-checklist-title">Чек-лист</h2><select data-checklist-section aria-label="Раздел курса"></select></div>
+          <div class="card-checklist-heading"><h2 id="card-checklist-title"><span data-checklist-sticker></span>Чек-лист</h2><select data-checklist-section aria-label="Раздел курса"></select></div>
           <table class="checklist-table">
             <thead><tr><th scope="col">Тема</th><th scope="col">Занятие</th><th scope="col">Тест</th><th scope="col">2 часть</th></tr></thead>
             <tbody data-checklist-rows></tbody>
@@ -2053,6 +2092,17 @@
     if (name === "home" && previous !== "home" && Date.now() - todayLoadedAt > 60000) void refreshHome();
     return true;
   }
+  const themeToggle = document.querySelector("[data-toggle-theme]");
+  const showTheme = () => {
+    themeToggle.querySelector("[data-theme-label]").textContent = document.documentElement.dataset.theme === "dark" ? "Светлая тема" : "Тёмная тема";
+  };
+  themeToggle.addEventListener("click", () => {
+    const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = theme;
+    try { localStorage.setItem("daria-ege-color-theme", theme); } catch { /* The choice lasts until the page is closed. */ }
+    showTheme();
+  });
+  showTheme();
   const navigationToggle = document.querySelector("[data-toggle-menu]");
   function setNavigation(open) {
     document.body.classList.toggle("has-open-menu", open);

@@ -536,3 +536,15 @@ test("file-submission migration is additive and keeps uploads outside public dat
   assert.match(multiFileMigration, /INSERT INTO homework_submission_files/);
   assert.doesNotMatch(multiFileMigration, /(?:^|\n)\s*(?:DROP|TRUNCATE|DELETE)\b/i);
 });
+
+test("the second part accepts Word documents in storage, database and form", () => {
+  const { readUploadConfig } = require("../learning/file-storage");
+  const docx = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+  assert.ok(readUploadConfig().allowedMimes.includes(docx));
+  const migration = fs.readFileSync(path.resolve(__dirname, "../migrations/023_homework_docx.sql"), "utf8");
+  assert.match(migration, /\(pdf\|docx\|jpg\|png\)/);
+  assert.ok(migration.includes(`'${docx}'`));
+  assert.doesNotMatch(migration, /(?:^|\n)\s*(?:TRUNCATE|DELETE|UPDATE|INSERT|DROP TABLE)\b/i);
+  const page = fs.readFileSync(path.resolve(__dirname, "../../index.html"), "utf8");
+  assert.match(page, /id="answerFile"[^>]*accept="[^"]*\.docx/);
+});

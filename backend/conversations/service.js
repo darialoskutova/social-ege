@@ -75,7 +75,7 @@ function serializeMessage(row, viewerRole, attachments = []) {
   return {
     id: String(row.id),
     sender: row.sender_role,
-    author: row.sender_role === "teacher" ? "Дарья Сергеевна" : row.display_name,
+    author: row.sender_role === "teacher" ? "Преподаватель" : row.display_name,
     text: hasMessageText ? row.body : "",
     createdAt: row.created_at,
     unread: viewerRole === "student"
@@ -310,7 +310,7 @@ async function addMessage(pool, {
     });
     return serializeMessage({
       ...rows[0],
-      display_name: senderRole === "teacher" ? "Дарья Сергеевна" : null,
+      display_name: senderRole === "teacher" ? "Преподаватель" : null,
     }, senderRole, attachmentRow ? [attachmentRow] : []);
   });
 }

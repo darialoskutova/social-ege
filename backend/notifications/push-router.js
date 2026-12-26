@@ -15,7 +15,7 @@ const store = require("./push-store");
 const { classifyPushStatus } = require("./delivery");
 
 const TEST_MESSAGE = Object.freeze({
-  title: "С Дарьей · ЕГЭ",
+  title: "ЕГЭ обществознание",
   body: "🔔 Уведомления работают! Сюда будут приходить напоминания о дедлайнах и новости о проверке работ.",
 });
 

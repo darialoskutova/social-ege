@@ -105,6 +105,6 @@ test("feedback CSS keeps wide tables local and long content inside its container
 });
 
 test("student feedback has explicit readable light and dark theme surfaces", () => {
-  assert.match(cabinetCss, /#appView \.teacher-comment\s*\{[^}]*background:\s*color-mix/s);
-  assert.match(cabinetCss, /html\[data-theme="dark"\] #appView \.teacher-comment\s*\{[^}]*background:\s*#172a47[^}]*color:\s*#f5f7fc/s);
+  assert.match(cabinetCss, /#appView \.teacher-comment\s*\{[^}]*background:\s*var\(--canvas\)/s);
+  assert.match(cabinetCss, /html\[data-theme="dark"\][^{]*#appView[^{]*\{[^}]*--canvas:\s*#0f131d[^}]*--ink:\s*#eff2f9/s);
 });

@@ -13,7 +13,7 @@ const SEND_INTERVAL_MS = 5_000;
 const DEADLINE_INTERVAL_MS = 5 * 60 * 1000;
 const CLEANUP_INTERVAL_MS = 6 * 60 * 60 * 1000;
 const OUTBOX_RETENTION_DAYS = 30;
-const PUSH_TITLE = "С Дарьей · ЕГЭ";
+const PUSH_TITLE = "ЕГЭ обществознание";
 const LINK_MARKER = "\n\nОткрыть: ";
 
 // Exponential backoff: 30 s, 1, 2, 4 ... minutes, capped at one hour.

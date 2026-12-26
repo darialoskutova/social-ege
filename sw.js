@@ -3,7 +3,7 @@
 // Service worker: shows browser push notifications and opens the cabinet
 // when one is clicked. It caches nothing, so the site always loads fresh.
 
-const DEFAULT_TITLE = "С Дарьей · ЕГЭ";
+const DEFAULT_TITLE = "ЕГЭ обществознание";
 const SUBSCRIPTION_ENDPOINT = "/api/notifications/push/subscription";
 
 self.addEventListener("install", () => self.skipWaiting());

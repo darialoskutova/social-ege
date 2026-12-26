@@ -10,7 +10,7 @@ const cabinetCss = fs.readFileSync(path.join(projectRoot, "cabinet.css"), "utf8"
 const indexHtml = fs.readFileSync(path.join(projectRoot, "index.html"), "utf8");
 
 test("cabinet sticky header keeps fixed geometry without Safari compositor promotion", () => {
-  assert.match(cabinetCss, /--cabinet-header-height:\s*84px/);
+  assert.match(cabinetCss, /--cabinet-header-height:\s*68px/);
   assert.match(cabinetCss, /#appView \.sidebar\s*\{[\s\S]*?position:\s*sticky;[\s\S]*?top:\s*0;[\s\S]*?height:\s*calc\(var\(--cabinet-header-height\)/);
   assert.match(cabinetCss, /#appView \.sidebar\s*\{[\s\S]*?min-height:\s*calc\(var\(--cabinet-header-height\)/);
   assert.match(cabinetCss, /#appView \.sidebar\s*\{[\s\S]*?max-height:\s*calc\(var\(--cabinet-header-height\)/);

@@ -12,6 +12,7 @@ const ROOT = path.resolve(__dirname, "../..");
 const migration = fs.readFileSync(path.join(ROOT, "backend/migrations/012_material_scopes.sql"), "utf8");
 const migrateRunner = fs.readFileSync(path.join(ROOT, "backend/scripts/migrate.js"), "utf8");
 const studentHtml = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+const cabinetCss = fs.readFileSync(path.join(ROOT, "cabinet.css"), "utf8");
 const adminHtml = fs.readFileSync(path.join(ROOT, "admin/index.html"), "utf8");
 const adminJs = fs.readFileSync(path.join(ROOT, "admin/admin.js"), "utf8");
 const adminCss = fs.readFileSync(path.join(ROOT, "admin/admin.css"), "utf8");
@@ -253,9 +254,9 @@ test("student cards render CMS title and optional subtitle without filename fall
   assert.doesNotMatch(studentHtml, /managedMaterialCard[\s\S]{0,500}fileName/);
 });
 
-test("student cards use anchors and preserve the existing arrow", () => {
-  assert.match(studentHtml, /<a class="library-file library-file--managed"[\s\S]*<b aria-hidden="true">↗<\/b>/);
-  assert.match(studentHtml, /library-file--managed:focus-visible/);
+test("student cards are links with a visible keyboard focus", () => {
+  assert.match(studentHtml, /<a class="library-file" href="\$\{escapeHtml\(material\.downloadUrl\)\}" target="_blank" rel="noopener noreferrer">/);
+  assert.match(cabinetCss, /:is\(button, a,[^)]*\):focus-visible \{\s*outline: 3px solid/);
 });
 
 test("managed cards sort by sort order and stable material id", () => {
@@ -269,7 +270,7 @@ test("section material is rendered only for the current section context", () => 
 
 test("topic material is rendered only for the current topic context", () => {
   assert.match(studentHtml, /material\.scope === "topic" && material\.topicId === topic\.id/);
-  assert.match(studentHtml, /setMaterialLink\("notesLink", notes/);
+  assert.match(studentHtml, /setMaterialLink\("notesLink", catalogLoaded \? managedNotes/);
   assert.match(studentHtml, /topicMaterials\.filter\(\(material\) => !\["notes", "homework"\]\.includes\(material\.type\)\)/);
 });
 
@@ -278,12 +279,13 @@ test("empty context material groups are hidden", () => {
 });
 
 test("long managed-card text wraps without horizontal overflow", () => {
-  assert.match(studentHtml, /\.library-file--managed strong,[\s\S]*overflow-wrap: anywhere/);
-  assert.match(studentHtml, /grid-template-columns: minmax\(0, 1fr\) 18px/);
+  assert.match(cabinetCss, /#appView \.library-file strong \{[^}]*overflow-wrap: anywhere/);
+  assert.match(cabinetCss, /#appView \.library-file \{[^}]*min-width: 0/);
 });
 
-test("context cards collapse to one column on tablet and mobile", () => {
-  assert.match(studentHtml, /@media \(max-width: 900px\)[\s\S]*\.context-materials \.library-file-grid\s*\{\s*grid-template-columns: 1fr/);
+test("context cards take two columns on a tablet and one on a phone", () => {
+  assert.match(cabinetCss, /@media \(max-width: 940px\)[\s\S]*#appView \.library-file-grid \{ grid-template-columns: repeat\(2,/);
+  assert.match(cabinetCss, /@media \(max-width: 620px\)[\s\S]*#appView \.library-file-grid \{ grid-template-columns: minmax\(0, 1fr\);/);
 });
 
 test("admin form exposes scope subtitle order file and status", () => {

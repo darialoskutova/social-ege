@@ -81,7 +81,7 @@ test("subscriptions are validated before they are stored", () => {
 
 test("push messages drop the Telegram link and open the page instead", () => {
   assert.deepEqual(pushMessage({ id: 9, body: "⏰ Завтра дедлайн\n\nОткрыть: https://daria-ege.ru/admin/" }), {
-    title: "С Дарьей · ЕГЭ", body: "⏰ Завтра дедлайн", url: "/admin/", tag: "outbox-9",
+    title: "ЕГЭ обществознание", body: "⏰ Завтра дедлайн", url: "/admin/", tag: "outbox-9",
   });
   assert.equal(pushMessage({ id: 1, body: "Текст" }).url, "/");
   assert.equal(classifyPushStatus(201), "delivered");

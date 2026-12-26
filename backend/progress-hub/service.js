@@ -57,7 +57,7 @@ function publicRecommendation(row) {
     entityType: row.entity_type || null,
     entityKey: row.entity_key || null,
     status: row.status,
-    author: row.author_name || "Дарья",
+    author: "Преподаватель",
     createdAt: row.created_at,
     completedAt: row.completed_at || null,
   };
@@ -80,9 +80,8 @@ async function getErrors(pool, userId) {
 async function getRecommendations(pool, userId) {
   const { rows } = await pool.query(
     `SELECT r.id, r.body, r.entity_type, r.entity_key, r.status,
-            r.created_at, r.completed_at, u.display_name AS author_name
+            r.created_at, r.completed_at
        FROM student_recommendations AS r
-       LEFT JOIN users AS u ON u.id = r.created_by
       WHERE r.user_id = $1
       ORDER BY (r.status = 'active') DESC, r.created_at DESC, r.id DESC`,
     [userId],
