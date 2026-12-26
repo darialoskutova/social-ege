@@ -51,12 +51,13 @@ test("Telegram stays off when no bot is configured", () => {
 
 test("Telegram config rejects a malformed token and accepts a real-looking one", () => {
   assert.throws(
-    () => readTelegramConfig({ TELEGRAM_BOT_TOKEN: "nope", TELEGRAM_BOT_USERNAME: "social_ege_bot" }),
+    () => readTelegramConfig({ TELEGRAM_BOT_TOKEN: "nope", TELEGRAM_BOT_USERNAME: "social_ege_bot", TELEGRAM_ENABLED: "true" }),
     /TELEGRAM_BOT_TOKEN/,
   );
   const config = readTelegramConfig({
     TELEGRAM_BOT_TOKEN: VALID_TOKEN,
     TELEGRAM_BOT_USERNAME: "@social_ege_bot",
+    TELEGRAM_ENABLED: "true",
   });
   assert.equal(config.enabled, true);
   assert.equal(config.username, "social_ege_bot");
@@ -155,7 +156,7 @@ test("deadline reminders go out at 18:00 the evening before, never at night", as
 });
 
 test("reminder time is configurable from 09:00 to 22:59", () => {
-  const base = { TELEGRAM_BOT_TOKEN: VALID_TOKEN, TELEGRAM_BOT_USERNAME: "daria_ege_bot" };
+  const base = { TELEGRAM_BOT_TOKEN: VALID_TOKEN, TELEGRAM_BOT_USERNAME: "daria_ege_bot", TELEGRAM_ENABLED: "true" };
   assert.equal(readTelegramConfig({ ...base, TELEGRAM_DEADLINE_REMINDER_TIME: "19:30" }).deadlineReminderTime, "19:30");
   assert.throws(() => readTelegramConfig({ ...base, TELEGRAM_DEADLINE_REMINDER_TIME: "03:00" }));
   assert.throws(() => readTelegramConfig({ ...base, TELEGRAM_DEADLINE_REMINDER_TIME: "22:15; DROP" }));
@@ -260,7 +261,7 @@ test("both pages include the Telegram block", () => {
 });
 
 test("relay: config requires an https base; the secret is optional", () => {
-  const base = { TELEGRAM_BOT_TOKEN: VALID_TOKEN, TELEGRAM_BOT_USERNAME: "daria_ege_bot" };
+  const base = { TELEGRAM_BOT_TOKEN: VALID_TOKEN, TELEGRAM_BOT_USERNAME: "daria_ege_bot", TELEGRAM_ENABLED: "true" };
   const direct = readTelegramConfig(base);
   assert.equal(direct.apiBase, "https://api.telegram.org");
   assert.equal(direct.relaySecret, "");

@@ -188,15 +188,16 @@ test("pages load the push block, the service worker and the manifest", () => {
   }
 });
 
-test("TELEGRAM_ENABLED=false switches the bot off but keeps the reminder time", () => {
+test("the bot is off even with a token until TELEGRAM_ENABLED=true; the reminder time stays", () => {
   const { readDeadlineReminderTime, readTelegramConfig } = require("../notifications/config");
   const env = {
     TELEGRAM_BOT_TOKEN: "123456789:AAH-abcdefghijklmnopqrstuvwxyz012345",
     TELEGRAM_BOT_USERNAME: "daria_ege_bot",
-    TELEGRAM_ENABLED: "false",
   };
-  assert.deepEqual(readTelegramConfig(env), { enabled: false });
-  assert.equal(readTelegramConfig({ ...env, TELEGRAM_ENABLED: "" }).enabled, true);
+  for (const value of [undefined, "", "false"]) {
+    assert.deepEqual(readTelegramConfig({ ...env, TELEGRAM_ENABLED: value }), { enabled: false });
+  }
+  assert.equal(readTelegramConfig({ ...env, TELEGRAM_ENABLED: "true" }).enabled, true);
   assert.equal(readDeadlineReminderTime({}), "18:00");
   assert.equal(readDeadlineReminderTime({ TELEGRAM_DEADLINE_REMINDER_TIME: "21:30" }), "21:30");
 });
