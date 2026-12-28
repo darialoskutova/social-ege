@@ -28,7 +28,7 @@ LIVE_ABSENT = set()
 
 # repo path -> bundle path. offer.html and privacy.html are deliberately absent.
 DRAWN = ["ballot", "barbell", "book", "books", "camera", "cards", "checked", "coins", "constitution", "dice",
-         "document", "gavel", "microphone", "people"]
+         "document", "gavel", "hat", "microphone", "people"]
 CUTOUTS = ["cat", "cursor", "hearts", "letter", "megaphone", "sparks", "star", "star-blue"]
 WEB_FILES = [
     "index.html", "cabinet.css", "landing.css", "landing.js", "frontend-state.js", "trainer.js", "sw.js",

@@ -1565,3 +1565,17 @@ html[data-theme="dark"] body:has(#appView:not([hidden]), #loginView:not([hidden]
     #appView .todo-row .button { padding-inline: 11px; }
     #appView .todo-row small { font-size: 13px; }
 }
+
+/* The question about analytics: shown over the landing page and the cabinet alike. */
+.cookie-banner { border: 0; border-radius: 25px; background: #fffcf2; color: #2e3859; box-shadow: 0 5px 0 #ddd6c2, 0 18px 42px rgb(46 56 89 / 22%); }
+.cookie-banner-copy h2 { color: #4b5881; font-family: "Dela Gothic One", Geologica, Onest, system-ui, sans-serif; font-size: 17px; font-weight: 400; letter-spacing: -.01em; }
+.cookie-banner-copy p { color: #5c6582; font-size: 13px; }
+.cookie-banner-copy a { color: #566389; font-size: 12px; font-weight: 600; }
+.cookie-choice { min-height: 44px; border: 0; border-radius: 14px; background: #566389; color: #fffcf2; font-size: 13px; font-weight: 600; box-shadow: inset 0 -4px 0 #3d486d; }
+.cookie-choice--necessary { background: #f8efd3; color: #3d486d; box-shadow: inset 0 -4px 0 #ddd6c2; }
+html[data-theme="dark"] .cookie-banner { background: #1a2030; color: #f3ead0; box-shadow: 0 18px 42px rgb(0 0 0 / 40%); }
+html[data-theme="dark"] .cookie-banner-copy h2 { color: #f3ead0; }
+html[data-theme="dark"] .cookie-banner-copy p { color: #b9bfd0; }
+html[data-theme="dark"] .cookie-banner-copy a { color: #bdc7e4; }
+html[data-theme="dark"] .cookie-choice { background: #525f88; color: #fffcf2; }
+html[data-theme="dark"] .cookie-choice--necessary { background: #2b3144; color: #f3ead0; box-shadow: inset 0 -4px 0 #20263a; }
