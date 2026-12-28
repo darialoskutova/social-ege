@@ -1552,12 +1552,8 @@ html[data-theme="dark"] body:has(#appView:not([hidden]), #loginView:not([hidden]
     #appView#appView .telegram-connect .telegram-connect__button { flex: 1; }
 }
 
-#appView#appView .telegram-connect:not(.push-connect) .telegram-connect__icon { width: 42px; height: 42px; }
-#appView#appView .telegram-connect .telegram-connect__logo { filter: none; }
 #appView#appView .telegram-connect .telegram-connect__icon::after { content: none; }
 #appView#appView .telegram-connect .telegram-connect__eyebrow { display: none; }
-#appView#appView .telegram-connect .telegram-connect__status { margin: 0 0 3px; padding: 0; background: none; color: var(--blue); font-size: 14.5px; }
-#appView#appView .telegram-connect .telegram-connect__chip { padding: 3px 9px; border: 0; border-radius: 8px; background: var(--card); color: var(--deep); font-size: 14px; }
 
 @media (max-width: 350px) {
     #appView .todo-row { grid-template-columns: 44px minmax(0, 1fr) auto; gap: 9px; padding: 10px; }

@@ -248,16 +248,13 @@ test("migration keeps message bodies out of the outbox and is additive", () => {
   assert.match(sql, /notification_outbox_pending_dedupe_idx/);
 });
 
-test("both pages include the Telegram block", () => {
+test("the bot is offered on no page; the browser notifications block stays", () => {
   const root = path.resolve(__dirname, "../..");
-  const cabinet = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  const admin = fs.readFileSync(path.join(root, "admin/index.html"), "utf8");
-  assert.match(cabinet, /data-telegram-connect="student"/);
-  assert.match(cabinet, /telegram-connect\.js/);
-  assert.match(admin, /data-telegram-connect="teacher"/);
-  assert.match(admin, /\/telegram-connect\.js/);
-  const script = fs.readFileSync(path.join(root, "telegram-connect.js"), "utf8");
-  assert.doesNotMatch(script, /innerHTML/, "rendering uses DOM nodes only");
+  const read = (name) => fs.readFileSync(path.join(root, name), "utf8");
+  for (const name of ["index.html", "admin/index.html", "admin/admin.js"]) {
+    assert.doesNotMatch(read(name), /data-telegram-connect|telegram-connect\.js|TelegramConnect/, name);
+  }
+  assert.match(read("index.html"), /data-push-connect="student"/);
 });
 
 test("relay: config requires an https base; the secret is optional", () => {

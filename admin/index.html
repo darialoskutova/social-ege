@@ -10,10 +10,9 @@
     try { document.documentElement.dataset.theme = localStorage.getItem("daria-ege-color-theme") === "dark" ? "dark" : "light"; } catch { /* Light by default. */ }
   </script>
   <link rel="stylesheet" href="/account-pages.css">
-  <link rel="stylesheet" href="/admin/admin.css?v=20261228-live">
+  <link rel="stylesheet" href="/admin/admin.css?v=20261229-live">
   <link rel="stylesheet" href="/exam/exam-render.css?v=20261227">
   <link rel="stylesheet" href="/admin/exams.css?v=20261228-live">
-  <link rel="stylesheet" href="/telegram-connect.css?v=20261215-tg-design">
   <link rel="stylesheet" href="/push-connect.css?v=20261225-push3">
   <link rel="manifest" href="/admin/manifest.webmanifest">
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
@@ -147,7 +146,6 @@
             <div class="hero-actions"><button class="primary-button" type="button" data-create-student>Добавить ученика</button></div></div>
           <img class="hero-sticker is-photo" src="/wtf.jpg" alt="">
         </div>
-        <section class="telegram-connect" data-telegram-connect="teacher" aria-label="Уведомления в Telegram" hidden></section>
         <p class="admin-message" data-admin-message role="status" aria-live="polite"></p>
         <div class="settings-list" data-settings-list></div>
         <div class="table-state" data-settings-state>Загружаем аккаунты…</div>
@@ -327,11 +325,10 @@
 
   <script src="/feedback-renderer.js?v=20261020-feedback-ui" defer></script>
   <script src="/frontend-state.js?v=20261127-checklist" defer></script>
-  <script src="/telegram-connect.js?v=20261215-tg-design" defer></script>
   <script src="/push-connect.js?v=20261225-push3" defer></script>
   <script src="/admin/work-viewer.js?v=20261226-today" defer></script>
   <script src="/exam/exam-render.js?v=20261227" defer></script>
   <script src="/admin/exams.js?v=20261227" defer></script>
-  <script src="/admin/admin.js?v=20261228-live" defer></script>
+  <script src="/admin/admin.js?v=20261229-live" defer></script>
 </body>
 </html>

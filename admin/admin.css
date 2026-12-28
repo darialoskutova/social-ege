@@ -850,16 +850,6 @@ a.admin-tab { text-decoration: none; }
   .plan-topic-count { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* Telegram block in the settings: panel colours and buttons instead of its own bright ones */
-:is(#appView, body) .admin-main .telegram-connect {
-  --tg-blue: var(--fill); --tg-blue-dark: var(--blue); --tg-ink: var(--ink); --tg-muted: var(--muted); --tg-soft: var(--off); --tg-line: transparent;
-  margin: 0 0 18px; padding: 20px 24px; border: 0; border-radius: 24px; background: var(--paper); box-shadow: none;
-}
-:is(#appView, body) .admin-main .telegram-connect .telegram-connect__title { font: 700 20px/1.25 var(--display); letter-spacing: -.02em; }
-:is(#appView, body) .admin-main .telegram-connect :is(.telegram-connect__text, .telegram-connect__steps) { font-size: 16px; }
-:is(#appView, body) .admin-main .telegram-connect .telegram-connect__icon { width: 52px; height: 52px; }
-:is(#appView, body) .admin-main .telegram-connect .telegram-connect__button { min-height: 46px; padding: 9px 18px 12px; border: 0; border-radius: 14px; box-shadow: var(--edge); font-size: 15px; }
-:is(#appView, body) .admin-main .telegram-connect .telegram-connect__button--secondary { background: var(--off); color: var(--blue); box-shadow: var(--edge-soft); }
 /* Today, work review and the student card */
 .text-button {
   min-height: 40px; padding: 6px 0; border: 0; background: none; color: var(--accent);

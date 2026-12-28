@@ -1,4 +1,4 @@
-/* "Уведомления в Telegram" block (telegram-connect.js), shared by the student
+/* Base of the "Уведомления" block (push-connect.js), used by the student
    cabinet and the teacher panel. :is(#appView, body) gives every rule id
    specificity so page-wide heading and button styles do not leak in. */
 :is(#appView, body) .telegram-connect {

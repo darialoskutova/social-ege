@@ -1869,7 +1869,6 @@
       showAccessError(error);
       return;
     }
-    window.TelegramConnect?.refresh();
     window.PushConnect?.refresh();
     renderToday();
     const home = refreshHome();
