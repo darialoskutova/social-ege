@@ -19,6 +19,7 @@ const { readDeadlineReminderTime, readTelegramConfig } = require("./notification
 const { configureNotifications } = require("./notifications/outbox");
 const { createTelegramRouter } = require("./notifications/router");
 const { startTelegramWorker } = require("./notifications/telegram-worker");
+const { createTrainerRouter } = require("./trainer/router");
 const { createPushRouter } = require("./notifications/push-router");
 const { loadVapidKeys } = require("./notifications/push-store");
 const { createPushSender } = require("./notifications/web-push");
@@ -121,6 +122,7 @@ app.get("/health", async (req, res) => {
 app.use("/api/auth", createAuthRouter(pool, authConfig));
 app.use("/api/account", createAccountRouter(pool, authConfig));
 app.use("/api/exams", createExamRouter(pool, authConfig));
+app.use("/api/trainer", createTrainerRouter(pool, authConfig));
 app.use("/api/admin/exams", createExamAdminRouter(pool, authConfig));
 app.use("/api/admin", createAdminRouter(
   pool, authConfig, uploadConfig, undefined, undefined, undefined,

@@ -1,6 +1,8 @@
 # Private Google Forms exports contain answer keys and must never be published.
 private-data/
 *.secret.json
+# Quizzes and the course are built from private-data/trainer; they hold right answers.
+data/trainer.json
 
 # Backend dependencies, runtime configuration and generated data
 backend/node_modules/

@@ -12,7 +12,7 @@
     <meta property="og:url" content="https://darialoskutova.github.io/social-ege/">
     <meta property="og:image" content="https://darialoskutova.github.io/social-ege/assets/landing/profi-platform.jpg">
     <meta property="og:image:alt" content="Личный кабинет для подготовки к ЕГЭ по обществознанию">
-    <meta name="theme-color" content="#3d5f9e">
+    <meta name="theme-color" content="#566389">
     <link rel="icon" href="ege.webp" type="image/webp">
     <link rel="manifest" href="/manifest.webmanifest">
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
@@ -684,10 +684,11 @@
             }
         }
     </style>
-    <link rel="stylesheet" href="landing.css?v=20261215-landing">
+    <link rel="preload" href="assets/fonts/dela-gothic-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="landing.css?v=20261229-7">
     <link rel="stylesheet" href="telegram-connect.css?v=20261215-tg-design">
     <link rel="stylesheet" href="push-connect.css?v=20261225-push3">
-    <link rel="stylesheet" href="cabinet.css?v=20261227-cabinet">
+    <link rel="stylesheet" href="cabinet.css?v=20261229-7">
 </head>
 <body>
 
@@ -696,515 +697,143 @@
 </div>
 
 <section class="view landing" id="welcomeView">
-
-    <!-- =========================================================
-         HEADER
-    ========================================================== -->
-
     <header class="landing-header">
-        <a class="landing-brand" href="#top" aria-label="На начало страницы">
-            <span class="landing-brand-copy">
-                <strong>ЕГЭ по&nbsp;обществознанию</strong>
-            </span>
-        </a>
+        <div class="landing-header-inner">
+            <a class="landing-brand" href="#top" aria-label="На начало страницы"><b>ЕГЭ</b><strong>Обществознание</strong></a>
 
-        <button
-            class="landing-menu-button"
-            id="landingMenuButton"
-            type="button"
-            aria-expanded="false"
-            aria-controls="landingNavigation"
-        >
-            <span></span>
-            <span></span>
-            <span></span>
-            <span class="sr-only">Открыть меню</span>
-        </button>
-
-        <nav
-            class="landing-navigation"
-            id="landingNavigation"
-            aria-label="Навигация по странице"
-        >
-            <a href="#about">Обо мне</a>
-            <a href="#platform">Платформа</a>
-            <a href="#process">Как устроена тема</a>
-            <a href="#formats">Занятия и&nbsp;цены</a>
-            <a href="#documents">Документы</a>
-            <a href="#reviews">Отзывы</a>
-
-            <button
-                class="landing-navigation-cabinet"
-                type="button"
-                data-open="loginView"
-                data-analytics-goal="cabinet_click"
-            >
-                Личный кабинет
+            <button class="landing-menu-button" id="landingMenuButton" type="button" aria-expanded="false" aria-controls="landingNavigation">
+                <span></span><span></span><span></span><span class="sr-only">Открыть меню</span>
             </button>
-        </nav>
 
+            <nav class="landing-navigation" id="landingNavigation" aria-label="Навигация по странице">
+                <a href="#about">Обо мне</a>
+                <a href="#platform">Платформа</a>
+                <a href="#process">Как устроена тема</a>
+                <a href="#documents">Документы</a>
+                <a href="#reviews">Отзывы</a>
+                <a href="#formats">Занятия и&nbsp;цены</a>
+                <button class="landing-button landing-button--blue" type="button" data-open="loginView" data-analytics-goal="cabinet_click">Личный кабинет</button>
+            </nav>
+        </div>
     </header>
 
-
-    <main id="landingContent">
-
-        <!-- =====================================================
-             HERO
-        ====================================================== -->
+    <main class="landing-main" id="landingContent">
 
         <section class="landing-hero" id="top">
-
-            <div class="landing-hero-copy reveal-on-scroll">
-
-                <p class="landing-kicker">
-                    ЕГЭ ПО ОБЩЕСТВОЗНАНИЮ · 2027
-                </p>
-
-                <h1>
-                    Подготовка к&nbsp;ЕГЭ<br>
-                    по&nbsp;обществознанию<br>
-                    <span>с&nbsp;Дарьей</span>
-                </h1>
-
-                <p class="landing-lead">
-                    Обществознание — не&nbsp;только про ЕГЭ. Это про
-                    понимание того, что происходит вокруг&nbsp;нас.
-                </p>
-
+            <img class="landing-art is-star" src="assets/landing/art/star.webp" alt="" width="260" height="261">
+            <div class="landing-hero-copy">
+                <h1>Подготовка к&nbsp;ЕГЭ <em>по&nbsp;обществознанию</em> с&nbsp;Дарьей</h1>
+                <p>Обществознание нужно не&nbsp;только для ЕГЭ. Оно помогает понять, что происходит вокруг нас.</p>
                 <div class="landing-actions">
-                    <a
-                        class="landing-button"
-                        href="#diagnostics"
-                    >
-                        Записаться на диагностику
-                    </a>
-
-                    <a
-                        class="landing-button landing-button--secondary"
-                        href="#platform"
-                        data-analytics-goal="program_click"
-                    >
-                        Посмотреть платформу
-                    </a>
-                </div>
-
-            </div>
-
-
-            <div class="landing-hero-visual reveal-on-scroll">
-
-                <span class="hero-shape hero-shape--blue" aria-hidden="true"></span>
-                <span class="hero-shape hero-shape--wine" aria-hidden="true"></span>
-
-                <div class="hero-photo-wrap">
-                    <img
-                        src="assets/landing/dasha-main.png"
-                        alt="Дарья Лоскутова"
-                        class="hero-photo"
-                        width="941"
-                        height="1671"
-                    >
-                </div>
-
-                <img
-                    src="textbook.webp"
-                    alt="Учебник по обществознанию"
-                    class="hero-book hero-book--green"
-                    width="363"
-                    height="503"
-                >
-
-                <img
-                    src="ege.webp"
-                    alt="Сборник для подготовки к ЕГЭ"
-                    class="hero-book hero-book--ege"
-                    width="900"
-                    height="1200"
-                >
-
-                <img
-                    src="constitution.webp"
-                    alt="Конституция Российской Федерации"
-                    class="hero-book hero-book--constitution"
-                    width="1200"
-                    height="1200"
-                >
-
-                <div class="hero-answer-card" aria-hidden="true">
-                    <strong>ЧАСТЬ 2</strong>
-                    <span>19</span>
-                    <i></i>
-                    <span>20</span>
-                    <i></i>
-                    <span>21</span>
-                    <i></i>
-                </div>
-
-                <div class="hero-paper-note" aria-label="Проверка второй части лично">
-                    <span>Проверка</span>
-                    <strong>второй части</strong>
-                    <small>лично</small>
-                    <svg viewBox="0 0 100 30" aria-hidden="true">
-                        <path d="M3 21C26 2 43 29 97 6"/>
-                    </svg>
+                    <a class="landing-button landing-button--lime" href="#diagnostics">Записаться на&nbsp;диагностику</a>
+                    <a class="landing-button landing-button--white" href="#platform" data-analytics-goal="program_click">Посмотреть платформу</a>
                 </div>
             </div>
 
+            <div class="landing-hero-visual">
+                <img src="assets/landing/teacher-hero.webp" alt="Дарья Лоскутова" class="hero-photo" width="798" height="1226">
+                <img src="textbook.webp" alt="Учебник по обществознанию" class="hero-book hero-book--green" width="363" height="503">
+                <img src="ege.webp" alt="Сборник для подготовки к ЕГЭ" class="hero-book hero-book--ege" width="900" height="1200">
+                <p class="hero-note">Вторую часть проверяю лично</p>
+            </div>
         </section>
 
-
-        <!-- =====================================================
-             ABOUT
-        ====================================================== -->
-
-        <section
-            class="landing-about"
-            id="about"
-            data-analytics-view="about_view"
-        >
-
-            <div class="landing-about-photo reveal-on-scroll">
-                <div class="about-photo-paper">
-                    <img
-                        src="assets/landing/dasha2.png"
-                        alt="Дарья Лоскутова"
-                        loading="lazy"
-                        width="1175"
-                        height="1338"
-                    >
-                </div>
-
+        <section class="landing-about" id="about" data-analytics-view="about_view">
+            <img class="landing-art is-sparks" src="assets/landing/art/sparks.webp" alt="" loading="lazy" width="360" height="340">
+            <div class="about-photo-paper">
+                <img src="assets/landing/teacher-about.webp" alt="Дарья Лоскутова" loading="lazy" width="892" height="1332">
             </div>
-
 
             <div class="landing-about-copy reveal-on-scroll">
-
-                <p class="landing-kicker landing-kicker--light">
-                    ПОДХОД И&nbsp;ПРЕПОДАВАТЕЛЬ
-                </p>
-
                 <h2>Преподаватель, который рядом</h2>
-
-                <p class="about-principle">
-                    Не&nbsp;просто учим теорию: разбираемся в&nbsp;предмете,
-                    учимся рассуждать и&nbsp;применять знания на&nbsp;экзамене.
-                </p>
-
-                <p class="about-name">
-                    Я&nbsp;Дарья Лоскутова, преподаватель обществознания.
-                </p>
-
-                <div class="about-details">
-                    <p>
-                        Окончила НИЯУ МИФИ в&nbsp;2026 году по&nbsp;направлению
-                        «Международные отношения» (международное научно-технологическое
-                        и&nbsp;промышленное сотрудничество). Средний балл диплома — 4,83.
-                    </p>
-
-                    <p>
-                        Сама сдала ЕГЭ по&nbsp;обществознанию на&nbsp;94 балла.
-                        В&nbsp;2027 году пойду сдавать ЕГЭ вместе с&nbsp;вами,
-                        чтобы пройти тот&nbsp;же экзаменационный день
-                        и&nbsp;разобрать актуальные задания.
-                    </p>
-
-                    <p class="about-method">
-                        Мне важно не&nbsp;просто объяснить тему на&nbsp;уроке,
-                        а&nbsp;сделать подготовку управляемой: чтобы ученик
-                        понимал, что уже умеет, где теряет баллы
-                        и&nbsp;что конкретно делать дальше.
-                    </p>
-                </div>
-
+                <p class="about-principle">Я&nbsp;Дарья Лоскутова, преподаватель обществознания. На&nbsp;занятиях мы&nbsp;не&nbsp;просто учим теорию: разбираемся в&nbsp;предмете, учимся рассуждать и&nbsp;применять знания на&nbsp;экзамене.</p>
+                <p>В&nbsp;2026 году я&nbsp;окончила НИЯУ МИФИ по&nbsp;направлению «Международные отношения» (международное научно-технологическое и&nbsp;промышленное сотрудничество). Средний балл диплома 4,83.</p>
+                <p>Мне важно, чтобы ученик понимал, что уже умеет, где теряет баллы и&nbsp;что конкретно делать дальше.</p>
             </div>
 
-
-            <div class="landing-about-facts reveal-on-scroll">
-
-                <div>
-                    <strong>94</strong>
-                    <span>балла</span>
-                    <small>мой результат ЕГЭ</small>
-                </div>
-
-                <div>
-                    <strong>2026</strong>
-                    <small>выпускница НИЯУ МИФИ</small>
-                </div>
-
-                <div>
-                    <strong>ЕГЭ 2027</strong>
-                    <small>пойду сдавать вместе с&nbsp;вами</small>
-                </div>
-
-            </div>
-
+            <ul class="landing-facts reveal-on-scroll">
+                <li><strong>94 балла</strong><span>мой результат ЕГЭ по&nbsp;обществознанию</span></li>
+                <li><strong>НИЯУ МИФИ</strong><span>выпускница 2026 года</span></li>
+                <li><strong>ЕГЭ 2027</strong><span>пойду сдавать вместе с&nbsp;вами и&nbsp;разберу актуальные задания</span></li>
+            </ul>
         </section>
 
+        <section class="landing-platform" id="platform" data-analytics-view="materials_view">
+            <img class="landing-art is-cursor" src="assets/landing/art/cursor.webp" alt="" loading="lazy" width="300" height="345">
+            <h2>Всё для подготовки в&nbsp;одном месте</h2>
 
-        <!-- =====================================================
-             PLATFORM
-        ====================================================== -->
-
-        <section
-            class="landing-platform landing-content-section"
-            id="platform"
-            data-analytics-view="materials_view"
-        >
-
-            <div class="landing-section-heading landing-section-heading--compact reveal-on-scroll">
-
-                <div>
-                    <p class="landing-kicker">
-                        ЛИЧНЫЙ КАБИНЕТ
-                    </p>
-
-                    <h2>Всё для подготовки в&nbsp;одном месте</h2>
-                </div>
-
-            </div>
-
-
-            <div class="platform-showcase">
-
-
-                <figure class="landing-platform-shot reveal-on-scroll">
-
-                    <button
-                        class="preview-zoom-button"
-                        type="button"
-                        aria-label="Увеличить изображение личного кабинета"
-                        data-lightbox-src="assets/landing/profi-platform.jpg"
-                        data-lightbox-alt="Личный кабинет для подготовки к ЕГЭ"
-                    >
-                        <img
-                            src="assets/landing/profi-platform.jpg"
-                            alt="Личный кабинет ученика"
-                            loading="lazy"
-                            width="1500"
-                            height="844"
-                        >
+            <div class="platform-grid">
+                <article class="platform-card is-main reveal-on-scroll">
+                    <div><h3>Личный кабинет</h3><p>На&nbsp;главной видно ближайшее занятие, домашнее задание с&nbsp;дедлайном и&nbsp;общий прогресс.</p></div>
+                    <button class="preview-zoom-button" type="button" aria-label="Увеличить снимок личного кабинета" data-lightbox-src="assets/landing/cabinet-home.webp" data-lightbox-alt="Главная страница личного кабинета">
+                        <img src="assets/landing/cabinet-home.webp" alt="Главная страница личного кабинета" loading="lazy" width="1600" height="1059">
                     </button>
-
-
-                </figure>
-
-                <ul class="platform-capabilities reveal-on-scroll" aria-label="Возможности личного кабинета">
-                    <li>
-                        <strong>Курс</strong>
-                        <span>разделы, темы, конспекты и&nbsp;дополнительные материалы</span>
-                    </li>
-                    <li>
-                        <strong>Практика</strong>
-                        <span>тесты и&nbsp;задания первой части</span>
-                    </li>
-                    <li>
-                        <strong>Работы</strong>
-                        <span>вторая часть, загрузка домашнего задания и&nbsp;проверка</span>
-                    </li>
-                    <li>
-                        <strong>Связь и&nbsp;результат</strong>
-                        <span>переписка с&nbsp;преподавателем и&nbsp;прогресс по&nbsp;курсу</span>
-                    </li>
-                </ul>
-
-                <div class="platform-materials reveal-on-scroll">
-                    <h3>Теория и&nbsp;практика</h3>
-                    <div class="material-desk">
-                        <figure class="material-paper">
-                            <button class="preview-zoom-button" type="button" aria-label="Увеличить пример конспекта" data-lightbox-src="assets/landing/profi-notes.jpg" data-lightbox-alt="Пример конспекта и практических заданий">
-                                <img src="assets/landing/profi-notes.jpg" alt="Конспекты и практические задания" loading="lazy" width="1500" height="844">
-                            </button>
-                            <figcaption>Конспект и&nbsp;практика по&nbsp;теме</figcaption>
-                        </figure>
-                        <figure class="material-paper">
-                            <button class="preview-zoom-button" type="button" aria-label="Увеличить пример домашнего задания" data-lightbox-src="assets/landing/homework.jpg" data-lightbox-alt="Пример домашнего задания и теста">
-                                <img src="assets/landing/homework.jpg" alt="Домашняя работа и тест" loading="lazy" width="1672" height="941">
-                            </button>
-                            <figcaption>Первая и&nbsp;вторая части</figcaption>
-                        </figure>
-                    </div>
-                </div>
-
+                </article>
+                <article class="platform-card is-sky reveal-on-scroll">
+                    <div><h3>Темы курса</h3><p>В&nbsp;каждой теме есть конспект, тест и&nbsp;задания первой и&nbsp;второй части.</p></div>
+                    <button class="preview-zoom-button" type="button" aria-label="Увеличить снимок списка тем" data-lightbox-src="assets/landing/cabinet-topics.webp" data-lightbox-alt="Список тем курса">
+                        <img src="assets/landing/cabinet-topics.webp" alt="Список тем курса" loading="lazy" width="1600" height="1059">
+                    </button>
+                </article>
+                <article class="platform-card is-pink reveal-on-scroll">
+                    <div><h3>Проверка работ</h3><p>Ученик загружает домашнюю работу и&nbsp;получает разбор ошибок. Там&nbsp;же можно задать вопрос.</p></div>
+                    <button class="preview-zoom-button" type="button" aria-label="Увеличить снимок страницы с работами" data-lightbox-src="assets/landing/cabinet-works.webp" data-lightbox-alt="Проверенные работы ученика">
+                        <img src="assets/landing/cabinet-works.webp" alt="Проверенные работы ученика" loading="lazy" width="1600" height="1059">
+                    </button>
+                </article>
+                <article class="platform-card is-wide reveal-on-scroll">
+                    <div><h3>Курс по&nbsp;второй части</h3><p>Для каждого задания с&nbsp;17 по&nbsp;25 есть теория, примеры ответов и&nbsp;практика. Курс составлен по&nbsp;методическим рекомендациям ФИПИ.</p></div>
+                    <button class="preview-zoom-button" type="button" aria-label="Увеличить снимок курса по второй части" data-lightbox-src="assets/landing/cabinet-course.webp" data-lightbox-alt="Урок курса по второй части">
+                        <img src="assets/landing/cabinet-course.webp" alt="Урок курса по второй части" loading="lazy" width="1600" height="1059">
+                    </button>
+                </article>
             </div>
-
         </section>
 
-
-        <!-- =====================================================
-             PROCESS
-        ====================================================== -->
-
-        <section
-            class="landing-process"
-            id="process"
-            data-analytics-view="program_view"
-        >
-            <div class="landing-section-heading landing-section-heading--light landing-section-heading--compact reveal-on-scroll">
-                <div>
-                    <h2>Как ученик проходит тему</h2>
-                </div>
-            </div>
-
-            <ol class="landing-route">
-                <li class="reveal-on-scroll">
-                    <span class="route-number">01</span>
-                    <h3>Теория</h3>
-                    <p>Разбираем логику темы и&nbsp;сложные места.</p>
-                </li>
-                <li class="reveal-on-scroll">
-                    <span class="route-number">02</span>
-                    <h3>Тест и&nbsp;первая часть</h3>
-                    <p>Закрепляем материал в&nbsp;формате экзамена.</p>
-                </li>
-                <li class="reveal-on-scroll">
-                    <span class="route-number">03</span>
-                    <h3>Вторая часть</h3>
-                    <p>Пишем развёрнутые ответы по&nbsp;пройденной теме.</p>
-                </li>
-                <li class="reveal-on-scroll">
-                    <span class="route-number">04</span>
-                    <h3>Проверка и&nbsp;связь</h3>
-                    <p>Разбираем ошибки по&nbsp;критериям экзамена.</p>
-                </li>
-                <li class="reveal-on-scroll">
-                    <span class="route-number">05</span>
-                    <h3>Дополнительная практика</h3>
-                    <p>Возвращаемся к&nbsp;теме и&nbsp;тренируем трудные задания.</p>
-                </li>
+        <section class="landing-process" id="process" data-analytics-view="program_view">
+            <img class="landing-art is-cat" src="assets/landing/art/cat.webp" alt="" loading="lazy" width="786" height="482">
+            <h2>Как ученик проходит тему</h2>
+            <ol>
+                <li class="reveal-on-scroll"><b>1</b><h3>Теория</h3><p>Разбираем логику темы и&nbsp;сложные места.</p></li>
+                <li class="reveal-on-scroll"><b>2</b><h3>Тест и&nbsp;первая часть</h3><p>Закрепляем материал в&nbsp;формате экзамена.</p></li>
+                <li class="reveal-on-scroll"><b>3</b><h3>Вторая часть</h3><p>Пишем развёрнутые ответы по&nbsp;пройденной теме.</p></li>
+                <li class="reveal-on-scroll"><b>4</b><h3>Проверка и&nbsp;связь</h3><p>Разбираем ошибки по&nbsp;критериям экзамена.</p></li>
+                <li class="reveal-on-scroll"><b>5</b><h3>Ещё практика</h3><p>Возвращаемся к&nbsp;теме и&nbsp;тренируем трудные задания.</p></li>
             </ol>
         </section>
 
-        <!-- =====================================================
-             DOCUMENTS
-        ====================================================== -->
-
-        <section
-            class="landing-documents landing-content-section"
-            id="documents"
-        >
-
-            <div class="landing-section-heading reveal-on-scroll">
-
-                <div>
-                    <p class="landing-kicker">
-                        ОБРАЗОВАНИЕ
-                    </p>
-
-                    <h2>
-                        Дипломы и&nbsp;сертификаты
-                    </h2>
-                </div>
-
-                <p>
-                    Нажмите на&nbsp;документ,
-                    чтобы рассмотреть его крупнее.
-                </p>
-
-            </div>
-
-
+        <section class="landing-documents" id="documents">
+            <img class="landing-art is-star-blue" src="assets/landing/art/star-blue.webp" alt="" loading="lazy" width="300" height="301">
+            <h2>Дипломы и&nbsp;сертификаты</h2>
+            <p>Нажмите на&nbsp;документ, чтобы рассмотреть его крупнее.</p>
             <div class="documents-desk">
-
-                <button
-                    class="document-paper document-paper--diploma reveal-on-scroll"
-                    type="button"
-                    data-lightbox-src="assets/landing/diploma.jpg"
-                    data-lightbox-alt="Диплом Дарьи Лоскутовой"
-                >
-                    <img
-                        src="assets/landing/diploma.jpg"
-                        alt="Диплом Дарьи Лоскутовой"
-                        loading="lazy"
-                        width="1200"
-                        height="883"
-                    >
-
-                    <span>Диплом</span>
+                <button class="document-paper reveal-on-scroll" type="button" data-lightbox-src="assets/landing/diploma.jpg" data-lightbox-alt="Диплом Дарьи Лоскутовой">
+                    <img src="assets/landing/diploma.jpg" alt="Диплом Дарьи Лоскутовой" loading="lazy" width="1200" height="883"><span>Диплом</span>
                 </button>
-
-
-                <button
-                    class="document-paper document-paper--grades reveal-on-scroll"
-                    type="button"
-                    data-lightbox-src="assets/landing/diploma-grades.jpg"
-                    data-lightbox-alt="Приложение к диплому"
-                >
-                    <img
-                        src="assets/landing/diploma-grades.jpg"
-                        alt="Приложение к диплому"
-                        loading="lazy"
-                        width="1500"
-                        height="1064"
-                    >
-
-                    <span>Приложение к&nbsp;диплому</span>
+                <button class="document-paper reveal-on-scroll" type="button" data-lightbox-src="assets/landing/diploma-grades.jpg" data-lightbox-alt="Приложение к диплому">
+                    <img src="assets/landing/diploma-grades.jpg" alt="Приложение к диплому" loading="lazy" width="1500" height="1064"><span>Приложение к&nbsp;диплому</span>
                 </button>
-
-
-                <button
-                    class="document-paper document-paper--certificate-one reveal-on-scroll"
-                    type="button"
-                    data-lightbox-src="assets/landing/certificate-1.jpg"
-                    data-lightbox-alt="Сертификат"
-                >
-                    <img
-                        src="assets/landing/certificate-1.jpg"
-                        alt="Сертификат"
-                        loading="lazy"
-                        width="847"
-                        height="1200"
-                    >
-
-                    <span>Педагогический успех · I место</span>
+                <button class="document-paper reveal-on-scroll" type="button" data-lightbox-src="assets/landing/certificate-1.jpg" data-lightbox-alt="Диплом «Педагогический успех»">
+                    <img src="assets/landing/certificate-1.jpg" alt="Диплом «Педагогический успех»" loading="lazy" width="847" height="1200"><span>Педагогический успех, I&nbsp;место</span>
                 </button>
-
-
-                <button
-                    class="document-paper document-paper--certificate-two reveal-on-scroll"
-                    type="button"
-                    data-lightbox-src="assets/landing/certificate-2.jpg"
-                    data-lightbox-alt="Сертификат"
-                >
-                    <img
-                        src="assets/landing/certificate-2.jpg"
-                        alt="Сертификат"
-                        loading="lazy"
-                        width="847"
-                        height="1200"
-                    >
-
-                    <span>ФГОС соответствие · I место</span>
+                <button class="document-paper reveal-on-scroll" type="button" data-lightbox-src="assets/landing/certificate-2.jpg" data-lightbox-alt="Диплом «ФГОС соответствие»">
+                    <img src="assets/landing/certificate-2.jpg" alt="Диплом «ФГОС соответствие»" loading="lazy" width="847" height="1200"><span>ФГОС соответствие, I&nbsp;место</span>
                 </button>
-
             </div>
-
         </section>
 
-
-        <!-- =====================================================
-             REVIEWS
-        ====================================================== -->
-
-        <section class="landing-reviews landing-content-section" id="reviews">
-
-            <div class="landing-section-heading reveal-on-scroll">
-                <div>
-                    <p class="landing-kicker">ОТЗЫВЫ</p>
-                    <h2>Отзывы учеников и&nbsp;родителей</h2>
-                </div>
-
-                <a class="reviews-more-link" href="https://profi.ru/profile/LoskutovaDS4/" target="_blank" rel="noopener noreferrer">
-                    Больше отзывов на&nbsp;Профи.ру ↗
-                </a>
+        <section class="landing-reviews" id="reviews">
+            <img class="landing-art is-hearts" src="assets/landing/art/hearts.webp" alt="" loading="lazy" width="400" height="390">
+            <div class="landing-reviews-heading">
+                <h2>Отзывы учеников и&nbsp;родителей</h2>
+                <a href="https://profi.ru/profile/LoskutovaDS4/" target="_blank" rel="noopener noreferrer">Больше отзывов на&nbsp;Профи.ру</a>
             </div>
-
             <div class="reviews-board">
+                <button class="review-paper is-tall reveal-on-scroll" type="button" data-lightbox-src="assets/landing/reviews/olga.jpg" data-lightbox-alt="Отзыв Ольги">
+                    <img src="assets/landing/reviews/olga.jpg" alt="Отзыв Ольги" loading="lazy" width="1264" height="910">
+                </button>
                 <button class="review-paper reveal-on-scroll" type="button" data-lightbox-src="assets/landing/reviews/evgeniya.jpg" data-lightbox-alt="Отзыв Евгении">
                     <img src="assets/landing/reviews/evgeniya.jpg" alt="Отзыв Евгении" loading="lazy" width="2262" height="782">
-                </button>
-                <button class="review-paper reveal-on-scroll" type="button" data-lightbox-src="assets/landing/reviews/olga.jpg" data-lightbox-alt="Отзыв Ольги">
-                    <img src="assets/landing/reviews/olga.jpg" alt="Отзыв Ольги" loading="lazy" width="1264" height="910">
                 </button>
                 <button class="review-paper reveal-on-scroll" type="button" data-lightbox-src="assets/landing/reviews/nelli.jpg" data-lightbox-alt="Отзыв Нелли">
                     <img src="assets/landing/reviews/nelli.jpg" alt="Отзыв Нелли" loading="lazy" width="1843" height="721">
@@ -1213,169 +842,53 @@
                     <img src="assets/landing/reviews/anna.jpg" alt="Отзыв Анны" loading="lazy" width="2145" height="680">
                 </button>
             </div>
-
         </section>
 
-
-        <!-- =====================================================
-             FORMATS
-        ====================================================== -->
-
-        <section class="landing-formats landing-content-section" id="formats">
-            <div class="landing-section-heading reveal-on-scroll">
-                <div>
-                    <p class="landing-kicker">ЗАНЯТИЯ И&nbsp;ЦЕНЫ</p>
-                    <h2>Как можно заниматься</h2>
-                </div>
-            </div>
-
+        <section class="landing-formats" id="formats">
+            <img class="landing-art is-megaphone" src="assets/landing/art/megaphone.webp" alt="" loading="lazy" width="400" height="351">
+            <h2>Занятия и&nbsp;цены</h2>
             <div class="formats-list">
-                <article class="format-row reveal-on-scroll">
-                    <div class="format-name"><span>01</span><h3>Индивидуальные занятия</h3></div>
-                    <div class="format-price"><strong data-price-format="individual">4 000 ₽</strong><small>за 60 минут</small></div>
+                <article class="format-card reveal-on-scroll">
+                    <h3>Индивидуальные занятия</h3>
+                    <p class="format-price"><strong data-price-format="individual">4 000 ₽</strong><span>за&nbsp;60 минут</span></p>
                     <p>Один на&nbsp;один: личный темп и&nbsp;подробный разбор пробелов.</p>
                 </article>
-                <article class="format-row reveal-on-scroll">
-                    <div class="format-name"><span>02</span><h3>Группа</h3></div>
-                    <div class="format-price"><strong data-price-format="group">1 500 ₽ / человек</strong><small>за 60 минут</small></div>
+                <article class="format-card is-sky reveal-on-scroll">
+                    <h3>Группа</h3>
+                    <p class="format-price"><strong data-price-format="group">1 500 ₽</strong><span>с&nbsp;человека за&nbsp;60 минут</span></p>
                     <p>До&nbsp;4 человек, общая программа, личный кабинет и&nbsp;проверка второй части.</p>
                 </article>
-                <article class="format-row format-row--support reveal-on-scroll">
-                    <div class="format-name"><span>03</span><h3>Сопровождение</h3></div>
-                    <div class="format-price"><strong data-price-format="support">4 000 ₽</strong><small>/ месяц</small></div>
+                <article class="format-card is-pink reveal-on-scroll">
+                    <h3>Сопровождение</h3>
+                    <p class="format-price"><strong data-price-format="support">4 000 ₽</strong><span>в&nbsp;месяц</span></p>
                     <p>Конспекты и&nbsp;практика, проверка домашних заданий, обратная связь и&nbsp;итоговое занятие.</p>
                 </article>
             </div>
         </section>
 
-
-        <!-- =====================================================
-             DIAGNOSTICS
-        ====================================================== -->
-
-        <section
-            class="landing-diagnostics"
-            id="diagnostics"
-        >
-
-            <div class="landing-diagnostics-copy reveal-on-scroll">
-
-                <p class="landing-kicker landing-kicker--light">
-                    С&nbsp;ЧЕГО НАЧАТЬ
-                </p>
-
+        <section class="landing-diagnostics" id="diagnostics">
+            <div>
                 <h2>Начать можно с&nbsp;короткой диагностики</h2>
-
-                <p>
-                    За&nbsp;25–30 минут посмотрим текущий уровень,
-                    разберём несколько заданий и&nbsp;составим
-                    понятный план подготовки.
-                </p>
-
-                <p>
-                    Я&nbsp;покажу, как устроен личный кабинет,
-                    и&nbsp;предложу формат занятий, если он
-                    действительно подходит.
-                </p>
-
-                <div class="landing-actions">
-
-                    <a
-                        class="landing-button landing-button--cream"
-                        href="https://t.me/darialoskutovaa"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                    >
-                        Записаться на диагностику
-                    </a>
-
-                    <a
-                        class="diagnostics-link"
-                        href="https://t.me/darialoskutovaa"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                    >
-                        Написать в Telegram →
-                    </a>
-
-                </div>
-
+                <p>За&nbsp;25–30 минут посмотрим текущий уровень, разберём несколько заданий и&nbsp;составим понятный план подготовки.</p>
+                <p>Я&nbsp;покажу, как устроен личный кабинет, и&nbsp;предложу формат занятий, если он действительно подходит.</p>
+                <a class="landing-button landing-button--lime" href="https://t.me/darialoskutovaa" target="_blank" rel="noopener noreferrer">Записаться в&nbsp;Telegram</a>
             </div>
-
-
-            <div class="diagnostics-visual reveal-on-scroll">
-                <img
-                    src="study-illustration.png"
-                    alt="Подготовка к ЕГЭ"
-                    loading="lazy"
-                    width="1254"
-                    height="1254"
-                >
-
-            </div>
-
+            <img class="landing-art is-letter" src="assets/landing/art/letter.webp" alt="" loading="lazy" width="520" height="527">
         </section>
-
-
     </main>
 
-
-    <!-- =========================================================
-         FOOTER
-    ========================================================== -->
-
     <footer class="landing-footer">
-
-        <div>
-            <strong>Дарья Лоскутова</strong>
-            <span>Подготовка к&nbsp;ЕГЭ по&nbsp;обществознанию</span>
-        </div>
-
+        <div><strong>Дарья Лоскутова</strong><span>Подготовка к&nbsp;ЕГЭ по&nbsp;обществознанию</span></div>
         <nav aria-label="Ссылки в подвале">
-
-            <a href="https://t.me/darialoskutovaa" target="_blank" rel="noopener noreferrer">
-                Telegram
-            </a>
-
-            <a href="https://profi.ru/profile/LoskutovaDS4/" target="_blank" rel="noopener noreferrer">
-                Профи.ру
-            </a>
-
-            <button
-                type="button"
-                data-open="loginView"
-                data-analytics-goal="cabinet_click"
-            >
-                Личный кабинет
-            </button>
-
-            <a href="privacy.html">
-                Политика обработки персональных данных
-            </a>
-
-            <a href="consent-personal-data.html">
-                Согласие на обработку данных
-            </a>
-
-            <a href="offer.html">
-                Публичная оферта
-            </a>
-
-            <button
-                type="button"
-                data-cookie-settings
-            >
-                Настройки cookies
-            </button>
-
+            <a href="https://t.me/darialoskutovaa" target="_blank" rel="noopener noreferrer">Telegram</a>
+            <a href="https://profi.ru/profile/LoskutovaDS4/" target="_blank" rel="noopener noreferrer">Профи.ру</a>
+            <button type="button" data-open="loginView" data-analytics-goal="cabinet_click">Личный кабинет</button>
+            <a href="privacy.html">Политика обработки персональных данных</a>
+            <a href="consent-personal-data.html">Согласие на&nbsp;обработку данных</a>
+            <a href="offer.html">Публичная оферта</a>
+            <button type="button" data-cookie-settings>Настройки cookies</button>
         </nav>
-
     </footer>
-
-
-    <!-- =========================================================
-         LIGHTBOX
-    ========================================================== -->
 
     <div
         class="landing-lightbox"
@@ -1569,7 +1082,8 @@
 
                     <section class="page app-page" id="progressPage" hidden>
                         <header class="page-top">
-                            <h1>Мой прогресс</h1>
+                            <button class="back-button is-icon" type="button" data-back aria-label="Назад"><span class="key" aria-hidden="true">←</span></button><h1>Мой прогресс</h1>
+                            <img class="page-sticker is-inline" src="assets/progress/progress2.png" alt="">
                             <button class="button button--small button--white" type="button" data-progress-dialog="favorites" aria-haspopup="dialog">Избранное</button>
                         </header>
 
@@ -1634,7 +1148,7 @@
                                     <p>Прочитай вопрос, ответь вслух и отметь, получилось ли</p>
                                     <div class="overall-bar" aria-hidden="true"><i id="oralHeroBar"></i></div>
                                 </div>
-                                <img class="pixel" src="assets/stickers/microphone.svg" alt="" loading="lazy">
+                                <img src="assets/drawn/microphone.svg" alt="" loading="lazy">
                             </div>
                             <div class="subject-tabs subject-tabs--row" id="oralSectionSummary" role="group" aria-label="Предмет устного зачёта"></div>
                             <div class="panel journal">
@@ -1665,12 +1179,12 @@
                     </section>
 
                     <section class="page app-page" id="subjectsPage" hidden>
-                        <header class="page-top"><h1>Все темы</h1></header>
+                        <header class="page-top has-sticker"><button class="back-button is-icon" type="button" data-back aria-label="Назад"><span class="key" aria-hidden="true">←</span></button><h1>Все темы</h1><img class="page-sticker" src="assets/progress/progress4.png" alt=""></header>
                         <div class="subject-tabs" role="tablist" aria-label="Разделы курса">
-                            <button class="subject-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="topicList" data-subject-tab="soc"><img class="pixel" src="assets/stickers/section-social_relations.svg" alt=""><span><strong>Социология</strong><small data-subject-count="soc">14 тем</small></span></button>
-                            <button class="subject-tab" type="button" role="tab" aria-selected="false" aria-controls="topicList" data-subject-tab="eco"><img class="pixel" src="assets/stickers/section-economics.svg" alt=""><span><strong>Экономика</strong><small data-subject-count="eco">14 тем</small></span></button>
-                            <button class="subject-tab" type="button" role="tab" aria-selected="false" aria-controls="topicList" data-subject-tab="pol"><img class="pixel" src="assets/stickers/section-politics.svg" alt=""><span><strong>Политика</strong><small data-subject-count="pol">14 тем</small></span></button>
-                            <button class="subject-tab" type="button" role="tab" aria-selected="false" aria-controls="topicList" data-subject-tab="law"><img class="pixel" src="assets/stickers/section-law.svg" alt=""><span><strong>Право</strong><small data-subject-count="law">14 тем</small></span></button>
+                            <button class="subject-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="topicList" data-subject-tab="soc"><img src="assets/drawn/people.svg" alt=""><span><strong>Социология</strong><small data-subject-count="soc">14 тем</small></span></button>
+                            <button class="subject-tab" type="button" role="tab" aria-selected="false" aria-controls="topicList" data-subject-tab="eco"><img src="assets/drawn/coins.svg" alt=""><span><strong>Экономика</strong><small data-subject-count="eco">14 тем</small></span></button>
+                            <button class="subject-tab" type="button" role="tab" aria-selected="false" aria-controls="topicList" data-subject-tab="pol"><img src="assets/drawn/ballot.svg" alt=""><span><strong>Политика</strong><small data-subject-count="pol">14 тем</small></span></button>
+                            <button class="subject-tab" type="button" role="tab" aria-selected="false" aria-controls="topicList" data-subject-tab="law"><img src="assets/drawn/gavel.svg" alt=""><span><strong>Право</strong><small data-subject-count="law">14 тем</small></span></button>
                         </div>
                         <div class="panel topic-list" id="topicList" role="tabpanel"></div>
                         <section class="panel" id="sectionManagedMaterials" aria-labelledby="sectionManagedMaterialsTitle" hidden>
@@ -1682,7 +1196,7 @@
                     <section class="page app-page" id="lessonPage" hidden>
                         <header class="lesson-hero">
                             <div class="lesson-hero-copy">
-                                <button class="back-button" type="button" data-page="subjects">← Все темы</button>
+                                <button class="back-button" type="button" data-back><span class="key" aria-hidden="true">←</span>Назад</button>
                                 <p id="lessonEyebrow">Занятие</p>
                                 <h1 id="lessonTitle">Название темы</h1>
                                 <div class="lesson-tabs" role="tablist" aria-label="Разделы текущей темы">
@@ -1700,7 +1214,7 @@
                         <div class="lesson-panel" id="lessonMaterialsPanel" data-lesson-panel="materials">
                             <div class="lesson-columns">
                                 <div class="panel notes-card">
-                                    <img class="pixel" src="assets/stickers/book.svg" alt="">
+                                    <img src="assets/drawn/book.svg" alt="">
                                     <div>
                                         <h2>Конспект</h2>
                                         <p id="notesCardDescription">Прочитай его перед тестом</p>
@@ -1721,12 +1235,21 @@
                                     </div>
                                 </section>
                             </div>
+                            <section class="panel quiz-card" id="topicQuizCard" aria-labelledby="topicQuizTitle" hidden>
+                                <img src="assets/drawn/cards.svg" alt="">
+                                <div><h2 id="topicQuizTitle">Квиз по конспекту</h2><p id="topicQuizText"></p></div>
+                                <button class="button" type="button" data-open-quiz>Играть</button>
+                            </section>
                             <a class="panel extra-link" id="extraLink" href="#" target="_blank" rel="noopener noreferrer"><strong>Дополнительные материалы</strong><span id="extraCardDescription">Подборка для углубления и повторения темы.</span></a>
                             <section class="panel" id="topicManagedMaterials" aria-labelledby="topicManagedMaterialsTitle" hidden>
                                 <h2 id="topicManagedMaterialsTitle">Дополнительные материалы</h2>
                                 <div class="library-file-grid" data-topic-materials></div>
                             </section>
                         </div>
+
+                        <section class="lesson-panel" data-lesson-panel="quiz" aria-label="Квиз по конспекту" hidden>
+                            <article class="panel trainer" id="topicQuiz"></article>
+                        </section>
 
                         <section class="lesson-panel" id="topicTestSection" data-lesson-panel="test" aria-labelledby="embeddedTestTitle" hidden>
                             <div class="panel empty-state" id="testUnavailable" hidden><h2>Теста пока нет</h2><p>Он появится, когда преподаватель его добавит.</p></div>
@@ -1791,12 +1314,12 @@
                                 <div class="upload-ways">
                                     <label class="upload-way upload-way--main">
                                         <input id="answerFile" type="file" accept=".docx,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple>
-                                        <img class="pixel" src="assets/stickers/document.svg" alt="">
+                                        <img src="assets/drawn/document.svg" alt="">
                                         <span><strong>Прикрепить документ</strong><small>Word (.docx) или PDF, до 15 МБ</small></span>
                                     </label>
                                     <label class="upload-way">
                                         <input id="answerPhotos" type="file" accept="image/jpeg,image/png" multiple>
-                                        <img class="pixel" src="assets/stickers/camera.svg" alt="">
+                                        <img src="assets/drawn/camera.svg" alt="">
                                         <span><strong>Добавить фото</strong><small>Если пишешь от руки, до 10 страниц</small></span>
                                     </label>
                                 </div>
@@ -1812,7 +1335,7 @@
                     </section>
 
                     <section class="page app-page" id="worksPage" hidden>
-                        <header class="page-top"><h1>Мои работы</h1></header>
+                        <header class="page-top has-sticker"><button class="back-button is-icon" type="button" data-back aria-label="Назад"><span class="key" aria-hidden="true">←</span></button><h1>Мои работы</h1><img class="page-sticker" src="assets/progress/progress5.png" alt=""></header>
                         <div class="works-layout">
                             <div class="works-main">
                                 <div id="studentWorkList"></div>
@@ -1832,7 +1355,7 @@
                     <section class="page app-page reference-page" id="knowledgePage" hidden>
                         <div class="reference-hero">
                             <div class="reference-hero-head">
-                                <h1>Признаки и планы</h1>
+                                <button class="back-button is-icon" type="button" data-back aria-label="Назад"><span class="key" aria-hidden="true">←</span></button><h1>Признаки и планы</h1>
                                 <div class="segments" role="tablist" aria-label="Режим справочника">
                                     <button class="is-active" id="referenceTermsTab" type="button" role="tab" aria-selected="true" aria-controls="referenceWorkspace" data-reference-mode="terms">Признаки</button>
                                     <button id="referencePlansTab" type="button" role="tab" aria-selected="false" aria-controls="referenceWorkspace" data-reference-mode="plans">Планы</button>
@@ -1855,7 +1378,7 @@
                                 <button type="button" data-reference-example="центральный банк">Центральный банк</button>
                                 <button type="button" data-reference-example="рыночная экономика">Рыночная экономика</button>
                             </div>
-                            <img class="reference-hero-art pixel" src="assets/stickers/book.svg" alt="">
+                            <img class="reference-hero-art" src="assets/drawn/book.svg" alt="">
                         </div>
                         <div id="referenceWorkspace" role="tabpanel" aria-labelledby="referenceTermsTab">
                             <p class="reference-search-status" id="referenceStatus" role="status" aria-live="polite"></p>
@@ -1865,12 +1388,17 @@
 
                     <section class="page app-page" id="practicePage" hidden>
                         <div class="practice-panel" id="practiceHome">
-                            <header class="page-top"><h1>Дополнительная практика</h1><img class="practice-dog" src="cleverdog.jpg" alt=""></header>
+                            <header class="page-top"><button class="back-button is-icon" type="button" data-back aria-label="Назад"><span class="key" aria-hidden="true">←</span></button><h1>Дополнительная практика</h1></header>
+                            <section class="panel practice-course">
+                                <div><h2>Вторая часть: что засчитают</h2><p>Разбор заданий 17–25 по методическим рекомендациям ФИПИ и тест после каждого</p>
+                                    <button class="button button--sun" type="button" data-course-hub>Открыть курс</button></div>
+                                <img src="assets/drawn/checked.svg" alt="">
+                            </section>
                             <div class="practice-grid">
                                 <section class="panel practice-games">
                                     <div class="practice-games-head">
                                         <div><h2>Интерактивные игры</h2><p>Восемь режимов прямо на сайте</p></div>
-                                        <img class="pixel" src="assets/stickers/dice.svg" alt="">
+                                        <img src="assets/drawn/dice.svg" alt="">
                                     </div>
                                     <div class="practice-game-list">
                                         <button type="button" data-game-mode="speed"><img src="картинки/cursor.jpg" alt="">Соединение на время</button>
@@ -1886,21 +1414,21 @@
                                 </section>
                                 <section class="panel practice-mocks">
                                     <div><h2>Пробники</h2><p>Онлайн с таймером и тематические в файлах</p><button class="button button--dark" type="button" data-practice-view="variantsHub">Выбрать пробник</button></div>
-                                    <img class="pixel" src="assets/stickers/barbell.svg" alt="">
+                                    <img src="assets/drawn/barbell.svg" alt="">
                                 </section>
                                 <button class="panel practice-tile practice-tile--library" type="button" data-practice-view="materialsHub">
-                                    <img class="pixel" src="assets/stickers/books.svg" alt=""><strong>Библиотека</strong><span>Учебники, документы ЕГЭ и сборники</span>
+                                    <img src="assets/drawn/books.svg" alt=""><strong>Библиотека</strong><span>Учебники, документы ЕГЭ и сборники</span>
                                 </button>
                                 <button class="panel practice-tile practice-tile--constitution" type="button" data-practice-view="constitutionHub">
-                                    <img class="pixel" src="assets/stickers/constitution.svg" alt=""><strong>Конституция РФ</strong><span>Текст, шпаргалка и 30 вопросов к заданию 23</span>
+                                    <img src="assets/drawn/constitution.svg" alt=""><strong>Конституция РФ</strong><span>Текст, шпаргалка и 30 вопросов к заданию 23</span>
                                 </button>
                             </div>
                         </div>
 
                         <div class="practice-panel" id="gamesHub" hidden>
                             <div class="section-hero section-hero--wine">
-                                <div><button class="back-button" type="button" data-practice-home>← Дополнительная практика</button><h1>Интерактивные игры</h1></div>
-                                <img src="картинки/when.jpg" alt="">
+                                <div><button class="back-button" type="button" data-back><span class="key" aria-hidden="true">←</span>Назад</button><h1>Интерактивные игры</h1></div>
+                                <img src="assets/drawn/dice.svg" alt="">
                             </div>
                             <div class="game-mode-grid">
                                 <button class="panel game-mode-card" type="button" data-game-mode="speed"><img src="картинки/cursor.jpg" alt=""><span><strong>Соединение на время</strong><small>Собери пары на трёх досках с таймером или без</small></span></button>
@@ -1916,7 +1444,7 @@
 
                         <div class="practice-panel" id="gameSectionsHub" hidden>
                             <div class="section-hero section-hero--wine">
-                                <div><button class="back-button" type="button" data-practice-view="gamesHub">← К восьми играм</button><h1 id="gameSectionsTitle">Выберите раунд</h1></div>
+                                <div><button class="back-button" type="button" data-back><span class="key" aria-hidden="true">←</span>Назад</button><h1 id="gameSectionsTitle">Выберите раунд</h1></div>
                                 <img id="gameSectionsImage" src="картинки/cursor.jpg" alt="">
                             </div>
                             <div class="game-section-grid" id="gameSectionGrid"></div>
@@ -1924,8 +1452,8 @@
 
                         <div class="practice-panel" id="materialsHub" hidden>
                             <div class="section-hero">
-                                <div><button class="back-button" type="button" data-practice-home>← Дополнительная практика</button><h1>Библиотека</h1></div>
-                                <img class="pixel" src="assets/stickers/books.svg" alt="">
+                                <div><button class="back-button" type="button" data-back><span class="key" aria-hidden="true">←</span>Назад</button><h1>Библиотека</h1></div>
+                                <img src="assets/drawn/books.svg" alt="">
                             </div>
                             <div class="library-sections">
                                 <section class="panel library-shelf library-shelf--textbooks">
@@ -1974,8 +1502,8 @@
 
                         <div class="practice-panel" id="variantsHub" hidden>
                             <div class="section-hero">
-                                <div><button class="back-button" type="button" data-practice-home>← Дополнительная практика</button><h1>Пробники</h1></div>
-                                <img class="pixel" src="assets/stickers/barbell.svg" alt="">
+                                <div><button class="back-button" type="button" data-back><span class="key" aria-hidden="true">←</span>Назад</button><h1>Пробники</h1></div>
+                                <img src="assets/drawn/barbell.svg" alt="">
                             </div>
                             <section class="panel online-exams" id="onlineExams" aria-labelledby="onlineExamsTitle" hidden>
                                 <h2 id="onlineExamsTitle">Онлайн, как на экзамене</h2>
@@ -1991,12 +1519,12 @@
                         <div class="practice-panel" id="mockDetailHub" hidden>
                             <div class="section-hero">
                                 <div>
-                                    <button class="back-button" type="button" data-practice-view="variantsHub">← К пробникам</button>
+                                    <button class="back-button" type="button" data-back><span class="key" aria-hidden="true">←</span>Назад</button>
                                     <h1 id="thematicMockTitle">Тематический пробник</h1>
                                     <p id="thematicMockDescription"></p>
                                     <a class="button button--sun" id="thematicMockDownload" href="#" download>Скачать пробник</a>
                                 </div>
-                                <img class="pixel" src="assets/stickers/barbell.svg" alt="">
+                                <img src="assets/drawn/barbell.svg" alt="">
                             </div>
                             <dl class="mock-facts">
                                 <div class="panel"><dt>Раздел</dt><dd id="thematicMockSection">—</dd></div>
@@ -2008,7 +1536,7 @@
                                 <h2 id="mockSubmissionTitle">Выполненная работа</h2>
                                 <label class="upload-way upload-way--main" for="mockAnswerFile">
                                     <input id="mockAnswerFile" type="file" accept=".docx,.pdf,.jpg,.jpeg,.png,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/jpeg,image/png" required>
-                                    <img class="pixel" src="assets/stickers/document.svg" alt="">
+                                    <img src="assets/drawn/document.svg" alt="">
                                     <span><strong id="mockFileLabel">Прикрепить выполненную работу</strong><small>Word (.docx), PDF, JPG или PNG, до 15 МБ</small></span>
                                 </label>
                                 <label class="field" for="mockStudentComment"><span>Комментарий, если нужен</span><textarea id="mockStudentComment" maxlength="4000" placeholder="Что важно учесть при проверке"></textarea></label>
@@ -2022,12 +1550,12 @@
                         <div class="practice-panel" id="constitutionHub" hidden>
                             <div class="section-hero section-hero--wine">
                                 <div>
-                                    <button class="back-button" type="button" data-practice-home>← Дополнительная практика</button>
+                                    <button class="back-button" type="button" data-back><span class="key" aria-hidden="true">←</span>Назад</button>
                                     <h1>Конституция РФ</h1>
                                     <p>Текст Конституции, короткая шпаргалка и 30 вопросов по положениям в формате экзамена.</p>
                                     <button class="button button--sun" type="button" data-game-mode="task23">Перейти к тренировке</button>
                                 </div>
-                                <img class="pixel" src="assets/stickers/constitution.svg" alt="">
+                                <img src="assets/drawn/constitution.svg" alt="">
                             </div>
                             <ol class="constitution-steps">
                                 <li><a class="panel" href="Конституция РФ.pdf" target="_blank" rel="noopener noreferrer"><span class="key is-done">1</span><strong>Прочитать</strong><small>Полный текст Конституции Российской Федерации</small></a></li>
@@ -2036,8 +1564,11 @@
                             </ol>
                         </div>
 
+                        <div class="practice-panel" id="courseHub" hidden></div>
+                        <div class="practice-panel" id="courseLesson" hidden></div>
+
                         <div class="practice-panel" id="gameStage" hidden>
-                            <button class="back-button" type="button" id="gameBackButton">← К выбору режима</button>
+                            <button class="back-button" type="button" data-back><span class="key" aria-hidden="true">←</span>Назад</button>
                             <article class="panel interactive-game">
                                 <header class="interactive-game-header">
                                     <h1 id="gameTitle">Игра</h1>
@@ -2119,12 +1650,13 @@
     <div class="toast" id="toast" role="status" hidden></div>
 
     <script src="analytics.js"></script>
-    <script src="landing.js?v=20260913-clean2"></script>
+    <script src="landing.js?v=20261229-7"></script>
     <script src="data/course-topics.js?v=20261126-law-homework"></script>
     <script src="data/test-image-transcriptions.js?v=20261210-law-tables"></script>
     <script src="data/practice-games.js?v=20260904-2"></script>
+    <script src="trainer.js?v=20261229-8"></script>
     <script src="data/thematic-mocks.js?v=20271009-1"></script>
-    <script src="frontend-state.js?v=20261227-exams"></script>
+    <script src="frontend-state.js?v=20261227-back"></script>
     <script src="practice-rounds.js"></script>
     <script src="feedback-renderer.js?v=20261020-feedback-ui"></script>
     <script src="telegram-connect.js?v=20261215-tg-design"></script>
@@ -2590,29 +2122,98 @@
         }
 
         let currentPracticeView = "";
+        let openedLesson = "";
+        let openedQuiz = "";
+        let openedCourseTask = "";
+        const PRACTICE_VIEWS = {
+            gamesHub: "games", gameSectionsHub: "game", gameStage: "play", materialsHub: "library", variantsHub: "mocks",
+            mockDetailHub: "mock", constitutionHub: "constitution", courseHub: "course", courseLesson: "course"
+        };
 
         function replaceUiHash(hash) {
             if (window.location.hash === hash) return;
             window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}${hash}`);
         }
 
-        function updateCabinetHash() {
-            if (!cabinetIsVisible()) return;
-            const route = currentPage === "lesson"
-                ? { page: "lesson", topicId: currentTopic?.id, panel: currentLessonPanel }
-                : currentPage === "subjects"
-                    ? { page: "subjects", subject: currentSubject }
-                    : { page: currentPage, view: currentPage === "practice" ? currentPracticeView : "" };
-            replaceUiHash(frontendState.hashForRoute(route));
+        // Every screen of the cabinet is one step of the browser history, so the arrow of the browser
+        // and the arrow on the page both lead to the screen the student has just left.
+        let hashUpdateQueued = false;
+        let replaceNextScreen = false;
+        let scrollBeforeClick = 0;
+        document.addEventListener("click", () => { scrollBeforeClick = window.scrollY; }, true);
+
+        function currentCabinetRoute() {
+            if (currentPage === "lesson") return { page: "lesson", topicId: currentTopic?.id, panel: currentLessonPanel };
+            if (currentPage === "subjects") return { page: "subjects", subject: currentSubject };
+            return { page: currentPage, view: currentPage === "practice" ? currentPracticeView : "" };
         }
 
-        function restoreCabinetSection() {
-            const route = frontendState.routeFromHash(window.location.hash);
+        // One click can change the page, the topic and the tab, so the address is written once after it.
+        function updateCabinetHash() {
+            if (!cabinetIsVisible() || hashUpdateQueued) return;
+            hashUpdateQueued = true;
+            queueMicrotask(commitCabinetHash);
+        }
+
+        function commitCabinetHash() {
+            hashUpdateQueued = false;
+            const replace = replaceNextScreen;
+            replaceNextScreen = false;
+            if (!cabinetIsVisible()) return;
+            const hash = frontendState.hashForRoute(currentCabinetRoute());
+            const url = `${window.location.pathname}${window.location.search}${hash}`;
+            const { hash: previous } = window.location;
+            const fromCabinet = previous.startsWith("#cabinet");
+            const state = window.history.state || {};
+            if (replace || previous === "#login" || frontendState.screenOf(previous) === frontendState.screenOf(hash)) {
+                window.history.replaceState({ depth: state.depth || 0, scroll: state.scroll || 0 }, "", url);
+            } else {
+                if (fromCabinet) window.history.replaceState({ ...state, scroll: scrollBeforeClick }, "");
+                window.history.pushState({ depth: fromCabinet ? (state.depth || 0) + 1 : 0, scroll: 0 }, "", url);
+            }
+            window.history.scrollRestoration = "manual";
+        }
+
+        function goBack() {
+            if (window.history.state?.depth > 0) window.history.back();
+            else restoreCabinetSection({ route: frontendState.parentRoute(currentCabinetRoute()) });
+        }
+
+        window.addEventListener("popstate", (event) => {
+            const { hash } = window.location;
+            document.querySelectorAll("dialog[open]").forEach((dialog) => dialog.close());
+            if (hash.startsWith("#cabinet") || hash === "#login") {
+                if (!authenticatedUser) {
+                    showView("loginView");
+                    return;
+                }
+                if (!cabinetIsVisible()) showView("appView");
+                restoreCabinetSection();
+                const top = event.state?.scroll || 0;
+                requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo({ top, behavior: "instant" })));
+            } else if (document.getElementById("welcomeView").hidden) {
+                showView("welcomeView");
+            }
+        });
+
+        function restoreCabinetSection({ route = frontendState.routeFromHash(window.location.hash), replace = true } = {}) {
+            replaceNextScreen = replace;
             if (route.page === "lesson") {
                 const topic = topics.find((item) => item.id === route.topicId);
                 if (topic) {
-                    openTopic(topic.id);
-                    showLessonPanel(route.panel);
+                    // The opened lesson keeps typed answers and attached files.
+                    if (openedLesson === `${authenticatedUser?.id}:${topic.id}`) {
+                        currentTopic = topic;
+                        currentSubject = topic.subject;
+                        renderTopics(currentSubject);
+                        renderTopicProgress();
+                        renderTopicQuizCard();
+                        showPage("lesson");
+                    } else {
+                        openTopic(topic.id);
+                    }
+                    if (route.panel === "quiz" && openedQuiz !== openedLesson) openTopicQuiz();
+                    else showLessonPanel(route.panel);
                     return;
                 }
             }
@@ -2622,7 +2223,36 @@
                 return;
             }
             showPage(route.page);
-            if (route.view === "mocks") showPracticePanel("variantsHub");
+            if (route.page === "practice" && route.view) openPracticeView(route.view);
+        }
+
+        function openPracticeView(view) {
+            const [name, detail] = view.split("/");
+            if (name === "mock") return openThematicMock(detail);
+            if (name === "course") return detail ? openCourseTask(Number(detail), true) : openCourseHub();
+            if (name === "game") return practiceRounds.modes[detail] ? openPracticeGame(detail) : showPracticePanel("gamesHub");
+            if (name === "play") {
+                if (!practiceGames[detail]) return showPracticePanel("gamesHub");
+                if (gameRun?.gameKey !== detail) return openPracticeGame(detail);
+                if (gameRun.seconds && !gameRun.finished) return startPracticeGame(detail, gameRun.mode);
+                activeGameKey = detail;
+                return showPracticePanel("gameStage", detail);
+            }
+            return showPracticePanel({ games: "gamesHub", library: "materialsHub", mocks: "variantsHub", constitution: "constitutionHub" }[name] || "practiceHome");
+        }
+
+        function openCourseHub() {
+            window.EGE_COURSE.renderHub(document.getElementById("courseHub"), trainerKey);
+            showPracticePanel("courseHub");
+        }
+
+        function openCourseTask(number, keepOpened = false) {
+            const task = `${authenticatedUser?.id}:${number}`;
+            if (!keepOpened || openedCourseTask !== task) {
+                if (!window.EGE_COURSE.renderLesson(document.getElementById("courseLesson"), number, trainerKey)) return openCourseHub();
+                openedCourseTask = task;
+            }
+            return showPracticePanel("courseLesson", number);
         }
 
         function scrollAppToTop() {
@@ -2695,7 +2325,7 @@
             }
         }
 
-        function showPracticePanel(panelId) {
+        function showPracticePanel(panelId, detail = "") {
             stopGameTimer();
             document.querySelectorAll("#practicePage .practice-panel").forEach((panel) => {
                 panel.hidden = panel.id !== panelId;
@@ -2704,7 +2334,7 @@
                 renderThematicMocks();
                 void renderOnlineExams();
             }
-            currentPracticeView = panelId === "variantsHub" ? "mocks" : "";
+            currentPracticeView = [PRACTICE_VIEWS[panelId], detail].filter(Boolean).join("/");
             updateCabinetHash();
             scrollAppToTop();
         }
@@ -2891,7 +2521,7 @@
             document.getElementById("mockUploadForm").reset();
             document.getElementById("mockFileLabel").textContent = "Прикрепить выполненную работу";
             renderMockSubmissionStatus();
-            showPracticePanel("mockDetailHub");
+            showPracticePanel("mockDetailHub", mock.mock_id);
         }
 
         function openPracticeGame(gameKey) {
@@ -2909,7 +2539,7 @@
                 <button class="panel game-section-card" type="button" data-game-section="${mode.id}">
                     <strong>${escapeHtml(mode.label)}</strong><small>${escapeHtml(mode.description)}</small>
                 </button>`).join("");
-            showPracticePanel("gameSectionsHub");
+            showPracticePanel("gameSectionsHub", gameKey);
         }
 
         function startPracticeGame(gameKey, mode = "standard") {
@@ -2918,14 +2548,12 @@
             activeGameKey = gameKey;
             const round = practiceRounds.buildRun(practiceGames, gameKey, mode);
             gameRun = {
-                ...round, mode, index: 0, answered: false, finished: false, score: 0, streak: 0, bestStreak: 0,
+                ...round, gameKey, mode, index: 0, answered: false, finished: false, score: 0, streak: 0, bestStreak: 0,
                 sequence: [], dual: {}, mistakes: [], board: 0, pair: {}, solved: new Set(), pairMistakes: 0,
             };
             const roundTitles = { tournament: "Турнир по экономике", blitz: "Блиц: правда или ложь", relaxed: "Найдите пары" };
             document.getElementById("gameTitle").textContent = roundTitles[mode] || game.title;
-            document.getElementById("gameBackButton").textContent = game.returnView === "constitutionHub"
-                ? "← К разделу Конституции" : practiceRounds.modes[gameKey] ? "← К выбору раунда" : "← К восьми играм";
-            showPracticePanel("gameStage");
+            showPracticePanel("gameStage", gameKey);
             document.getElementById("gameTimer").hidden = !round.seconds;
             renderGameQuestion();
             if (round.seconds) {
@@ -3258,16 +2886,52 @@
         }
 
         function showLessonPanel(panelName) {
-            currentLessonPanel = ["materials", "test", "homework"].includes(panelName) ? panelName : "materials";
+            currentLessonPanel = ["materials", "quiz", "test", "homework"].includes(panelName) ? panelName : "materials";
             document.querySelectorAll("[data-lesson-panel]").forEach((panel) => {
                 panel.hidden = panel.dataset.lessonPanel !== currentLessonPanel;
             });
             document.querySelectorAll("[data-lesson-tab]").forEach((tab) => {
-                const isActive = tab.dataset.lessonTab === currentLessonPanel;
+                const isActive = tab.dataset.lessonTab === (currentLessonPanel === "quiz" ? "materials" : currentLessonPanel);
                 tab.classList.toggle("is-active", isActive);
                 tab.setAttribute("aria-selected", String(isActive));
             });
             updateCabinetHash();
+        }
+
+        function trainerKey(name) {
+            return authenticatedUser?.id ? `ege-trainer:${authenticatedUser.id}:${name}` : "";
+        }
+
+        function renderTopicQuizCard() {
+            const questions = window.EGE_TOPIC_QUIZZES?.[currentTopic?.id];
+            const best = questions && window.EGE_TRAINER.readBest(trainerKey(currentTopic.id));
+            document.getElementById("topicQuizCard").hidden = !questions;
+            document.getElementById("topicQuizText").textContent = best
+                ? `Лучший результат: ${best.correct} из ${best.total}`
+                : `${questions?.length} вопросов на определения, виды и функции`;
+        }
+
+        function openTopicQuiz() {
+            const topicId = currentTopic?.id;
+            const questions = window.EGE_TOPIC_QUIZZES?.[topicId];
+            if (!questions) return;
+            const notesLink = document.getElementById("notesLink");
+            window.EGE_TRAINER.mount(document.getElementById("topicQuiz"), {
+                questions,
+                storageKey: trainerKey(topicId),
+                finish: (correct, total) => {
+                    const test = '<button class="button" type="button" data-lesson-progress-link="test">К тесту</button>';
+                    const read = notesLink.hidden
+                        ? '<button class="button" type="button" data-lesson-progress-link="materials">К материалам</button>'
+                        : `<a class="button" href="${escapeHtml(notesLink.href)}" target="_blank" rel="noopener noreferrer">Открыть конспект</a>`;
+                    if (correct === total) return { image: "assets/stickers/mood-happy.png", title: "Всё верно", text: "Эту тему ты знаешь. Теперь попробуй решить тест.", actions: test };
+                    if (correct >= total * .7) return { image: "assets/stickers/mood-so-so.png", title: "Хороший результат", text: "Повтори то, в чём были ошибки, и переходи к тесту.", actions: test };
+                    return { image: "assets/stickers/mood-sad.png", title: "Перечитай конспект", text: "Ошибок пока много. Повтори тему и пройди квиз ещё раз.", actions: read };
+                }
+            });
+            openedQuiz = openedLesson;
+            showLessonPanel("quiz");
+            document.getElementById("topicQuiz").scrollIntoView({ block: "nearest" });
         }
 
         function escapeHtml(value) {
@@ -3282,7 +2946,7 @@
         // Below this result a topic is worth repeating; the teacher panel uses the same limit.
         const WEAK_SCORE = 60;
         const SUBJECT_STICKERS = {
-            soc: "section-social_relations", eco: "section-economics", pol: "section-politics", law: "section-law"
+            soc: "people", eco: "coins", pol: "ballot", law: "gavel"
         };
 
         function plural(count, one, few, many) {
@@ -3356,6 +3020,8 @@
             if (!topic) return;
             currentTopic = topic;
             currentSubject = topic.subject;
+            openedLesson = `${authenticatedUser?.id}:${topic.id}`;
+            openedQuiz = "";
             renderTopics(currentSubject);
 
             const sectionName = topicSubjectLabels[topic.subject];
@@ -3381,6 +3047,7 @@
             renderHomeworkAttachments();
             document.getElementById("studentComment").value = "";
             renderTopicProgress();
+            renderTopicQuizCard();
             showLessonPanel("materials");
             showPage("lesson");
         }
@@ -3916,7 +3583,7 @@
                 const passed = pool.filter((topic) => getTopicProgress(topic).completed === 2).length;
                 const note = passed ? `пройдено ${passed} из ${pool.length}` : `темы ${Number(pool[0].lesson)}–${Number(pool.at(-1).lesson)}`;
                 return `<div class="course-row">
-                    <button class="course-subject" type="button" data-subject="${subject}"><img class="pixel" src="assets/stickers/${SUBJECT_STICKERS[subject]}.svg" alt=""><span><strong>${label}</strong><small>${note}</small></span></button>
+                    <button class="course-subject" type="button" data-subject="${subject}"><img src="assets/drawn/${SUBJECT_STICKERS[subject]}.svg" alt=""><span><strong>${label}</strong><small>${note}</small></span></button>
                     <div class="course-keys">${pool.map((topic) => {
                         const tone = topicTone(topic, currentId);
                         const title = `Тема ${Number(topic.lesson)}. ${topic.title}: ${TOPIC_TONE_LABELS[tone]}`;
@@ -4244,6 +3911,7 @@
         }
 
         function clearUser() {
+            window.EGE_TOPIC_QUIZZES = window.EGE_SECOND_PART_COURSE = null;
             authenticatedUser = null;
             learningState = createEmptyLearningState();
             progressAttemptReviewCache.clear();
@@ -4665,8 +4333,8 @@
                 `<button class="panel metric metric--mistakes" type="button" data-progress-open="errors">${metric("Ошибки", mistakes ? "нужно повторить" : "всё разобрано", mistakes, "is-weak")}</button>`
             ].join("");
             document.getElementById("progressSectionList").innerHTML = (overview?.sectionProgress || []).map((section) => {
-                const sticker = ["human_society", "social_relations", "economics", "politics", "law"].includes(section.id) ? `section-${section.id}` : "books";
-                return `<div class="section-row"><img class="pixel" src="assets/stickers/${sticker}.svg" alt=""><strong>${escapeHtml(section.label)}</strong>${progressCells(section.percent, 20)}<b class="${section.percent ? "" : "is-zero"}">${Math.round(section.percent || 0)}%</b></div>`;
+                const sticker = { human_society: "hat", social_relations: "people", economics: "coins", politics: "ballot", law: "gavel" }[section.id] || "books";
+                return `<div class="section-row"><img src="assets/drawn/${sticker}.svg" alt=""><strong>${escapeHtml(section.label)}</strong>${progressCells(section.percent, 20)}<b class="${section.percent ? "" : "is-zero"}">${Math.round(section.percent || 0)}%</b></div>`;
             }).join("");
             renderProgressNext(results);
         }
@@ -4696,7 +4364,7 @@
             const oral = learningState.progressHub.oral;
             const firstRepeat = oral?.questions.find((question) => oralStatus(question.id) === "repeat");
             if (items.length < 3 && firstRepeat) {
-                items.push({ key: '<span class="key"><img class="pixel" src="assets/stickers/microphone.svg" alt=""></span>',
+                items.push({ key: '<span class="key"><img src="assets/drawn/microphone.svg" alt=""></span>',
                     label: `Вопросы устного зачёта, ${(PROGRESS_SECTIONS[firstRepeat.sectionId]?.label || firstRepeat.sectionLabel).toLowerCase()}`,
                     action: "Повторить", attributes: `data-progress-oral-repeat="${escapeHtml(firstRepeat.sectionId)}"` });
             }
@@ -4865,7 +4533,7 @@
                 const count = (status) => pool.filter((question) => oralStatus(question.id) === status).length;
                 const repeat = count("repeat");
                 return `<button class="subject-tab" type="button" data-oral-section-summary="${id}" aria-pressed="${progressOralSection === id}">
-                    <img class="pixel" src="assets/stickers/${SUBJECT_STICKERS[section.subject]}.svg" alt=""><span><strong>${section.label}</strong>
+                    <img src="assets/drawn/${SUBJECT_STICKERS[section.subject]}.svg" alt=""><span><strong>${section.label}</strong>
                     <small>${pool.length ? `знаю ${count("known")} из ${pool.length}${repeat ? `, повторить ${repeat}` : ""}` : "Скоро появятся вопросы"}</small></span>
                 </button>`;
             }).join("");
@@ -5227,9 +4895,26 @@
             return migrated.some(Boolean);
         }
 
+        // Quizzes and the course hold right answers, so the server gives them only after sign-in.
+        // Without them the rest of the cabinet still works; the next visit to the page tries again.
+        async function loadTrainerData() {
+            if (window.EGE_SECOND_PART_COURSE) return;
+            try {
+                const response = await fetch("/api/trainer", { credentials: "same-origin", headers: { accept: "application/json" } });
+                if (!response.ok) return;
+                const { quizzes, course } = await response.json();
+                window.EGE_TOPIC_QUIZZES = quizzes;
+                window.EGE_SECOND_PART_COURSE = course;
+            } catch {
+                // Offline or an old server.
+            }
+        }
+
         async function loadLearningData() {
+            const trainer = loadTrainerData();
             await fetchLearningData();
             if (await migrateLegacyLearningData()) await fetchLearningData();
+            await trainer;
         }
 
         function renderAuthenticatedCabinet() {
@@ -5255,7 +4940,8 @@
                 await loadLearningData();
                 renderAuthenticatedCabinet();
                 showView("appView");
-                restoreCabinetSection();
+                // From the public page the cabinet is a new step, so the browser arrow returns there.
+                restoreCabinetSection({ replace: window.location.hash.startsWith("#cabinet") });
             } catch {
                 clearUser();
                 setLoginError("Вход временно недоступен. Попробуйте позже.");
@@ -5472,7 +5158,7 @@
             if (!works.length) {
                 container.innerHTML = `
                     <div class="panel empty-state">
-                        <img class="pixel" src="assets/stickers/document.svg" alt="">
+                        <img src="assets/drawn/document.svg" alt="">
                         <h2>Здесь появятся отправленные работы</h2>
                         <p>Открой тему, сделай вторую часть и прикрепи файл. После проверки рядом появятся оценка и комментарий.</p>
                         <button class="button" type="button" data-page="subjects">Перейти к темам</button>
@@ -5577,9 +5263,24 @@
                 return;
             }
 
-            const practiceHomeButton = event.target.closest("[data-practice-home]");
-            if (practiceHomeButton) {
-                showPracticePanel("practiceHome");
+            if (event.target.closest("[data-back]")) {
+                goBack();
+                return;
+            }
+
+            if (event.target.closest("[data-open-quiz]")) {
+                openTopicQuiz();
+                return;
+            }
+
+            if (event.target.closest("[data-course-hub]")) {
+                openCourseHub();
+                return;
+            }
+
+            const courseTask = event.target.closest("[data-course-task]");
+            if (courseTask) {
+                openCourseTask(Number(courseTask.dataset.courseTask));
                 return;
             }
 
@@ -5669,14 +5370,6 @@
             const restartGameButton = event.target.closest("[data-restart-game]");
             if (restartGameButton) {
                 startPracticeGame(activeGameKey, gameRun.mode);
-                return;
-            }
-
-            const gameBackButton = event.target.closest("#gameBackButton");
-            if (gameBackButton) {
-                const game = practiceGames[activeGameKey];
-                if (practiceRounds.modes[activeGameKey]) openPracticeGame(activeGameKey);
-                else showPracticePanel(game?.returnView || "gamesHub");
                 return;
             }
 

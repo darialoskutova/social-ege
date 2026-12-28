@@ -17,78 +17,111 @@
     unicode-range: U+0000-00FF, U+2000-206F;
 }
 
+/* the big headings here and on the landing page; Dela Gothic has a thin ruble sign, so that one glyph is from Unbounded */
+@font-face {
+    font-family: "Dela Gothic One";
+    src: url("assets/fonts/dela-gothic-cyrillic.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+    font-family: "Dela Gothic One";
+    src: url("assets/fonts/dela-gothic-latin.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: "Ruble";
+    src: url("assets/fonts/unbounded-ruble.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    unicode-range: U+20BD;
+}
+
 /* The page keeps its width when a long tab replaces a short one. */
 html { scrollbar-gutter: stable; }
-html:has(#appView:not([hidden]), #loginView:not([hidden])) { background: #f0f3f9; }
+html:has(#appView:not([hidden]), #loginView:not([hidden])) { background: #fbf6e8; }
 html[data-theme="dark"]:has(#appView:not([hidden]), #loginView:not([hidden])) { background: #0f131d; }
+
+/* the screen shown while the session is being restored */
+html.auth-checking .auth-restore { background: #fbf6e8; color: #2e3859; }
+html .auth-restore-mark { width: 62px; height: 50px; padding-bottom: 4px; border: 0; border-radius: 14px; background: #566389; color: #fffcf2; box-shadow: inset 0 -4px 0 rgb(0 0 0 / 18%); font: 700 19px/1 Geologica, Onest, system-ui, sans-serif; }
+html .auth-restore p { color: inherit; font-family: Onest, system-ui, sans-serif; }
+html[data-theme="dark"].auth-checking .auth-restore { background: #0f131d; color: #eff2f9; }
 
 /* ---------- colours ----------
    --fill-* sit under white text; --blue and --wine are text colours. */
 :is(#appView, #loginView, .conversation-dialog) {
     --cabinet-header-height: 68px;
-    --fill: #3d5f9e;
-    --fill-wine: #862539;
-    --fill-ink: #1a2138;
-    --blue: #3d5f9e;
-    --deep: #263f70;
-    --wine: #862539;
-    --pink: #f1d3cd;
+    --fill: #566389;
+    --fill-wine: #8a3b47;
+    --fill-ink: #2e3859;
+    --blue: #566389;
+    --deep: #3d486d;
+    --wine: #8a3b47;
+    --pink: #f3dccb;
     --pink-ink: #5a1525;
-    --pink-soft: #6d2a35;
-    --sky: #dae4f4;
-    --sun: #f6c451;
-    --canvas: #f0f3f9;
-    --card: #ffffff;
-    --field: #ffffff;
-    --ink: #1a2138;
-    --muted: #5b6580;
-    --off: #e6ecf6;
-    --off-ink: #5d6889;
-    --on-blue: #e4ecfa;
-    --on-wine: #f8dfdb;
-    --slot: #f6c451;
-    --slot-ink: #1a2138;
-    --slot-text: #4b3a10;
-    --slot-button: #1a2138;
-    --slot-button-ink: #ffffff;
-    --control: #a5b2ca;
-    --focus: #263f70;
+    --pink-soft: #6f3039;
+    --sky: #e3e5ec;
+    --sun: #ead79f;
+    --canvas: #fbf6e8;
+    --card: #fffcf2;
+    --field: #fffcf2;
+    --ink: #2e3859;
+    --muted: #5c6582;
+    --off: #e9e9ee;
+    --off-ink: #5c6480;
+    --on-blue: #fdf3d2;
+    --on-wine: #fae6dc;
+    --slot: #ead79f;
+    --slot-ink: #2e3859;
+    --slot-text: #4a4536;
+    --slot-button: #2e3859;
+    --slot-button-ink: #fffcf2;
+    --control: #b0a98f;
+    --focus: #3d486d;
     --edge: inset 0 -4px 0 rgb(0 0 0 / 18%);
     --edge-soft: inset 0 -4px 0 rgb(0 0 0 / 9%);
     --display: Geologica, Onest, system-ui, sans-serif;
+    --title: Ruble, "Dela Gothic One", Geologica, Onest, system-ui, sans-serif;
     color: var(--ink);
     font-family: Onest, system-ui, sans-serif;
     font-size: 15px;
     line-height: 1.45;
 }
 html[data-theme="dark"] :is(#appView, #loginView, .conversation-dialog) {
-    --fill: #3d60a4;
-    --fill-wine: #862a3d;
-    --fill-ink: #3d60a4;
-    --blue: #abc2f3;
-    --deep: #e0e9ff;
-    --wine: #f3a7b2;
+    --fill: #525f88;
+    --fill-wine: #7e3944;
+    --fill-ink: #525f88;
+    --blue: #bdc7e4;
+    --deep: #e9ecf6;
+    --wine: #e8b0b4;
     --pink: #40222b;
     --pink-ink: #fae0e2;
     --pink-soft: #dcb3b9;
-    --sky: #273859;
-    --sun: #edba4b;
+    --sky: #2f3850;
+    --sun: #e0cd93;
     --canvas: #0f131d;
     --card: #1a2030;
     --field: #131824;
     --ink: #eff2f9;
     --muted: #a6b0c7;
-    --off: #29324a;
+    --off: #2b3144;
     --off-ink: #a3aec7;
-    --on-blue: #dbe5fb;
+    --on-blue: #f3ead0;
     --on-wine: #f9d7d8;
-    --slot: #22355c;
+    --slot: #343e5c;
     --slot-ink: #ffffff;
-    --slot-text: #d5e1fa;
-    --slot-button: #edba4b;
+    --slot-text: #e6e2d3;
+    --slot-button: #e0cd93;
     --slot-button-ink: #1a2138;
-    --control: #56637f;
-    --focus: #abc2f3;
+    --control: #5d657c;
+    --focus: #bdc7e4;
 }
 
 /* ---------- shared pieces ---------- */
@@ -101,7 +134,7 @@ html[data-theme="dark"] :is(#appView, #loginView, .conversation-dialog) {
     line-height: 1.12;
     overflow-wrap: break-word;
 }
-:is(#appView, #loginView, .conversation-dialog) h1 { font-size: 45px; letter-spacing: -.045em; }
+:is(#appView, #loginView, .conversation-dialog) h1 { font: 400 35px/1.14 var(--title); letter-spacing: -.02em; }
 :is(#appView, #loginView, .conversation-dialog) h2 { font-size: 24px; }
 :is(#appView, #loginView, .conversation-dialog) h3 { font-size: 18px; }
 :is(#appView, #loginView, .conversation-dialog) :is(button, input, select, textarea) { font-family: inherit; }
@@ -148,12 +181,12 @@ html[data-theme="dark"] :is(#appView, #loginView, .conversation-dialog) {
     font: 700 17px/1 var(--display);
     font-style: normal;
 }
-#appView .key.is-done { background: var(--fill); color: #ffffff; box-shadow: var(--edge); }
-#appView .key.is-weak { background: var(--fill-wine); color: #ffffff; box-shadow: var(--edge); }
-#appView .key.is-now { background: var(--sun); color: #1a2138; }
+#appView .key.is-done { background: var(--fill); color: #fffcf2; box-shadow: var(--edge); }
+#appView .key.is-weak { background: var(--fill-wine); color: #fffcf2; box-shadow: var(--edge); }
+#appView .key.is-now { background: var(--sun); color: #2e3859; }
 #appView .key.is-part { background: var(--sky); color: var(--deep); }
 #appView .key.is-pink { background: var(--pink); color: var(--wine); font-size: 14px; }
-#appView .key.is-white { background: #ffffff; color: #3d5f9e; }
+#appView .key.is-white { background: #fffcf2; color: #566389; }
 #appView .key svg { width: 27px; height: 27px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 #appView .key img { width: 32px; }
 
@@ -167,7 +200,7 @@ html[data-theme="dark"] :is(#appView, #loginView, .conversation-dialog) {
     border: 0;
     border-radius: 15px;
     background: var(--fill);
-    color: #ffffff;
+    color: #fffcf2;
     box-shadow: inset 0 -5px 0 rgb(0 0 0 / 22%);
     font: 600 16px/1.2 Onest, system-ui, sans-serif;
     letter-spacing: 0;
@@ -181,11 +214,11 @@ html[data-theme="dark"] :is(#appView, #loginView, .conversation-dialog) {
 :is(#appView, .conversation-dialog) .button--small { min-height: 41px; padding: 0 16px 3px; border-radius: 12px; font-size: 14.5px; }
 :is(#appView, .conversation-dialog) .button--light,
 :is(#appView, .conversation-dialog) .button--light:hover { background: var(--off); color: var(--blue); box-shadow: var(--edge-soft); }
-#appView :is(.button--sun, .button--sun:hover), #loginView :is(.button--sun, .button--sun:hover) { background: var(--sun); color: #1a2138; box-shadow: inset 0 -5px 0 rgb(0 0 0 / 15%); }
+#appView :is(.button--sun, .button--sun:hover), #loginView :is(.button--sun, .button--sun:hover) { background: var(--sun); color: #2e3859; box-shadow: inset 0 -5px 0 rgb(0 0 0 / 15%); }
 #appView :is(.button--white, .button--white:hover) { background: var(--card); color: var(--blue); box-shadow: var(--edge-soft); }
-#appView :is(.button--ghost, .button--ghost:hover) { background: rgb(0 0 0 / 20%); color: #ffffff; box-shadow: inset 0 -5px 0 rgb(0 0 0 / 14%); }
-#appView :is(.button--wine, .button--wine:hover) { background: var(--fill-wine); color: #ffffff; }
-#appView :is(.button--dark, .button--dark:hover) { background: #1a2138; color: #ffffff; }
+#appView :is(.button--ghost, .button--ghost:hover) { background: rgb(0 0 0 / 20%); color: #fffcf2; box-shadow: inset 0 -5px 0 rgb(0 0 0 / 14%); }
+#appView :is(.button--wine, .button--wine:hover) { background: var(--fill-wine); color: #fffcf2; }
+#appView :is(.button--dark, .button--dark:hover) { background: #2e3859; color: #fffcf2; }
 
 :is(#appView, #loginView) .field { display: grid; gap: 8px; min-width: 0; font-weight: 600; }
 :is(#appView, #loginView, .conversation-dialog) :is(input:not([type="checkbox"], [type="radio"], [type="file"]), textarea, select) {
@@ -210,7 +243,7 @@ html[data-theme="dark"] :is(#appView, #loginView, .conversation-dialog) {
     background-repeat: no-repeat;
     background-size: 22px;
 }
-:is(#appView, #loginView) input[type="checkbox"], #appView input[type="radio"] { flex: none; width: 20px; height: 20px; margin: 0; accent-color: #3d5f9e; }
+:is(#appView, #loginView) input[type="checkbox"], #appView input[type="radio"] { flex: none; width: 20px; height: 20px; margin: 0; accent-color: #566389; }
 
 #appView .cells { display: flex; gap: 4px; min-width: 0; }
 #appView .cells i { flex: 1; max-width: 20px; height: 25px; border-radius: 6px; background: var(--off); }
@@ -228,7 +261,7 @@ html[data-theme="dark"] :is(#appView, #loginView, .conversation-dialog) {
     padding: 0 5px;
     border-radius: 6px;
     background: var(--fill-wine);
-    color: #ffffff;
+    color: #fffcf2;
     font: 700 13px/1 Onest, system-ui, sans-serif;
 }
 #appView :is(.empty-state, .progress-empty) { display: grid; justify-items: center; gap: 9px; padding-block: 36px; text-align: center; }
@@ -241,7 +274,7 @@ html[data-theme="dark"] :is(#appView, #loginView, .conversation-dialog) {
 /* tabs in a row: progress and the reference */
 #appView .segments { display: flex; justify-self: start; gap: 5px; max-width: 100%; padding: 6px; border-radius: 17px; background: var(--card); overflow-x: auto; }
 #appView .segments button { min-height: 42px; padding: 0 18px 3px; border: 0; border-radius: 12px; background: none; color: var(--muted); font-weight: 600; font-size: 15px; white-space: nowrap; }
-#appView .segments [aria-selected="true"] { background: var(--fill); color: #ffffff; box-shadow: var(--edge); }
+#appView .segments [aria-selected="true"] { background: var(--fill); color: #fffcf2; box-shadow: var(--edge); }
 
 /* ---------- frame and menu ---------- */
 #appView { min-height: 100vh; background: var(--canvas); }
@@ -278,7 +311,7 @@ html[data-theme="dark"] :is(#appView, #loginView, .conversation-dialog) {
     padding-bottom: 3px;
     border-radius: 11px;
     background: var(--fill);
-    color: #ffffff;
+    color: #fffcf2;
     box-shadow: var(--edge);
     font-size: 15px;
 }
@@ -318,26 +351,28 @@ html[data-theme="dark"] .theme-toggle .theme-toggle-sun { display: block; }
 #appView .page { display: grid; gap: 18px; min-width: 0; }
 #appView .page > *, #appView :is(.lesson-panel, .practice-panel, .progress-hub-panel) > * { min-width: 0; }
 #appView :is(.lesson-panel, .practice-panel, .progress-hub-panel) { display: grid; gap: 18px; min-width: 0; }
-#appView .page-top { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 10px; }
+#appView .page-top { display: flex; align-items: center; gap: 14px; margin-top: 10px; }
 #appView .cabinet-legal { display: flex; flex-wrap: wrap; gap: 6px 20px; max-width: 1108px; margin: 0 auto; padding: 4px 24px 34px; font-size: 14px; }
 #appView .cabinet-legal a { color: var(--muted); text-decoration: none; }
 #appView .cabinet-legal a:hover { text-decoration: underline; }
 
+html:not([data-theme="dark"]) #appView :is(.practice-game-list, .game-mode-card, .trainer-head) img { mix-blend-mode: multiply; }
+
 /* ---------- home ---------- */
-#appView .home-hero { display: grid; grid-template-columns: 1.25fr 1fr; min-height: 340px; overflow: hidden; border-radius: 29px; background: var(--fill); color: #ffffff; }
+#appView .home-hero { display: grid; grid-template-columns: 1.25fr 1fr; min-height: 340px; overflow: hidden; border-radius: 29px; background: var(--fill); color: #fffcf2; }
 #appView .home-hero-copy { align-self: center; padding: 44px 0 40px 44px; }
-#appView .home-hero h1 { font-size: 60px; }
+#appView .home-hero h1 { font-size: 45px; }
 #appView .home-hero p { max-width: 480px; margin: 15px 0 26px; color: var(--on-blue); font-size: 18.5px; line-height: 1.4; }
-#appView .home-hero p b { color: #ffffff; font-weight: 650; }
+#appView .home-hero p b { color: #fffcf2; font-weight: 650; }
 #appView .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 #appView .home-scene { position: relative; }
-#appView .answer-sheet { position: absolute; top: 38px; right: 60px; width: 274px; height: 354px; padding: 18px; border-radius: 13px; background: #ffffff; color: #1a2138; transform: rotate(7deg); }
+#appView .answer-sheet { position: absolute; top: 38px; right: 60px; width: 274px; height: 354px; padding: 18px; border-radius: 13px; background: #fffcf2; color: #2e3859; transform: rotate(7deg); }
 #appView .answer-sheet > b { display: block; margin-bottom: 12px; font: 700 16px/1.1 var(--display); letter-spacing: -.02em; }
-#appView .answer-sheet p { display: grid; grid-template-columns: 22px repeat(7, 1fr); align-items: center; gap: 4px; margin: 0 0 7px; color: #5b6580; font: 700 13px/1 var(--display); }
-#appView .answer-sheet i { display: grid; place-items: center; height: 28px; border-radius: 6px; background: #dae4f4; color: #3d5f9e; font-size: 16px; font-style: normal; }
-#appView .answer-sheet i:empty { background: #f0f3f9; }
-html[data-theme="dark"] #appView .answer-sheet { background: #e4e8f1; }
-html[data-theme="dark"] #appView .answer-sheet i:empty { background: #d5dbe8; }
+#appView .answer-sheet p { display: grid; grid-template-columns: 22px repeat(7, 1fr); align-items: center; gap: 4px; margin: 0 0 7px; color: #5c6582; font: 700 13px/1 var(--display); }
+#appView .answer-sheet i { display: grid; place-items: center; height: 28px; border-radius: 6px; background: #e3e5ec; color: #566389; font-size: 16px; font-style: normal; }
+#appView .answer-sheet i:empty { background: #fbf6e8; }
+html[data-theme="dark"] #appView .answer-sheet { background: #ece6d5; }
+html[data-theme="dark"] #appView .answer-sheet i:empty { background: #ddd6c2; }
 #appView .home-isaac { position: absolute; bottom: -2px; left: 2px; width: 214px; }
 
 #appView .panel-head:has(.week-arrows) { flex-wrap: nowrap; }
@@ -357,7 +392,7 @@ html[data-theme="dark"] #appView .answer-sheet i:empty { background: #d5dbe8; }
 #appView .week-event em.is-low { color: var(--wine); }
 #appView .week-event.is-lesson { background: var(--fill); color: var(--on-blue); }
 #appView .week-event.is-due { background: var(--fill-wine); color: var(--on-wine); }
-#appView :is(.week-event.is-lesson, .week-event.is-due) strong { color: #ffffff; }
+#appView :is(.week-event.is-lesson, .week-event.is-due) strong { color: #fffcf2; }
 #appView .week-event.is-late { background: var(--pink); color: var(--pink-soft); }
 #appView .week-event.is-late strong { color: var(--pink-ink); }
 #appView .week-event.is-cancelled strong { text-decoration: line-through; }
@@ -384,7 +419,7 @@ html[data-theme="dark"] #appView .answer-sheet i:empty { background: #d5dbe8; }
 #appView .oral-slot h2 { font-size: 28px; }
 #appView .slot-copy > p { margin: 8px 0 16px; color: var(--slot-text); }
 #appView .slot-reels { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 18px; }
-#appView .slot-reels span { display: grid; place-items: center; min-width: 52px; height: 54px; padding: 0 13px 4px; border-radius: 13px; background: #ffffff; color: #263f70; box-shadow: var(--edge-soft); font: 700 16px/1 var(--display); }
+#appView .slot-reels span { display: grid; place-items: center; min-width: 52px; height: 54px; padding: 0 13px 4px; border-radius: 13px; background: #fffcf2; color: #3d486d; box-shadow: var(--edge-soft); font: 700 16px/1 var(--display); }
 #appView .slot-reels.is-spinning span { filter: blur(.6px); }
 #appView :is(#slotSpinButton, #slotSpinButton:hover) { background: var(--slot-button); color: var(--slot-button-ink); }
 #appView .slot-question { grid-column: 1 / -1; display: grid; justify-items: start; gap: 11px; padding: 19px 20px 20px; border-radius: 18px; background: var(--card); color: var(--ink); }
@@ -396,13 +431,13 @@ html[data-theme="dark"] #appView .answer-sheet i:empty { background: #d5dbe8; }
 #appView .reviewed-panel { background: var(--pink); color: var(--pink-ink); }
 #appView .reviewed-row { display: grid; grid-template-columns: 70px 1fr; align-items: center; gap: 15px; margin-top: 16px; }
 #appView .reviewed-row .key { width: 70px; height: 70px; border-radius: 16px; font-size: 29px; letter-spacing: -.05em; }
-#appView .reviewed-row .key.is-white { color: #862539; }
+#appView .reviewed-row .key.is-white { color: #8a3b47; }
 #appView .reviewed-row strong { display: block; font-size: 16px; font-weight: 650; }
 #appView .reviewed-row small { color: var(--pink-soft); }
 #appView .reviewed-panel .button { margin-top: 20px; color: var(--wine); }
 
 /* ---------- progress ---------- */
-#appView .overall { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 17px 46px; padding: 25px 32px; background: var(--fill); color: #ffffff; }
+#appView .overall { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 17px 46px; padding: 25px 32px; background: var(--fill); color: #fffcf2; }
 #appView .overall p { max-width: 300px; margin-top: 7px; color: var(--on-blue); }
 #appView .formula { max-width: 330px; margin-top: 8px; color: var(--on-blue); font-size: 14px; }
 #appView .formula summary { display: inline; text-decoration: underline; text-underline-offset: 3px; }
@@ -436,7 +471,7 @@ html[data-theme="dark"] #appView .answer-sheet i:empty { background: #d5dbe8; }
 #appView .journal-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 0 6px 14px; }
 #appView .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 #appView .chips button { min-height: 41px; padding: 0 15px 2px; border: 0; border-radius: 12px; background: var(--canvas); color: var(--muted); font-size: 14.5px; font-weight: 600; }
-#appView .chips [aria-pressed="true"] { background: var(--fill-ink); color: #ffffff; }
+#appView .chips [aria-pressed="true"] { background: var(--fill-ink); color: #fffcf2; }
 #appView .journal-row { border-radius: 20px; }
 #appView .journal-row[open] { margin-block: 5px; background: var(--canvas); }
 #appView .journal-row > summary { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto 176px 66px 22px; align-items: center; gap: 14px; padding: 9px 12px 9px 10px; border-radius: 18px; }
@@ -464,7 +499,7 @@ html[data-theme="dark"] #appView .answer-sheet i:empty { background: #d5dbe8; }
 #appView .attempt-history summary { text-decoration: underline; text-underline-offset: 3px; }
 #appView .attempt-history ul { padding-left: 18px; }
 
-#appView .oral-hero { display: flex; align-items: center; justify-content: space-between; gap: 26px; padding: 27px 44px 27px 37px; background: var(--fill); color: #ffffff; }
+#appView .oral-hero { display: flex; align-items: center; justify-content: space-between; gap: 26px; padding: 27px 44px 27px 37px; background: var(--fill); color: #fffcf2; }
 #appView .oral-hero > div { flex: 1; }
 #appView .oral-hero h2 { font-size: 35px; }
 #appView .oral-hero p { margin: 9px 0 19px; color: var(--on-blue); font-size: 16px; }
@@ -493,7 +528,7 @@ html[data-theme="dark"] #appView .answer-sheet i:empty { background: #d5dbe8; }
 #appView .favorite-add form { display: grid; gap: 12px; justify-items: start; }
 #appView .favorite-add .field { width: 100%; }
 #appView .favorite-button { display: grid; flex: none; place-items: center; width: 41px; height: 41px; padding: 0 0 2px; border: 0; border-radius: 12px; background: var(--card); color: var(--muted); font-size: 20px; line-height: 1; }
-#appView .favorite-button.is-active { background: var(--sun); color: #1a2138; }
+#appView .favorite-button.is-active { background: var(--sun); color: #2e3859; }
 
 /* ---------- topics ---------- */
 #appView .subject-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
@@ -501,7 +536,7 @@ html[data-theme="dark"] #appView .answer-sheet i:empty { background: #d5dbe8; }
 #appView .subject-tab img { width: 80px; }
 #appView .subject-tab strong { display: block; font: 700 21px/1.1 var(--display); letter-spacing: -.03em; }
 #appView .subject-tab small { display: block; margin-top: 4px; color: var(--muted); }
-#appView .subject-tab.is-active { background: var(--fill); color: #ffffff; }
+#appView .subject-tab.is-active { background: var(--fill); color: #fffcf2; }
 #appView .subject-tab.is-active small { color: var(--on-blue); }
 #appView .subject-tabs--row .subject-tab { flex-direction: row; align-items: center; gap: 12px; padding: 14px 15px; border-radius: 20px; }
 #appView .subject-tabs--row img { flex: none; width: 52px; }
@@ -521,23 +556,29 @@ html[data-theme="dark"] #appView .answer-sheet i:empty { background: #d5dbe8; }
 #appView .topic-emoji { width: 38px; height: 38px; border-radius: 50%; }
 
 /* ---------- lesson ---------- */
-#appView .lesson-hero { display: flex; justify-content: space-between; gap: 18px; overflow: hidden; padding: 27px 37px 0; border-radius: 29px; background: var(--fill); color: #ffffff; }
+#appView .lesson-hero { display: flex; justify-content: space-between; gap: 18px; overflow: hidden; padding: 27px 37px 0; border-radius: 29px; background: var(--fill); color: #fffcf2; }
 #appView .lesson-hero-copy { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
-#appView .back-button { padding: 4px 0; border: 0; background: none; color: inherit; font-size: 15px; font-weight: 550; }
-#appView .back-button:hover { text-decoration: underline; text-underline-offset: 4px; }
+#appView .back-button { display: inline-flex; flex: none; align-items: center; gap: 11px; padding: 0; border: 0; background: none; color: inherit; font-size: 16px; font-weight: 600; }
+#appView .back-button .key { width: 42px; height: 42px; background: var(--card); color: var(--blue); font-size: 19px; transition: transform .15s; }
+#appView .back-button:hover .key { transform: translateX(-3px); }
+#appView :is(.section-hero, .lesson-hero, .reference-hero) .back-button .key { background: #fffcf2; color: #566389; }
+#appView .section-hero--wine .back-button .key { color: #8a3b47; }
+#appView .page-top h1:not(:has(+ .is-inline)), #appView .reference-hero-head h1 { margin-right: auto; }
+#appView #practiceHome .page-top { margin-bottom: 6px; }
+#appView .page-top.has-sticker .back-button { margin-bottom: 24px; }
 #appView .lesson-hero p { margin-top: 11px; color: var(--on-blue); }
 #appView .lesson-hero h1 { max-width: 720px; margin: 5px 0 28px; }
 #appView .lesson-tabs { display: flex; gap: 7px; margin-top: auto; }
-#appView .lesson-tabs button { min-height: 51px; padding: 0 23px 2px; border: 0; border-radius: 15px 15px 0 0; background: rgb(0 0 0 / 18%); color: #ffffff; font-size: 15.5px; font-weight: 600; }
+#appView .lesson-tabs button { min-height: 51px; padding: 0 23px 2px; border: 0; border-radius: 15px 15px 0 0; background: rgb(0 0 0 / 18%); color: #fffcf2; font-size: 15.5px; font-weight: 600; }
 #appView .lesson-tabs .is-done::after { margin-left: 8px; content: "✓"; font-weight: 700; }
 #appView .lesson-tabs .is-active { background: var(--canvas); color: var(--deep); }
 #appView .lesson-tabs button:focus-visible { outline-offset: -5px; outline-color: currentcolor; }
 #appView .lesson-mood { display: grid; flex: none; align-self: center; justify-items: center; gap: 12px; margin: 0 4px 27px 0; text-align: center; }
-#appView .lesson-mood img { width: 124px; height: 124px; border-radius: 50%; box-shadow: 0 0 0 6px #ffffff; }
+#appView .lesson-mood img { width: 124px; height: 124px; border-radius: 50%; box-shadow: 0 0 0 6px #fffcf2; }
 #appView .lesson-mood b { display: block; font: 700 18px/1.2 var(--display); }
 #appView .lesson-mood span { color: var(--on-blue); font-size: 14px; }
 #appView .lesson-columns { display: grid; grid-template-columns: 1.3fr 1fr; gap: 18px; }
-#appView .notes-card { display: flex; align-items: center; gap: 28px; padding: 30px 33px; background: var(--fill-wine); color: #ffffff; }
+#appView .notes-card { display: flex; align-items: center; gap: 28px; padding: 30px 33px; background: var(--fill-wine); color: #fffcf2; }
 #appView .notes-card img { flex: none; width: 158px; }
 #appView .notes-card h2 { font-size: 34px; }
 #appView .notes-card p { margin: 9px 0 19px; color: var(--on-wine); font-size: 16px; }
@@ -593,7 +634,7 @@ html[data-theme="dark"] #appView .answer-sheet i:empty { background: #d5dbe8; }
 #appView .test-transcription-column { min-width: 0; padding: 15px 17px; border-radius: 15px; background: var(--canvas); }
 #appView .test-transcription-column > strong { font-weight: 650; }
 #appView .test-transcription-column p { margin-top: 7px; font-size: 16px; white-space: pre-line; overflow-wrap: anywhere; }
-#appView :is(.test-question-figure, .test-image-pending) { padding: 10px; border-radius: 15px; background: #ffffff; color: #5b6580; }
+#appView :is(.test-question-figure, .test-image-pending) { padding: 10px; border-radius: 15px; background: #ffffff; color: #5c6582; }
 #appView .test-question-image { display: block; max-width: 100%; margin: 0 auto; }
 #appView [data-answer-state="correct"] { background-color: var(--sky); }
 #appView [data-answer-state="wrong"] { background-color: var(--pink); }
@@ -606,8 +647,8 @@ html[data-theme="dark"] #appView .answer-sheet i:empty { background: #d5dbe8; }
 #appView .test-answer-review > strong { color: var(--blue); }
 #appView .test-answer-review[data-answer-state="wrong"] > strong { color: var(--wine); }
 #appView .test-correct-answer { background: none; font-weight: 600; overflow-wrap: anywhere; }
-#appView .test-result-card { display: flex; align-items: center; gap: 22px; background: var(--fill); color: #ffffff; }
-#appView .test-result-card > strong { flex: none; padding: 14px 17px 19px; border-radius: 17px; background: #ffffff; color: #3d5f9e; box-shadow: inset 0 -6px 0 rgb(0 0 0 / 12%); font: 700 33px/1 var(--display); letter-spacing: -.04em; }
+#appView .test-result-card { display: flex; align-items: center; gap: 22px; background: var(--fill); color: #fffcf2; }
+#appView .test-result-card > strong { flex: none; padding: 14px 17px 19px; border-radius: 17px; background: #fffcf2; color: #566389; box-shadow: inset 0 -6px 0 rgb(0 0 0 / 12%); font: 700 33px/1 var(--display); letter-spacing: -.04em; }
 #appView .test-result-card p { margin-top: 5px; font-weight: 600; }
 #appView .test-result-card small { color: var(--on-blue); }
 #appView .test-conversation-prompt { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-block: 19px; }
@@ -634,7 +675,7 @@ html[data-theme="dark"] #appView .answer-sheet i:empty { background: #d5dbe8; }
 #appView .how-to { background: var(--pink); color: var(--pink-ink); }
 #appView .how-to ol { display: grid; gap: 11px; margin-top: 16px; padding: 0; list-style: none; counter-reset: step; }
 #appView .how-to li { display: grid; grid-template-columns: 44px 1fr; align-items: center; gap: 13px; font-size: 15.5px; counter-increment: step; }
-#appView .how-to li::before { display: grid; place-items: center; height: 44px; padding-bottom: 4px; border-radius: 12px; background: #ffffff; color: #862539; box-shadow: var(--edge-soft); content: counter(step); font: 700 18px/1 var(--display); }
+#appView .how-to li::before { display: grid; place-items: center; height: 44px; padding-bottom: 4px; border-radius: 12px; background: #fffcf2; color: #8a3b47; box-shadow: var(--edge-soft); content: counter(step); font: 700 18px/1 var(--display); }
 #appView .upload-form { display: grid; gap: 15px; }
 #appView .upload-form > .button { justify-self: start; }
 #appView .upload-ways { display: grid; grid-template-columns: 1.15fr 1fr; gap: 12px; }
@@ -648,7 +689,7 @@ html[data-theme="dark"] #appView .answer-sheet i:empty { background: #d5dbe8; }
 #appView .upload-way small { display: block; margin-top: 4px; color: var(--muted); line-height: 1.35; }
 #appView .upload-files { display: grid; gap: 8px; padding: 0; list-style: none; }
 #appView .upload-files li { display: grid; grid-template-columns: 50px minmax(0, 1fr) auto; align-items: center; gap: 13px; padding: 9px 11px 9px 9px; border-radius: 16px; background: var(--canvas); }
-#appView .upload-files .key { width: 50px; height: 46px; background: var(--fill); color: #ffffff; font-size: 14px; letter-spacing: -.02em; }
+#appView .upload-files .key { width: 50px; height: 46px; background: var(--fill); color: #fffcf2; font-size: 14px; letter-spacing: -.02em; }
 #appView .upload-files span { font-weight: 600; overflow-wrap: anywhere; }
 #appView .upload-files small { display: block; color: var(--muted); font-weight: 450; }
 #appView .upload-files button { min-height: 41px; padding: 0 12px; border: 0; background: none; color: var(--blue); font-size: 14.5px; font-weight: 600; }
@@ -657,9 +698,9 @@ html[data-theme="dark"] #appView .answer-sheet i:empty { background: #d5dbe8; }
 /* ---------- works ---------- */
 #appView .works-layout { display: grid; grid-template-columns: minmax(0, 1fr) 312px; align-items: start; gap: 18px; }
 #appView :is(.works-main, #studentWorkList) { display: grid; gap: 18px; min-width: 0; }
-#appView .work-fix { background: var(--fill-wine); color: #ffffff; }
+#appView .work-fix { background: var(--fill-wine); color: #fffcf2; }
 #appView .work-fix > header { display: flex; align-items: center; gap: 18px; }
-#appView .work-fix > header .key { width: 84px; height: 84px; border-radius: 20px; color: #862539; font-size: 38px; letter-spacing: -.05em; }
+#appView .work-fix > header .key { width: 84px; height: 84px; border-radius: 20px; color: #8a3b47; font-size: 38px; letter-spacing: -.05em; }
 #appView .work-fix h2 { font-size: 30px; }
 #appView .work-fix header p { margin-top: 6px; color: var(--on-wine); font-size: 16px; }
 #appView .work-fix .row-actions { margin-top: 18px; }
@@ -696,7 +737,7 @@ html[data-theme="dark"] #appView .answer-sheet i:empty { background: #d5dbe8; }
 #appView .student-message > small { color: var(--muted); }
 #appView .student-message > p { margin-top: 3px; white-space: pre-wrap; overflow-wrap: anywhere; }
 #appView .student-message .teacher-comment { margin-top: 12px; background: var(--card); }
-#appView .ask-form { display: grid; gap: 13px; padding: 26px 24px; background: var(--fill); color: #ffffff; }
+#appView .ask-form { display: grid; gap: 13px; padding: 26px 24px; background: var(--fill); color: #fffcf2; }
 #appView .ask-form > img { width: 86px; height: 86px; border-radius: 50%; object-fit: cover; }
 #appView .ask-form > p { color: var(--on-blue); }
 #appView .ask-form :is(select, textarea) { border-color: transparent; }
@@ -709,18 +750,18 @@ html[data-theme="dark"] #appView .answer-sheet i:empty { background: #d5dbe8; }
 :is(#appView, .conversation-dialog) .feedback-markdown :is(ul, ol) { margin: 7px 0 10px; padding-left: 22px; }
 .feedback-markdown li + li { margin-top: 4px; }
 .feedback-markdown a { color: var(--blue); text-underline-offset: 3px; }
-#appView .work-fix .feedback-markdown a { color: #ffffff; }
+#appView .work-fix .feedback-markdown a { color: #fffcf2; }
 .feedback-table-scroll { max-width: 100%; margin: 11px 0; overflow-x: auto; border-radius: 13px; background: var(--card); color: var(--ink); -webkit-overflow-scrolling: touch; }
 .feedback-markdown table { width: 100%; min-width: 480px; border-collapse: collapse; }
 .feedback-markdown :is(th, td) { padding: 9px 12px; border-bottom: 1px solid var(--off); text-align: start; vertical-align: top; }
 .feedback-markdown tbody tr:last-child td { border-bottom: 0; }
 
 /* ---------- terms and plans ---------- */
-#appView .reference-hero { position: relative; z-index: 2; padding: 35px 250px 32px 38px; border-radius: 29px; background: var(--fill); color: #ffffff; }
+#appView .reference-hero { position: relative; z-index: 2; padding: 35px 250px 32px 38px; border-radius: 29px; background: var(--fill); color: #fffcf2; }
 #appView .reference-hero-head { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 25px; margin-bottom: 23px; }
 #appView .reference-hero .segments { background: rgb(0 0 0 / 18%); }
-#appView .reference-hero .segments button { color: #ffffff; }
-#appView .reference-hero .segments [aria-selected="true"] { background: #ffffff; color: #3d5f9e; box-shadow: var(--edge-soft); }
+#appView .reference-hero .segments button { color: #fffcf2; }
+#appView .reference-hero .segments [aria-selected="true"] { background: #fffcf2; color: #566389; box-shadow: var(--edge-soft); }
 #appView .reference-search-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 9px; padding: 7px; border-radius: 19px; background: var(--card); }
 #appView .reference-query-wrap { position: relative; display: flex; align-items: center; gap: 4px; min-width: 0; padding-left: 13px; color: var(--ink); }
 #appView .reference-query-wrap > svg { flex: none; width: 23px; height: 23px; fill: none; stroke: var(--muted); stroke-width: 2.2; stroke-linecap: round; }
@@ -733,7 +774,7 @@ html[data-theme="dark"] #appView .answer-sheet i:empty { background: #d5dbe8; }
 #appView .reference-suggestions strong { font-weight: 600; }
 #appView .reference-suggestions small { flex: none; color: var(--muted); }
 #appView .reference-examples { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 15px; }
-#appView .reference-examples button { min-height: 38px; padding: 0 14px 2px; border: 0; border-radius: 11px; background: rgb(0 0 0 / 18%); color: #ffffff; font-size: 14.5px; font-weight: 550; }
+#appView .reference-examples button { min-height: 38px; padding: 0 14px 2px; border: 0; border-radius: 11px; background: rgb(0 0 0 / 18%); color: #fffcf2; font-size: 14.5px; font-weight: 550; }
 #appView .reference-hero-art { position: absolute; right: 36px; bottom: 34px; width: 174px; }
 #appView #referenceWorkspace { min-width: 0; }
 #appView .reference-search-status { margin: 0 4px; color: var(--muted); }
@@ -773,10 +814,9 @@ html[data-theme="dark"] #appView .answer-sheet i:empty { background: #d5dbe8; }
 #appView .reference-choices small { color: var(--muted); }
 
 /* ---------- extra practice ---------- */
-#appView .practice-dog { width: 126px; border-radius: 18px; transform: rotate(3deg); }
 #appView .practice-grid { display: grid; grid-template-columns: 7fr 3fr 3fr; gap: 18px; }
 #appView .practice-grid h2 { font-size: 29px; }
-#appView .practice-games { display: grid; grid-row: 1 / 3; align-content: space-between; justify-items: start; gap: 18px; padding: 31px; background: var(--fill-wine); color: #ffffff; }
+#appView .practice-games { display: grid; grid-row: 1 / 3; align-content: space-between; justify-items: start; gap: 18px; padding: 31px; background: var(--fill-wine); color: #fffcf2; }
 #appView .practice-games-head { display: flex; justify-content: space-between; gap: 16px; width: 100%; }
 #appView .practice-games-head h2 { font-size: 35px; }
 #appView .practice-games-head p { margin-top: 8px; color: var(--on-wine); font-size: 16.5px; }
@@ -785,7 +825,7 @@ html[data-theme="dark"] #appView .answer-sheet i:empty { background: #d5dbe8; }
 #appView .practice-game-list button { display: flex; align-items: center; gap: 11px; min-width: 0; padding: 8px 13px 12px 10px; border: 0; border-radius: 14px; background: var(--card); color: var(--wine); box-shadow: inset 0 -4px 0 rgb(0 0 0 / 12%); font-size: 15px; font-weight: 600; line-height: 1.25; text-align: start; }
 #appView .practice-game-list button:hover { filter: brightness(1.04); }
 #appView .practice-game-list img { flex: none; width: 52px; height: 46px; border-radius: 7px; object-fit: contain; }
-#appView .practice-mocks { display: flex; grid-column: 2 / 4; align-items: center; justify-content: space-between; gap: 14px; background: var(--sun); color: #1a2138; }
+#appView .practice-mocks { display: flex; grid-column: 2 / 4; align-items: center; justify-content: space-between; gap: 14px; background: var(--sun); color: #2e3859; }
 #appView .practice-mocks p { margin-top: 8px; font-size: 16px; }
 #appView .practice-mocks .button { margin-top: 18px; }
 #appView .practice-mocks img { flex: 0 1 158px; width: 158px; min-width: 0; }
@@ -796,7 +836,7 @@ html[data-theme="dark"] #appView .answer-sheet i:empty { background: #d5dbe8; }
 #appView .practice-tile--library { background: var(--sky); }
 #appView .practice-tile--constitution { background: var(--pink); color: var(--pink-ink); }
 #appView .practice-tile:hover { filter: brightness(1.03); }
-#appView .section-hero { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 168px; padding: 25px 38px; border-radius: 29px; background: var(--fill); color: #ffffff; }
+#appView .section-hero { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 168px; padding: 25px 38px; border-radius: 29px; background: var(--fill); color: #fffcf2; }
 #appView .section-hero--wine { background: var(--fill-wine); }
 #appView .section-hero h1 { margin-top: 10px; }
 #appView .section-hero p { max-width: 560px; margin-top: 11px; color: var(--on-blue); font-size: 16px; }
@@ -817,7 +857,7 @@ html[data-theme="dark"] #appView .answer-sheet i:empty { background: #d5dbe8; }
 #appView .online-exams-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
 #appView .online-exam { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 13px 13px 18px; border-radius: 18px; background: var(--canvas); color: var(--ink); text-decoration: none; }
 #appView .online-exam strong { display: block; font-size: 16px; font-weight: 650; }
-#appView .online-exam em { margin-left: 8px; padding: 2px 8px; border-radius: 7px; background: var(--fill-wine); color: #ffffff; font-size: 13px; font-style: normal; font-weight: 600; }
+#appView .online-exam em { margin-left: 8px; padding: 2px 8px; border-radius: 7px; background: var(--fill-wine); color: #fffcf2; font-size: 13px; font-style: normal; font-weight: 600; }
 #appView .online-exam small { display: block; color: var(--muted); line-height: 1.35; }
 #appView .online-exam .button { flex: none; }
 #appView .practice-variants-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 24px; margin-top: 17px; }
@@ -843,7 +883,7 @@ html[data-theme="dark"] #appView .answer-sheet i:empty { background: #d5dbe8; }
 #appView #gameStage > .back-button { justify-self: start; color: var(--blue); }
 #appView .interactive-game { padding: 28px 31px 31px; }
 #appView .interactive-game-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; }
-#appView .interactive-game h1 { font-size: 30px; }
+#appView .interactive-game h1 { font-size: 24px; }
 #appView .game-timer { position: relative; display: grid; flex: none; place-items: center; width: 58px; height: 58px; }
 #appView .game-timer svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
 #appView .game-timer circle { fill: none; stroke: var(--off); stroke-width: 5; }
@@ -859,7 +899,7 @@ html[data-theme="dark"] #appView .answer-sheet i:empty { background: #d5dbe8; }
 #appView .game-answers { display: grid; gap: 9px; }
 #appView :is(.game-answer, .matching-card) { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 3px 12px; width: 100%; min-width: 0; padding: 12px 16px 15px; border: 0; border-radius: 15px; background: var(--off); color: var(--ink); box-shadow: inset 0 -4px 0 rgb(0 0 0 / 7%); font-size: 16px; font-weight: 550; line-height: 1.35; text-align: start; overflow-wrap: anywhere; }
 #appView :is(.game-answer, .matching-card):hover:not(:disabled) { background: var(--sky); }
-#appView :is(.game-answer, .matching-card).is-selected { background: var(--fill); color: #ffffff; }
+#appView :is(.game-answer, .matching-card).is-selected { background: var(--fill); color: #fffcf2; }
 #appView :is(.game-answer, .matching-card)[data-answer-state="correct"] { background: var(--sky); color: var(--deep); }
 #appView :is(.game-answer, .matching-card)[data-answer-state="wrong"] { background: var(--pink); color: var(--pink-ink); }
 #appView .matching-board { display: grid; grid-template-columns: 2fr 3fr; gap: 14px; }
@@ -887,7 +927,7 @@ html[data-theme="dark"] #appView .answer-sheet i:empty { background: #d5dbe8; }
 #appView .game-answer-key { background: none; font-weight: 600; }
 #appView .game-next { margin-top: 17px; }
 #appView .game-finish { display: flex; align-items: center; gap: 20px; }
-#appView .game-finish-mark { flex: none; padding: 17px 17px 22px; border-radius: 18px; background: var(--fill); color: #ffffff; box-shadow: inset 0 -6px 0 rgb(0 0 0 / 18%); font: 700 33px/1 var(--display); letter-spacing: -.04em; }
+#appView .game-finish-mark { flex: none; padding: 17px 17px 22px; border-radius: 18px; background: var(--fill); color: #fffcf2; box-shadow: inset 0 -6px 0 rgb(0 0 0 / 18%); font: 700 33px/1 var(--display); letter-spacing: -.04em; }
 #appView .game-finish p { margin-top: 6px; color: var(--muted); }
 #appView .game-finish .button { margin-top: 13px; }
 #appView .game-review-summary { display: grid; gap: 9px; margin-top: 14px; }
@@ -898,17 +938,167 @@ html[data-theme="dark"] #appView .answer-sheet i:empty { background: #d5dbe8; }
 #appView .game-review-summary ol span { color: var(--muted); }
 #appView .game-review-summary ol div { padding: 8px 12px; border-radius: 10px; }
 
+/* ---------- stickers in section headings ---------- */
+#appView .page-top.has-sticker { min-height: 92px; margin-bottom: -18px; align-items: flex-end; }
+#appView .page-top.has-sticker h1 { padding-bottom: 24px; }
+#appView .page-sticker { flex: none; width: auto; height: 112px; margin: -14px 22px 0 0; }
+#appView .page-sticker.is-inline { height: 74px; margin: -14px auto -14px 0; }
+
+/* ---------- topic quiz and second part course ---------- */
+#appView .quiz-card { display: flex; align-items: center; gap: 24px; padding: 20px 30px; background: var(--sky); }
+#appView .quiz-card img { flex: none; width: 100px; }
+#appView .quiz-card p { margin-top: 5px; font-size: 16px; }
+#appView .quiz-card .button { margin-left: auto; }
+#appView .trainer { width: 100%; max-width: 860px; margin: 0 auto; padding: 26px 31px 31px; scroll-margin-top: calc(var(--cabinet-header-height) + 16px); }
+#appView .trainer-head { display: flex; align-items: center; justify-content: space-between; gap: 18px; min-height: 96px; }
+#appView .trainer-keys { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; list-style: none; }
+#appView .trainer-keys .key { width: 40px; height: 40px; border-radius: 11px; font-size: 15px; }
+#appView .trainer-head img { flex: none; width: 94px; height: 94px; border-radius: 50%; background: #fffcf2; box-shadow: 0 0 0 4px var(--off); object-fit: cover; }
+#appView .trainer-label { margin-top: 12px; color: var(--wine); font-weight: 600; }
+#appView [data-trainer-body] h2 { margin: 5px 0 18px; font: 600 22px/1.38 Onest, system-ui, sans-serif; letter-spacing: -.01em; }
+#appView .trainer h2:focus { outline: 0; }
+#appView .trainer .game-answers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#appView .trainer .game-answers:has(small cite), #appView [data-course-trainer] .game-answers { grid-template-columns: minmax(0, 1fr); }
+#appView .trainer .game-answer { min-height: 60px; }
+#appView .trainer .game-answer small { width: 100%; font-weight: 450; line-height: 1.4; }
+#appView .trainer .game-answer:disabled { opacity: 1; }
+#appView .trainer .game-answer[data-answer-state="correct"] { box-shadow: inset 0 0 0 2px var(--blue); }
+#appView .trainer [data-trainer-check] { margin-top: 15px; }
+#appView .trainer .game-feedback strong { font: 700 19px/1.2 var(--display); letter-spacing: -.025em; }
+#appView cite { display: block; margin-top: 3px; color: var(--muted); font-size: 14px; font-style: normal; font-weight: 450; }
+#appView [data-answer-state] cite { color: inherit; opacity: .82; }
+#appView .trainer-card { display: grid; place-content: center; gap: 5px; min-height: 104px; margin-bottom: 14px; padding: 16px 20px 20px; border-radius: 18px; background: var(--sun); color: #2e3859; box-shadow: inset 0 -5px 0 rgb(0 0 0 / 13%); text-align: center; }
+#appView .trainer-card[hidden] { display: none; }
+#appView .trainer-card strong { font: 700 21px/1.2 var(--display); letter-spacing: -.025em; }
+#appView .trainer-groups { display: grid; grid-template-columns: repeat(var(--groups), minmax(0, 1fr)); gap: 11px; }
+#appView .trainer-group { display: grid; align-content: start; gap: 8px; min-width: 0; }
+#appView .trainer-group .game-answer { justify-content: center; min-height: 54px; font-weight: 650; text-align: center; }
+#appView .trainer-group ul { display: grid; gap: 6px; padding: 0; list-style: none; }
+#appView .trainer-group li { padding: 9px 12px; border-radius: 12px; font-size: 14.5px; line-height: 1.35; }
+#appView .trainer-group [data-answer-state="wrong"] { color: var(--pink-ink); }
+#appView .trainer-judge { display: grid; gap: 10px; padding: 0; list-style: none; }
+#appView .trainer-judge li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 16px; padding: 14px 16px; border-radius: 17px; background: var(--canvas); }
+#appView .trainer-judge p { font-size: 16px; line-height: 1.4; }
+#appView .trainer-judge small { grid-column: 1 / -1; }
+#appView .trainer-judge .segments { padding: 4px; border-radius: 14px; }
+#appView .trainer-judge .segments button { min-height: 42px; padding: 0 13px 3px; font-size: 14.5px; }
+#appView .trainer-judge .segments .is-active { background: var(--fill); color: #fffcf2; box-shadow: var(--edge); }
+#appView .trainer-judge [data-answer-state="correct"] { background: var(--sky); }
+#appView .trainer-judge [data-answer-state="wrong"] { background: var(--pink); color: var(--pink-ink); }
+#appView .trainer-finish { display: flex; align-items: center; gap: 30px; }
+#appView .trainer-finish > img { flex: none; width: 176px; border-radius: 20px; }
+#appView .trainer-finish h2 { margin: 8px 0 6px; font-size: 29px; }
+#appView .trainer-finish .row-actions { margin-top: 18px; }
+#appView .trainer-score { color: var(--muted); font-size: 17px; }
+#appView .trainer-score b { color: var(--blue); font: 700 46px/1 var(--display); letter-spacing: -.05em; }
+#appView .trainer-missed { margin-top: 26px; }
+#appView .trainer-missed ul { display: grid; gap: 8px; margin-top: 11px; padding: 0; list-style: none; }
+#appView .trainer-missed li { display: grid; gap: 3px; padding: 13px 16px; border-radius: 15px; background: var(--canvas); }
+
+#appView .practice-course { display: flex; align-items: center; justify-content: space-between; gap: 26px; overflow: hidden; padding: 28px 38px 28px 31px; background: var(--fill); color: #fffcf2; }
+#appView .practice-course h2 { font-size: 33px; }
+#appView .practice-course p { max-width: 560px; margin: 8px 0 18px; color: var(--on-blue); font-size: 16.5px; }
+#appView .practice-course img { flex: none; align-self: flex-end; width: 172px; margin: -6px 0 -28px; }
+#appView .course-tasks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+#appView .course-task { display: flex; align-items: center; gap: 15px; padding: 17px 19px; }
+#appView .course-task .key { width: 54px; height: 54px; font-size: 21px; }
+#appView .course-task strong { display: block; font: 700 18px/1.2 var(--display); letter-spacing: -.025em; }
+#appView .course-task small { display: block; margin-top: 4px; color: var(--muted); }
+#appView .course-task:not(:disabled):hover { background: var(--sky); }
+#appView .course-task:disabled { background: none; box-shadow: inset 0 0 0 2px var(--off); }
+#appView .course-source { color: var(--muted); font-size: 14px; }
+#appView .course-source a { color: var(--blue); text-underline-offset: 3px; }
+#appView .course-hero > img { flex: none; align-self: flex-end; width: 168px; }
+#appView .course-about p { max-width: 820px; margin-top: 9px; font-size: 18px; }
+#appView .course-how { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+#appView .course-how.is-even { align-items: stretch; }
+#appView .course-steps { display: grid; gap: 15px; margin-top: 18px; padding: 0; list-style: none; }
+#appView .course-steps li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: start; }
+#appView .course-steps .key { width: 40px; height: 40px; }
+#appView .course-steps p { padding-top: 7px; font-size: 16.5px; line-height: 1.42; }
+#appView .course-formula { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 16px; font-weight: 600; }
+#appView .course-formula span { padding: 8px 13px 10px; border-radius: 12px; }
+#appView .course-formula span:nth-child(1) { background: var(--sky); color: var(--deep); }
+#appView .course-formula span:nth-child(2) { background: var(--pink); color: var(--pink-ink); }
+#appView .course-formula span:nth-child(3) { background: var(--sun); color: #2e3859; }
+#appView .course-blank { margin-top: 16px; padding: 15px 19px 9px; border-radius: 15px; background: var(--field); box-shadow: inset 0 0 0 2px var(--off); }
+#appView .course-blank header { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding-bottom: 11px; border-bottom: 2px solid var(--ink); }
+#appView .course-blank header b { font: 700 16px/1.2 var(--display); letter-spacing: -.02em; }
+#appView .course-blank header span { padding: 4px 11px 5px; border-radius: 8px; box-shadow: inset 0 0 0 2px var(--control); font: 700 17px/1.1 var(--display); }
+#appView .course-blank ol { padding: 0; list-style: none; }
+#appView .course-blank li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 8px; padding: 13px 0 14px; }
+#appView .course-blank li + li { border-top: 1.5px solid var(--off); }
+#appView .course-blank i { color: var(--blue); font-style: normal; font-weight: 700; line-height: 1.45; }
+#appView .course-blank p { font-size: 16.5px; line-height: 1.45; }
+#appView .course-blank .is-sub { margin-top: 4px; font-weight: inherit; }
+#appView .course-blank .is-next { display: block; margin-top: 11px; }
+#appView :is(.course-steps, .course-rules) cite { display: inline; margin: 0; white-space: nowrap; }
+#appView .course-blank.has-notes li { grid-template-columns: 24px minmax(0, 1.5fr) minmax(0, 1fr); gap: 8px; }
+#appView .course-blank.has-notes p { font-size: 17.5px; font-weight: 550; }
+#appView .course-blank li small { align-self: start; margin-left: 18px; padding: 10px 14px 12px; border-radius: 12px; background: var(--sky); color: var(--deep); font-size: 15px; line-height: 1.4; }
+#appView .course-form-note { margin-top: 14px; font-size: 16px; }
+#appView .course-charts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 16px 0 12px; padding: 0; list-style: none; }
+#appView .course-charts li { display: grid; gap: 3px; align-content: start; }
+#appView .course-charts .trainer-chart { width: 100%; margin: 0 0 8px; }
+#appView .course-charts strong { font: 700 17px/1.2 var(--display); letter-spacing: -.02em; }
+#appView .course-lists { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 16px 0 12px; }
+#appView .course-lists > div { padding: 15px 18px 17px; border-radius: 15px; background: var(--sky); color: var(--deep); }
+#appView .course-lists > div + div { background: var(--pink); color: var(--pink-ink); }
+#appView .course-lists p { margin-top: 5px; font-size: 16.5px; }
+#appView .course-rules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 26px; margin-top: 16px; padding: 0; list-style: none; }
+#appView .course-rules.is-four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#appView .course-rules p { margin-top: 5px; font-size: 16px; }
+#appView .course-check { background: var(--sun); color: #2e3859; }
+#appView .course-check ul { display: grid; gap: 12px; margin-top: 16px; padding: 0; list-style: none; }
+#appView .course-check li { position: relative; padding-left: 31px; font-size: 16.5px; line-height: 1.4; }
+#appView .course-check li::before { content: ""; position: absolute; top: 5px; left: 4px; width: 14px; height: 7px; border: solid #2e3859; border-width: 0 0 3px 3px; transform: rotate(-45deg); }
+#appView .course-example-task { display: flex; align-items: center; gap: 22px; margin-top: 14px; }
+#appView .course-example-task p { max-width: 820px; font-size: 16.5px; }
+#appView .course-example-task b { display: block; margin-bottom: 3px; color: var(--wine); }
+#appView .course-example .course-quote { margin-top: 14px; font-size: 16px; line-height: 1.5; }
+#appView .course-example > cite { margin-top: 12px; }
+#appView .course-pairs { display: grid; gap: 22px; }
+#appView .course-pairs article { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px 10px; }
+#appView .course-pairs article > div { padding: 13px 16px 15px; border-radius: 15px; }
+#appView .course-pairs div p { margin-top: 4px; font-size: 16px; }
+#appView .course-pairs .is-bad { background: var(--pink); color: var(--pink-ink); }
+#appView .course-pairs .is-good { background: var(--sky); color: var(--deep); }
+#appView .course-pairs article > p { grid-column: 1 / -1; }
+#appView .course-score { background: var(--fill-wine); color: #fffcf2; }
+#appView .course-score ul { display: flex; flex-wrap: wrap; gap: 12px 30px; margin: 17px 0; padding: 0; list-style: none; }
+#appView .course-score li { display: flex; align-items: center; gap: 12px; font-size: 17px; font-weight: 600; }
+#appView .course-score .key { color: #8a3b47; }
+#appView .course-score cite { color: var(--on-wine); }
+#appView .course-next { justify-self: start; }
+#appView :is(.is-point, .is-sub) { display: block; }
+#appView .is-sub { padding-left: 17px; }
+#appView .is-point:has(+ .is-sub) { font-weight: 650; }
+#appView .is-sub + .is-point { margin-top: 7px; }
+#appView .is-sub { font-weight: 500; }
+#appView cite span { white-space: nowrap; }
+#appView .trainer .game-answer:has(.is-sub) small { margin-top: 6px; }
+#appView .trainer blockquote { margin: 14px 0; padding: 15px 18px 17px; border-radius: 17px; background: var(--canvas); font-size: 16px; line-height: 1.5; }
+#appView .trainer-chart { width: 100%; max-width: 300px; margin: 14px 0; padding: 12px 14px; border-radius: 17px; background: var(--canvas); }
+#appView .course-example-task .trainer-chart { flex: none; width: 260px; margin: 0; }
+#appView .trainer-chart svg { display: block; width: 100%; overflow: visible; }
+#appView .trainer-chart path { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+#appView .trainer-chart text { fill: var(--ink); font: 600 15px/1 var(--display); }
+#appView .trainer-chart .is-axis { stroke-width: 2; }
+#appView .trainer-chart .is-before { stroke-dasharray: 2 8; }
+#appView .trainer-chart .is-after { stroke: var(--wine); }
+#appView .trainer-chart .is-arrow { stroke: var(--wine); stroke-width: 2.5; }
+
 /* ---------- sign in ---------- */
 #loginView { display: grid; grid-template-columns: minmax(300px, 1fr) 1.4fr; min-height: 100vh; background: var(--canvas); }
-#loginView .login-aside { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; padding: 30px 36px; background: var(--fill); color: #ffffff; }
-#loginView .brand { color: #ffffff; }
-#loginView .brand-mark { background: #ffffff; color: #3d5f9e; }
-#loginView .theme-toggle { display: flex; order: 3; align-items: center; gap: 9px; min-height: 44px; padding: 0 14px 0 11px; border: 0; border-radius: 13px; background: rgb(0 0 0 / 18%); color: #ffffff; font-size: 15px; }
+#loginView .login-aside { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; padding: 30px 36px; background: var(--fill); color: #fffcf2; }
+#loginView .brand { color: #fffcf2; }
+#loginView .brand-mark { background: #fffcf2; color: #566389; }
+#loginView .theme-toggle { display: flex; order: 3; align-items: center; gap: 9px; min-height: 44px; padding: 0 14px 0 11px; border: 0; border-radius: 13px; background: rgb(0 0 0 / 18%); color: #fffcf2; font-size: 15px; }
 #loginView blockquote { max-width: 330px; margin: auto 0; font: 700 32px/1.15 var(--display); letter-spacing: -.035em; }
 #loginView .login-aside small { display: none; }
 #loginView .login-main { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; min-width: 0; padding: 40px 24px 28px; }
 #loginView .login-card { display: grid; gap: 16px; width: 100%; max-width: 440px; padding: 34px; border-radius: 27px; background: var(--card); }
-#loginView h1 { font-size: 35px; }
+#loginView h1 { font-size: 28px; }
 #loginView h1 + p { margin-top: -8px; color: var(--muted); }
 #loginView .eyebrow { display: none; }
 #loginView .login-consent-panel { display: grid; gap: 12px; }
@@ -959,8 +1149,8 @@ html[data-theme="dark"] #appView .answer-sheet i:empty { background: #d5dbe8; }
 #appView :is(.admin-banner, .admin-work-card, .admin-message-card) { padding: 18px; border-radius: 18px; background: var(--card); }
 
 /* ---------- short message at the edge of the screen ---------- */
-html body:has(#appView:not([hidden]), #loginView:not([hidden])) .toast { border: 0; border-radius: 15px; background: #1a2138; color: #ffffff; font: 550 15px/1.4 Onest, system-ui, sans-serif; }
-html[data-theme="dark"] body:has(#appView:not([hidden]), #loginView:not([hidden])) .toast { background: #eff2f9; color: #1a2138; }
+html body:has(#appView:not([hidden]), #loginView:not([hidden])) .toast { border: 0; border-radius: 15px; background: #2e3859; color: #fffcf2; font: 550 15px/1.4 Onest, system-ui, sans-serif; }
+html[data-theme="dark"] body:has(#appView:not([hidden]), #loginView:not([hidden])) .toast { background: #f3ead0; color: #2e3859; }
 
 /* ---------- narrow window, tablet ---------- */
 @media (max-width: 1080px) {
@@ -968,6 +1158,7 @@ html[data-theme="dark"] body:has(#appView:not([hidden]), #loginView:not([hidden]
     #appView .sidebar { gap: 10px; }
 }
 @media (max-width: 940px) {
+    #appView .course-tasks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     /* the menu moves to the bottom of the screen */
     #appView .brand > span:last-child { display: inline; }
     #appView .nav {
@@ -1046,7 +1237,7 @@ html[data-theme="dark"] body:has(#appView:not([hidden]), #loginView:not([hidden]
     #appView .page, #appView :is(.lesson-panel, .practice-panel, .progress-hub-panel, .works-main, #studentWorkList, .homework-side, .test-layout, .test-main, .test-questions, .home-pair, .lesson-columns, .progress-columns, .works-layout, .practice-grid, .library-sections, .library-shelf-grid) { gap: 12px; }
     #appView .panel { padding: 21px 17px; border-radius: 23px; }
     #appView .page-top { margin: 6px 4px 0; }
-    :is(#appView, #loginView, .conversation-dialog) h1 { font-size: 31px; }
+    :is(#appView, #loginView, .conversation-dialog) h1 { font-size: 24px; }
     #appView .cabinet-legal { gap: 8px 18px; padding: 0 20px 22px; }
     :is(#appView, #loginView) .button { min-height: 52px; }
     #appView .button--small { min-height: 44px; }
@@ -1055,7 +1246,7 @@ html[data-theme="dark"] body:has(#appView:not([hidden]), #loginView:not([hidden]
 
     #appView .home-hero { display: block; min-height: 0; border-radius: 26px; }
     #appView .home-hero-copy { padding: 26px 20px 0; }
-    #appView .home-hero h1 { font-size: 40px; }
+    #appView .home-hero h1 { font-size: 30px; }
     #appView .home-hero p { margin: 10px 0 19px; font-size: 17.5px; }
     #appView .hero-actions .button { width: 100%; }
     #appView .hero-actions .button--ghost { display: none; }
@@ -1134,7 +1325,7 @@ html[data-theme="dark"] body:has(#appView:not([hidden]), #loginView:not([hidden]
     #appView .lesson-hero h1 { margin: 5px 0 21px; }
     #appView .lesson-hero-copy > p { margin-top: 15px; }
     #appView .lesson-mood { position: absolute; top: 14px; right: 16px; display: flex; align-items: center; gap: 10px; margin: 0; }
-    #appView .lesson-mood img { order: 2; width: 42px; height: 42px; box-shadow: 0 0 0 3px #ffffff; }
+    #appView .lesson-mood img { order: 2; width: 42px; height: 42px; box-shadow: 0 0 0 3px #fffcf2; }
     #appView .lesson-mood b { font-size: 16px; }
     #appView .lesson-mood span { display: none; }
     #appView .lesson-tabs { gap: 5px; max-width: 100%; }
@@ -1181,7 +1372,7 @@ html[data-theme="dark"] body:has(#appView:not([hidden]), #loginView:not([hidden]
     #appView .work-body { padding-inline: 8px; }
 
     #appView .reference-hero { padding: 23px 16px 18px; border-radius: 26px; }
-    #appView .reference-hero h1 { max-width: 210px; font-size: 31px; }
+    #appView .reference-hero h1 { max-width: 210px; font-size: 23px; }
     #appView .reference-hero-head { gap: 17px; margin-bottom: 13px; padding: 0; }
     #appView .reference-hero-art { top: 16px; right: 15px; width: 80px; }
     #appView .reference-hero .segments { width: 100%; }
@@ -1192,7 +1383,6 @@ html[data-theme="dark"] body:has(#appView:not([hidden]), #loginView:not([hidden]
     #appView .reference-terms { grid-template-columns: minmax(0, 1fr); gap: 9px; }
     #appView .reference-terms li { padding: 13px 14px 14px 13px; }
 
-    #appView .practice-dog { width: 74px; }
     #appView .practice-grid h2 { font-size: 26px; }
     #appView .practice-games { grid-template-columns: minmax(0, 1fr); gap: 15px; padding: 22px 16px 18px; }
     #appView .practice-games-head img { flex: none; width: 82px; height: 82px; }
@@ -1206,7 +1396,7 @@ html[data-theme="dark"] body:has(#appView:not([hidden]), #loginView:not([hidden]
     #appView .section-hero { position: relative; display: block; min-height: 118px; padding: 18px 18px 21px; border-radius: 26px; }
     #appView .section-hero > img { position: absolute; top: 18px; right: 18px; width: 82px; max-height: 82px; }
     #appView .section-hero h1 { padding-right: 88px; }
-    #appView #mockDetailHub .section-hero h1 { font-size: 26px; }
+    #appView #mockDetailHub .section-hero h1 { font-size: 20px; }
     #appView .section-hero .button { width: 100%; }
     #appView :is(.game-mode-grid, .game-section-grid, .constitution-steps, .practice-variants-groups, .online-exams-list) { grid-template-columns: minmax(0, 1fr); gap: 10px; }
     #appView .practice-variants-groups { gap: 20px; }
@@ -1215,7 +1405,7 @@ html[data-theme="dark"] body:has(#appView:not([hidden]), #loginView:not([hidden]
     #appView .mock-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
     #appView .mock-facts .panel { padding: 14px 16px; }
     #appView .interactive-game { padding: 19px 16px 20px; }
-    #appView .interactive-game h1 { font-size: 24px; }
+    #appView .interactive-game h1 { font-size: 19px; }
     #appView #gameQuestion { font-size: 19px; }
     #appView .sequence-pieces { grid-template-columns: minmax(0, 1fr); }
     #appView .matching-board { gap: 9px; }
@@ -1223,6 +1413,48 @@ html[data-theme="dark"] body:has(#appView:not([hidden]), #loginView:not([hidden]
     #appView .game-next { width: 100%; }
     #appView .game-finish { align-items: flex-start; gap: 14px; }
     #appView .game-finish-mark { padding: 13px 12px 17px; font-size: 25px; }
+
+    #appView .page-top.has-sticker { min-height: 66px; margin-bottom: -12px; }
+    #appView .page-top.has-sticker h1 { padding-bottom: 17px; }
+    #appView .page-top.has-sticker .back-button { margin-bottom: 17px; }
+    #appView .page-sticker { height: 78px; margin: -8px 8px 0 0; }
+    #appView .page-sticker.is-inline { display: none; }
+    #appView .quiz-card { display: grid; grid-template-columns: 86px minmax(0, 1fr); gap: 14px; padding: 18px 17px; }
+    #appView .quiz-card img { width: 76px; }
+    #appView .quiz-card .button { grid-column: 1 / -1; margin: 0; }
+    #appView .trainer { padding: 17px 16px 19px; }
+    #appView .trainer-head { gap: 12px; min-height: 76px; }
+    #appView .trainer-keys { display: grid; grid-template-columns: repeat(5, 34px); gap: 5px; }
+    #appView .trainer-keys:has(:nth-child(6):last-child) { grid-template-columns: repeat(3, 34px); }
+    #appView .trainer-keys .key { width: 34px; height: 34px; border-radius: 10px; font-size: 14px; }
+    #appView .trainer-head img { width: 74px; height: 74px; }
+    #appView [data-trainer-body] h2 { margin-bottom: 15px; font-size: 19px; }
+    #appView .trainer .game-answers { grid-template-columns: minmax(0, 1fr); }
+    #appView .trainer .game-answer { min-height: 54px; }
+    #appView .trainer-card { min-height: 92px; }
+    #appView .trainer-card strong { font-size: 19px; }
+    #appView .trainer-groups { grid-template-columns: minmax(0, 1fr); gap: 9px; }
+    #appView .trainer-judge li { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    #appView .trainer .button { width: 100%; }
+    #appView .trainer-finish { display: grid; gap: 15px; }
+    #appView .trainer-finish > img { width: auto; max-width: 156px; max-height: 130px; }
+    #appView .trainer-finish h2 { font-size: 25px; }
+    #appView .practice-course { position: relative; display: block; padding: 21px 17px; }
+    #appView .practice-course h2 { min-height: 62px; padding-right: 78px; font-size: 26px; }
+    #appView .practice-course img { position: absolute; top: 14px; right: 13px; width: 72px; margin: 0; }
+    #appView .practice-course .button { width: 100%; }
+    #appView .course-tasks { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    #appView .course-task { padding: 12px 14px; }
+    #appView .course-hero > img { position: absolute; top: 14px; right: 12px; width: 78px; }
+    #appView :is(.course-how, .course-lists, .course-rules, .course-rules.is-four) { grid-template-columns: minmax(0, 1fr); }
+    #appView .course-charts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
+    #appView .course-blank { margin-inline: -4px; padding: 13px 13px 7px; }
+    #appView .course-blank.has-notes li { grid-template-columns: 22px minmax(0, 1fr); }
+    #appView .course-blank li small { grid-column: 1 / -1; margin: 3px 0 0; }
+    #appView .course-example-task { display: grid; gap: 12px; }
+    #appView .course-pairs article { grid-template-columns: minmax(0, 1fr); gap: 7px; }
+    #appView .course-pairs article > p { margin-top: 2px; }
+    #appView .course-next { width: 100%; }
 
     #loginView .login-main { justify-content: flex-start; padding: 16px 14px 24px; }
     #loginView .login-card { padding: 25px 19px; }
@@ -1239,13 +1471,17 @@ html[data-theme="dark"] body:has(#appView:not([hidden]), #loginView:not([hidden]
     .conversation-attachment { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 375px) {
-    :is(#appView, #loginView, .conversation-dialog) h1 { font-size: 27px; }
+    #appView .trainer-keys { grid-template-columns: repeat(5, 30px); }
+    #appView .trainer-keys:has(:nth-child(6):last-child) { grid-template-columns: repeat(3, 30px); }
+    #appView .trainer-keys .key { width: 30px; height: 30px; border-radius: 9px; }
+    #appView .trainer-head img { width: 66px; height: 66px; }
+    :is(#appView, #loginView, .conversation-dialog) h1 { font-size: 21px; }
     #appView .segments button { padding: 0 8px 3px; font-size: 14px; }
-    #appView .reference-hero h1 { max-width: 185px; font-size: 27px; }
+    #appView .reference-hero h1 { max-width: 185px; font-size: 20px; }
+    #appView .lesson-hero h1 { font-size: 19px; }
     #appView .lesson-hero { padding-inline: 13px; }
     #appView .lesson-tabs { gap: 3px; }
     #appView .lesson-tabs button { padding: 0 7px 2px; font-size: 14px; }
-    #appView .practice-dog { width: 58px; }
     #appView .practice-games-head h2 { font-size: 25px; }
     #appView .practice-game-list button { padding-inline: 8px; font-size: 13.5px; }
     #appView .practice-games-head img { width: 62px; height: 62px; }
@@ -1278,7 +1514,7 @@ html[data-theme="dark"] body:has(#appView:not([hidden]), #loginView:not([hidden]
     border-radius: 12px;
     background: var(--fill);
     box-shadow: var(--edge);
-    color: #ffffff;
+    color: #fffcf2;
 }
 #appView#appView .push-connect .push-connect__icon::after { content: none; }
 #appView#appView .push-connect__bell { width: 22px; height: 22px; }
@@ -1300,7 +1536,7 @@ html[data-theme="dark"] body:has(#appView:not([hidden]), #loginView:not([hidden]
     border-radius: 13px;
     background: var(--fill);
     box-shadow: inset 0 -4px 0 rgb(0 0 0 / 20%);
-    color: #ffffff;
+    color: #fffcf2;
     font: 600 15px/1.2 Onest, system-ui, sans-serif;
 }
 #appView#appView .telegram-connect .telegram-connect__button--secondary { background: var(--card); box-shadow: inset 0 -4px 0 rgb(0 0 0 / 9%); color: var(--blue); }
@@ -1322,3 +1558,10 @@ html[data-theme="dark"] body:has(#appView:not([hidden]), #loginView:not([hidden]
 #appView#appView .telegram-connect .telegram-connect__eyebrow { display: none; }
 #appView#appView .telegram-connect .telegram-connect__status { margin: 0 0 3px; padding: 0; background: none; color: var(--blue); font-size: 14.5px; }
 #appView#appView .telegram-connect .telegram-connect__chip { padding: 3px 9px; border: 0; border-radius: 8px; background: var(--card); color: var(--deep); font-size: 14px; }
+
+@media (max-width: 350px) {
+    #appView .todo-row { grid-template-columns: 44px minmax(0, 1fr) auto; gap: 9px; padding: 10px; }
+    #appView .todo-row .key { width: 44px; height: 44px; }
+    #appView .todo-row .button { padding-inline: 11px; }
+    #appView .todo-row small { font-size: 13px; }
+}

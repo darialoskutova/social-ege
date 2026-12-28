@@ -33,7 +33,7 @@
     }
 
     window.addEventListener("resize", () => {
-        if (window.innerWidth > 1120) closeMenu();
+        if (window.innerWidth > 1250) closeMenu();
     });
 
     function closeLightbox() {

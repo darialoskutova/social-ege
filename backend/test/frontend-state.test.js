@@ -191,3 +191,29 @@ test("the list of mock exams has its own address inside practice", () => {
   assert.equal(state.hashForRoute({ page: "practice", view: "" }), "#cabinet/practice");
   assert.equal(state.startupViewFor(null, "#cabinet/practice/mocks"), "login");
 });
+
+test("every practice screen has its own address and the arrow leads one level up", () => {
+  for (const view of ["games", "library", "mocks", "constitution", "course", "course/21", "game/speed", "play/task23", "mock/law-1"]) {
+    const hash = state.hashForRoute({ page: "practice", view });
+    assert.equal(hash, `#cabinet/practice/${view}`);
+    assert.deepEqual(state.routeFromHash(hash), { page: "practice", view });
+  }
+  assert.deepEqual(state.routeFromHash("#cabinet/practice/course/x"), { page: "practice" });
+  const parent = (page, view) => state.parentRoute({ page, view });
+  assert.deepEqual(parent("practice", "course/21"), { page: "practice", view: "course" });
+  assert.deepEqual(parent("practice", "play/speed"), { page: "practice", view: "game/speed" });
+  assert.deepEqual(parent("practice", "play/task23"), { page: "practice", view: "constitution" });
+  assert.deepEqual(parent("practice", "mock/law-1"), { page: "practice", view: "mocks" });
+  assert.deepEqual(parent("practice", "library"), { page: "practice", view: "" });
+  assert.deepEqual(parent("practice", ""), { page: "dashboard" });
+  assert.deepEqual(state.parentRoute({ page: "lesson", topicId: "soc2", panel: "quiz" }), { page: "lesson", topicId: "soc2", panel: "materials" });
+  assert.deepEqual(state.parentRoute({ page: "lesson", topicId: "soc2", panel: "test" }), { page: "subjects" });
+});
+
+test("tabs of one screen are not separate steps of the browser history", () => {
+  assert.equal(state.screenOf("#cabinet/lesson/soc2/test"), state.screenOf("#cabinet/lesson/soc2/homework"));
+  assert.equal(state.screenOf("#cabinet/subjects/law"), state.screenOf("#cabinet/subjects/soc"));
+  assert.notEqual(state.screenOf("#cabinet/lesson/soc2/quiz"), state.screenOf("#cabinet/lesson/soc2/materials"));
+  assert.notEqual(state.screenOf("#cabinet/practice/course/21"), state.screenOf("#cabinet/practice/course"));
+  assert.notEqual(state.screenOf(""), state.screenOf("#cabinet/dashboard"));
+});

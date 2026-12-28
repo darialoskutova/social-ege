@@ -6,7 +6,8 @@
   if (root) root.EGE_FRONTEND_STATE = api;
 }(typeof globalThis === "object" ? globalThis : this, () => {
   const CABINET_PAGES = new Set(["dashboard", "progress", "subjects", "works", "knowledge", "practice", "admin"]);
-  const LESSON_PANELS = new Set(["materials", "test", "homework"]);
+  const LESSON_PANELS = new Set(["materials", "quiz", "test", "homework"]);
+  const PRACTICE_VIEW = /^(games|library|mocks|constitution|course(\/\d+)?|(game|play|mock)\/[\w-]+)$/;
 
   function safeDecode(value) {
     try {
@@ -29,7 +30,8 @@
     if (parts[1] === "subjects") {
       return { page: "subjects", subject: parts[2] || "" };
     }
-    if (parts[1] === "practice" && parts[2] === "mocks") return { page: "practice", view: "mocks" };
+    const view = parts.slice(2).join("/");
+    if (parts[1] === "practice" && PRACTICE_VIEW.test(view)) return { page: "practice", view };
     return { page: CABINET_PAGES.has(parts[1]) ? parts[1] : "dashboard" };
   }
 
@@ -43,8 +45,26 @@
         ? `#cabinet/subjects/${encodeURIComponent(route.subject)}`
         : "#cabinet/subjects";
     }
-    if (route.page === "practice" && route.view === "mocks") return "#cabinet/practice/mocks";
+    if (route.page === "practice" && PRACTICE_VIEW.test(route.view)) return `#cabinet/practice/${route.view}`;
     return `#cabinet/${CABINET_PAGES.has(route.page) ? route.page : "dashboard"}`;
+  }
+
+  // Tabs of one lesson and sections of the topic list belong to the same screen.
+  function screenOf(hash) {
+    const route = routeFromHash(hash);
+    if (!String(hash).startsWith("#cabinet")) return String(hash);
+    if (route.page === "subjects") return "subjects";
+    if (route.page === "lesson") return `lesson/${route.topicId}/${route.panel === "quiz" ? "quiz" : ""}`;
+    return hashForRoute(route);
+  }
+
+  // Where the arrow on the page leads when the student opened this screen by a direct link.
+  function parentRoute({ page, view = "", panel, topicId } = {}) {
+    if (page === "lesson") return panel === "quiz" ? { page, topicId, panel: "materials" } : { page: "subjects" };
+    if (page !== "practice" || !view) return { page: "dashboard" };
+    const [name, detail] = view.split("/");
+    const parent = { game: "games", play: detail === "task23" ? "constitution" : `game/${detail}`, mock: "mocks", course: detail ? "course" : "" }[name];
+    return { page, view: parent || "" };
   }
 
   function startupViewFor(user, hash = "") {
@@ -200,8 +220,10 @@
     hashForRoute,
     latestMistakes,
     mergeTopicSubmissionProgress,
+    parentRoute,
     rankTopicsForReview,
     routeFromHash,
+    screenOf,
     selectTestState,
     startupViewFor,
     topicSubmissionSteps,
