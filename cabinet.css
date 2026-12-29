@@ -1086,6 +1086,11 @@ html[data-theme="dark"] #appView .answer-sheet i:empty { background: #ddd6c2; }
 #appView .course-choice thead th { padding: 11px 14px 12px; background: var(--fill); color: #fffcf2; font-size: 15px; font-weight: 600; text-align: left; }
 #appView .course-choice td { padding: 13px 14px 14px; border-top: 1.5px solid var(--off); vertical-align: top; font-size: 16px; line-height: 1.42; }
 #appView .course-choice :is(th, td) + td { border-left: 1.5px solid var(--off); }
+#appView .course-more > summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 14px; align-items: center; cursor: pointer; }
+#appView .course-more > summary small { grid-column: 1; color: var(--muted); font-size: 15px; }
+#appView .course-more > summary::after { grid-row: 1 / span 2; grid-column: 2; }
+#appView .course-more > summary:hover { background: var(--sky); }
+#appView .course-more > :not(summary) { margin-top: 14px; }
 #appView .course-document { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px 26px; align-items: center; justify-items: center; }
 #appView .course-document > div { grid-row: 1 / 3; justify-self: start; }
 #appView .course-document small { color: var(--muted); font-size: 14px; }
@@ -1101,8 +1106,8 @@ html[data-theme="dark"] #appView .answer-sheet i:empty { background: #ddd6c2; }
 #appView .is-wide .course-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px 30px; }
 #appView .course-example > summary h2 { min-width: 0; overflow-wrap: anywhere; }
 #appView .course-example > summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-#appView :is(.course-example > summary, .course-law summary)::after { content: ""; flex: none; width: 10px; height: 10px; margin: 0 6px 5px; border: solid var(--muted); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
-#appView :is(.course-example, .course-law details)[open] > summary::after { margin-bottom: -5px; transform: rotate(225deg); }
+#appView :is(.course-example > summary, .course-more > summary, .course-law summary)::after { content: ""; flex: none; width: 10px; height: 10px; margin: 0 6px 5px; border: solid var(--muted); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+#appView :is(.course-example, .course-more, .course-law details)[open] > summary::after { margin-bottom: -5px; transform: rotate(225deg); }
 #appView .course-example > :not(summary, .course-example-task, .course-blank, .course-quote, cite) { margin-top: 12px; }
 #appView .course-graded article { margin-top: 20px; }
 #appView .course-graded article > strong { display: inline-block; padding: 6px 13px 8px; border-radius: 11px; background: var(--fill-wine); color: #fffcf2; font: 700 17px/1.1 var(--display); }

@@ -347,14 +347,13 @@
             <section class="panel course-choice"><h2>Если сомневаешься</h2>
                 <table><thead><tr><th scope="col">Ситуация</th><th scope="col">Что делать</th><th scope="col">Почему</th></tr></thead>
                     <tbody>${choice.map(([when, action, why]) => `<tr><td>${esc(when)}</td><td>${esc(action)}</td><td>${esc(why)}</td></tr>`).join("")}</tbody></table></section>
-            <section class="panel course-traps"><h2>Подводные камни</h2><ul>${traps.map(([title, text, cost]) => `<li><h3>${esc(title)}</h3><mark>${esc(cost)}</mark><p>${esc(text)}</p></li>`).join("")}</ul>${source(where)}</section>${task.document ? documentMarkup(task.document) : ""}
-            <h2 class="course-part">Подробная теория</h2>`;
+            <section class="panel course-traps"><h2>Подводные камни</h2><ul>${traps.map(([title, text, cost]) => `<li><h3>${esc(title)}</h3><mark>${esc(cost)}</mark><p>${esc(text)}</p></li>`).join("")}</ul>${source(where)}</section>${task.document ? documentMarkup(task.document) : ""}`;
     }
 
     function theoryMarkup(task) {
         const { theory } = task;
         const steps = `<section class="panel${task.hacks ? " is-wide" : ""}"><h2>Порядок работы</h2><ol class="course-steps">${theory.steps.map(([text, where], index) => `<li><span class="key">${index + 1}</span><p>${esc(text)} ${page(where)}</p></li>`).join("")}</ol></section>`;
-        return `${task.hacks ? hacksMarkup(task) : ""}<section class="panel course-about"><h2>${esc(task.lead)}</h2><p>${esc(theory.about)}${source(theory.aboutPage)}</p>${task.stat ? `<p>${esc(task.stat)}</p>` : ""}</section>
+        const lesson = `<section class="panel course-about"><h2>${esc(task.lead)}</h2><p>${esc(theory.about)}${source(theory.aboutPage)}</p>${task.stat ? `<p>${esc(task.stat)}</p>` : ""}</section>
             ${task.hacks ? steps : `<div class="course-how">
                 ${steps}
                 <section class="panel"><h2>Как записать ответ</h2>
@@ -370,7 +369,10 @@
                 <section class="panel course-score"><h2>Сколько поставят</h2><ul>${task.score.map(([text, value]) => `<li><span class="key is-white">${value}</span>${esc(text)}</li>`).join("")}</ul>
                     <p>${esc(task.extra.text)}${source(task.extra.page)}</p></section>
                 <section class="panel course-check"><h2>Проверь перед сдачей</h2><ul>${theory.check.map((text) => `<li>${esc(text)}</li>`).join("")}</ul></section>
-            </div>
+            </div>`;
+        /* Tasks with an opening block keep the full theory folded under it. */
+        const inside = `Порядок работы, критерии и баллы${task.terms ? ", готовые признаки понятий" : ""}`;
+        return `${task.hacks ? `${hacksMarkup(task)}<details class="course-more"><summary class="panel"><h2>Подробная теория</h2><small>${inside}</small></summary>${lesson}</details>` : lesson}
             ${task.constitution ? '<button class="button course-next" type="button" data-course-tab="law">К статьям Конституции</button>' : '<button class="button course-next" type="button" data-course-tab="examples">К примерам</button>'}${sourceNote()}`;
     }
 
