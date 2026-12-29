@@ -299,10 +299,10 @@
                 <dl class="course-words">${terms.words.map(([title, words]) => `<div><dt>${esc(title)}</dt><dd>${esc(words)}</dd></div>`).join("")}</dl></section>`;
     }
 
-    /* A long reference table opens as a separate file instead of filling the lesson. */
-    function documentMarkup({ title, text, file, pages }) {
+    /* A long reference opens as a separate file instead of filling the lesson. */
+    function documentMarkup({ title, text, button, file, pages }) {
         return `<section class="panel course-document"><div><h2>${esc(title)}</h2><p class="course-text">${esc(text)}</p></div>
-            <a class="button" href="/api/trainer/documents/${esc(file)}" target="_blank" rel="noopener noreferrer">Открыть таблицу</a><small>PDF, ${esc(pages)}</small></section>`;
+            <a class="button" href="/api/trainer/documents/${esc(file)}" target="_blank" rel="noopener noreferrer">${esc(button)}</a><small>PDF, ${esc(pages)}</small></section>`;
     }
     function constitutionMarkup({ title, text, groups }) {
         return `<section class="panel course-law"><h2>${esc(title)}</h2><p class="course-text">${esc(text)}</p>
