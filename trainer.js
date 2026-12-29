@@ -348,16 +348,32 @@
             ${block.answers.map((answer) => `<article><strong>${esc(answer.score)}</strong><div class="course-blank">${blankRows(answer.rows)}</div><p>${esc(answer.why)}${source(answer.page)}</p></article>`).join("")}</section>`;
     }
 
+    /* The hardest tasks open with the answer scheme, advice for doubtful cases and the traps. */
+    function hacksMarkup(task) {
+        const { form, formNote, choice, traps, page: where } = task.hacks;
+        const { formula } = task.theory;
+        return `<h2 class="course-part">Лайфхаки</h2>
+            <section class="panel"><h2>Схема ответа</h2>
+                ${formula ? `<p class="course-formula">${formula.map((part) => `<span>${esc(part)}</span>`).join("")}</p>` : ""}
+                ${blank(task.number, form, "has-notes")}${formNote ? `<p class="course-form-note">${esc(formNote[0])}</p>` : ""}</section>
+            <section class="panel course-choice"><h2>Если сомневаешься</h2>
+                <table><thead><tr><th scope="col">Ситуация</th><th scope="col">Что делать</th><th scope="col">Почему</th></tr></thead>
+                    <tbody>${choice.map(([when, action, why]) => `<tr><td>${esc(when)}</td><td>${esc(action)}</td><td>${esc(why)}</td></tr>`).join("")}</tbody></table></section>
+            <section class="panel course-traps"><h2>Подводные камни</h2><ul>${traps.map(([title, text, cost]) => `<li><h3>${esc(title)}</h3><mark>${esc(cost)}</mark><p>${esc(text)}</p></li>`).join("")}</ul>${source(where)}</section>
+            <h2 class="course-part">Подробная теория</h2>`;
+    }
+
     function theoryMarkup(task) {
         const { theory } = task;
-        return `<section class="panel course-about"><h2>${esc(task.lead)}</h2><p>${esc(theory.about)}${source(theory.aboutPage)}</p>${task.stat ? `<p>${esc(task.stat)}</p>` : ""}</section>
-            <div class="course-how">
-                <section class="panel"><h2>Порядок работы</h2><ol class="course-steps">${theory.steps.map(([text, where], index) => `<li><span class="key">${index + 1}</span><p>${esc(text)} ${page(where)}</p></li>`).join("")}</ol></section>
+        const steps = `<section class="panel${task.hacks ? " is-wide" : ""}"><h2>Порядок работы</h2><ol class="course-steps">${theory.steps.map(([text, where], index) => `<li><span class="key">${index + 1}</span><p>${esc(text)} ${page(where)}</p></li>`).join("")}</ol></section>`;
+        return `${task.hacks ? hacksMarkup(task) : ""}<section class="panel course-about"><h2>${esc(task.lead)}</h2><p>${esc(theory.about)}${source(theory.aboutPage)}</p>${task.stat ? `<p>${esc(task.stat)}</p>` : ""}</section>
+            ${task.hacks ? steps : `<div class="course-how">
+                ${steps}
                 <section class="panel"><h2>Как записать ответ</h2>
                     ${theory.formula ? `<p class="course-formula">${theory.formula.map((part) => `<span>${esc(part)}</span>`).join("")}</p>` : ""}
                     ${blank(task.number, theory.form.map(([mark, text, sublines]) => [mark, text, "", sublines]))}
                     ${theory.formNote ? `<p class="course-form-note">${esc(theory.formNote[0])}${source(theory.formNote[1])}</p>` : ""}</section>
-            </div>
+            </div>`}
             ${theory.charts ? `<section class="panel"><h2>Четыре возможные ситуации</h2><ul class="course-charts">${theory.charts.map(([curve, to, cause, price]) => `<li>${chartBox({ curve, to })}<strong>${esc(cause)}</strong><span>${esc(price)}</span></li>`).join("")}</ul>${source(theory.chartsPage)}</section>` : ""}
             ${theory.lists ? `<section class="panel"><h2>${esc(theory.lists.title)}</h2><div class="course-lists">${theory.lists.items.map(([title, text]) => `<div><h3>${esc(title)}</h3><p>${esc(text)}</p></div>`).join("")}</div>${source(theory.lists.page)}</section>` : ""}
             <section class="panel"><h2>Что проверяет эксперт</h2><ul class="course-rules${task.parts.length === 4 ? " is-four" : ""}">${task.parts.map((part) => `<li><h3>${esc(part.title)}</h3><p>${esc(part.text)} ${page(part.page)}</p></li>`).join("")}</ul></section>
