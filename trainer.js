@@ -299,13 +299,21 @@
                 <dl class="course-words">${terms.words.map(([title, words]) => `<div><dt>${esc(title)}</dt><dd>${esc(words)}</dd></div>`).join("")}</dl></section>`;
     }
 
-    /* Every plan is a row of chips: the point, the number of its subpoints and what is wrong with it. */
-    function schemesMarkup({ title, text, legend, groups }) {
-        const chip = ([name, count, kind, problem]) => `<span class="is-${kind}${problem ? " is-bad" : ""}"><b>${count}</b>${esc(name)}${problem ? `<small>${esc(problem)}</small>` : ""}</span>`;
+    /* The scoring table: every plan is written point by point, with its subpoints on the same line. */
+    function schemesMarkup({ title, text, legend, head, groups }) {
+        const wrong = (value) => `<mark>${value}</mark>`;
+        const subpoints = (count, mistake) => {
+            if (!count) return wrong("нет подпунктов");
+            if (count === 2) return `а) б) ${wrong("в) нет")}`;
+            return mistake ? `а) б) ${wrong("в) ошибка")}<i>или</i>а) б) в) ${wrong("г) ошибка")}` : "а) б) в)";
+        };
+        const plan = (points) => `<ol>${points.map(([[name, short], kind, count, mistake], index) => `<li><b class="is-${kind}">${index + 1}</b><span><span>${esc(name)}</span><span>${esc(short)}</span></span><small>${subpoints(count, mistake)}</small></li>`).join("")}</ol>`;
+        let number = 0;
         return `<section class="panel course-schemes"><h2>${esc(title)}</h2><p class="course-text">${esc(text)}</p>
-            <p class="course-legend"><span class="is-must">${esc(legend[0])}</span><span class="is-free">${esc(legend[1])}</span><span class="is-bad">${esc(legend[2])}</span></p>
-            ${groups.map((group) => `<h3>${esc(group.score)}<small>${esc(group.detail)}</small></h3>
-                <ul>${group.rows.map(([points, why]) => `<li><div>${points.map(chip).join("")}</div><p>${esc(why)}</p></li>`).join("")}</ul>`).join("")}</section>`;
+            <p class="course-legend"><span><b class="is-must">1</b>${esc(legend[0])}</span><span><b class="is-free">4</b>${esc(legend[1])}</span><span><mark>а)</mark>${esc(legend[2])}</span></p>
+            <table><thead><tr><th scope="col">№</th>${head.map((name) => `<th scope="col">${esc(name)}</th>`).join("")}</tr></thead>
+            ${groups.map(({ score, marks, rows }) => `<tbody><tr class="course-schemes-score"><th colspan="5" scope="rowgroup">${esc(score)}</th></tr>
+                ${rows.map(([points, why]) => `<tr><td>${number += 1}</td><td>${plan(points)}</td><td data-name="${esc(head[1])}">${marks[0]}</td><td data-name="${esc(head[2])}">${marks[1]}</td><td>${esc(why)}</td></tr>`).join("")}</tbody>`).join("")}</table></section>`;
     }
 
     function constitutionMarkup({ title, text, groups }) {
