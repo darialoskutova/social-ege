@@ -8,10 +8,15 @@ const vm = require("node:vm");
 
 const SOURCES = ["topic-quizzes.js", "topic-quizzes-soc.js", "topic-quizzes-eco.js", "topic-quizzes-pol.js", "topic-quizzes-law.js", "second-part-course.js", "second-part-more-1.js", "second-part-more-2.js", "second-part-hacks.js", "second-part-constitution.js"];
 
-function buildTrainerData(directory) {
+function readSources(directory) {
   const window = {};
   const context = vm.createContext({ window });
   for (const name of SOURCES) vm.runInContext(fs.readFileSync(path.join(directory, name), "utf8"), context, { filename: name });
+  return window;
+}
+
+function buildTrainerData(directory) {
+  const window = readSources(directory);
   return { quizzes: window.EGE_TOPIC_QUIZZES, course: window.EGE_SECOND_PART_COURSE };
 }
 
@@ -23,4 +28,4 @@ if (require.main === module) {
   console.log(`${Object.keys(data.quizzes).length} quizzes, ${data.course.tasks.filter((task) => task.questions).length} course tasks`);
 }
 
-module.exports = { buildTrainerData };
+module.exports = { buildTrainerData, readSources };

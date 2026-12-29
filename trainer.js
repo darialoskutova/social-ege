@@ -299,23 +299,11 @@
                 <dl class="course-words">${terms.words.map(([title, words]) => `<div><dt>${esc(title)}</dt><dd>${esc(words)}</dd></div>`).join("")}</dl></section>`;
     }
 
-    /* The scoring table: every plan is written point by point, with its subpoints on the same line. */
-    function schemesMarkup({ title, text, legend, head, groups }) {
-        const wrong = (value) => `<mark>${value}</mark>`;
-        const subpoints = (count, mistake) => {
-            if (!count) return wrong("нет подпунктов");
-            if (count === 2) return `а) б) ${wrong("в) нет")}`;
-            return mistake ? `а) б) ${wrong("в) ошибка")}<i>или</i>а) б) в) ${wrong("г) ошибка")}` : "а) б) в)";
-        };
-        const plan = (points) => `<ol>${points.map(([[name, short], kind, count, mistake], index) => `<li><b class="is-${kind}">${index + 1}</b><span><span>${esc(name)}</span><span>${esc(short)}</span></span><small>${subpoints(count, mistake)}</small></li>`).join("")}</ol>`;
-        let number = 0;
-        return `<section class="panel course-schemes"><h2>${esc(title)}</h2><p class="course-text">${esc(text)}</p>
-            <p class="course-legend"><span><b class="is-must">1</b>${esc(legend[0])}</span><span><b class="is-free">4</b>${esc(legend[1])}</span><span><mark>а)</mark>${esc(legend[2])}</span></p>
-            <table><thead><tr><th scope="col">№</th>${head.map((name) => `<th scope="col">${esc(name)}</th>`).join("")}</tr></thead>
-            ${groups.map(({ score, marks, rows }) => `<tbody><tr class="course-schemes-score"><th colspan="5" scope="rowgroup">${esc(score)}</th></tr>
-                ${rows.map(([points, why]) => `<tr><td>${number += 1}</td><td>${plan(points)}</td><td data-name="${esc(head[1])}">${marks[0]}</td><td data-name="${esc(head[2])}">${marks[1]}</td><td>${esc(why)}</td></tr>`).join("")}</tbody>`).join("")}</table></section>`;
+    /* A long reference table opens as a separate file instead of filling the lesson. */
+    function documentMarkup({ title, text, file, pages }) {
+        return `<section class="panel course-document"><div><h2>${esc(title)}</h2><p class="course-text">${esc(text)}</p></div>
+            <a class="button" href="/api/trainer/documents/${esc(file)}" target="_blank" rel="noopener noreferrer">Открыть таблицу</a><small>PDF, ${esc(pages)}</small></section>`;
     }
-
     function constitutionMarkup({ title, text, groups }) {
         return `<section class="panel course-law"><h2>${esc(title)}</h2><p class="course-text">${esc(text)}</p>
             <input type="search" placeholder="Например, светское государство" aria-label="Найти тему или статью" autocomplete="off" data-law-search>
@@ -359,7 +347,7 @@
             <section class="panel course-choice"><h2>Если сомневаешься</h2>
                 <table><thead><tr><th scope="col">Ситуация</th><th scope="col">Что делать</th><th scope="col">Почему</th></tr></thead>
                     <tbody>${choice.map(([when, action, why]) => `<tr><td>${esc(when)}</td><td>${esc(action)}</td><td>${esc(why)}</td></tr>`).join("")}</tbody></table></section>
-            <section class="panel course-traps"><h2>Подводные камни</h2><ul>${traps.map(([title, text, cost]) => `<li><h3>${esc(title)}</h3><mark>${esc(cost)}</mark><p>${esc(text)}</p></li>`).join("")}</ul>${source(where)}</section>
+            <section class="panel course-traps"><h2>Подводные камни</h2><ul>${traps.map(([title, text, cost]) => `<li><h3>${esc(title)}</h3><mark>${esc(cost)}</mark><p>${esc(text)}</p></li>`).join("")}</ul>${source(where)}</section>${task.document ? documentMarkup(task.document) : ""}
             <h2 class="course-part">Подробная теория</h2>`;
     }
 
@@ -377,7 +365,7 @@
             ${theory.charts ? `<section class="panel"><h2>Четыре возможные ситуации</h2><ul class="course-charts">${theory.charts.map(([curve, to, cause, price]) => `<li>${chartBox({ curve, to })}<strong>${esc(cause)}</strong><span>${esc(price)}</span></li>`).join("")}</ul>${source(theory.chartsPage)}</section>` : ""}
             ${theory.lists ? `<section class="panel"><h2>${esc(theory.lists.title)}</h2><div class="course-lists">${theory.lists.items.map(([title, text]) => `<div><h3>${esc(title)}</h3><p>${esc(text)}</p></div>`).join("")}</div>${source(theory.lists.page)}</section>` : ""}
             <section class="panel"><h2>Что проверяет эксперт</h2><ul class="course-rules${task.parts.length === 4 ? " is-four" : ""}">${task.parts.map((part) => `<li><h3>${esc(part.title)}</h3><p>${esc(part.text)} ${page(part.page)}</p></li>`).join("")}</ul></section>
-            ${(task.guide || []).map(guideMarkup).join("")}${task.terms ? termsMarkup(task.terms) : ""}${task.schemes ? schemesMarkup(task.schemes) : ""}
+            ${(task.guide || []).map(guideMarkup).join("")}${task.terms ? termsMarkup(task.terms) : ""}
             <div class="course-how is-even">
                 <section class="panel course-score"><h2>Сколько поставят</h2><ul>${task.score.map(([text, value]) => `<li><span class="key is-white">${value}</span>${esc(text)}</li>`).join("")}</ul>
                     <p>${esc(task.extra.text)}${source(task.extra.page)}</p></section>

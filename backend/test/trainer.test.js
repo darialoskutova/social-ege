@@ -27,8 +27,8 @@ async function serve(t, content) {
   app.use((error, req, res, next) => (error instanceof HttpError ? res.status(error.status).json({ code: error.code }) : next(error)));
   const server = await new Promise((resolve) => { const instance = app.listen(0, "127.0.0.1", () => resolve(instance)); });
   t.after(() => { fs.rmSync(directory, { recursive: true }); return new Promise((resolve) => server.close(resolve)); });
-  const get = (headers = {}) => fetch(`http://127.0.0.1:${server.address().port}/api/trainer`, { headers });
-  return { file, get, signedIn: (headers) => get({ cookie: `social_ege_session=${TOKEN}`, ...headers }) };
+  const get = (headers = {}, route = "") => fetch(`http://127.0.0.1:${server.address().port}/api/trainer${route}`, { headers });
+  return { file, get, signedIn: (headers, route) => get({ cookie: `social_ege_session=${TOKEN}`, ...headers }, route) };
 }
 
 test("quizzes and the course are given only to a signed-in user", async (t) => {
@@ -47,6 +47,21 @@ test("quizzes and the course are given only to a signed-in user", async (t) => {
   const etag = response.headers.get("etag");
   assert.equal((await signedIn({ "if-none-match": etag, "cache-control": "max-age=0" })).status, 304);
   assert.equal((await get({ "if-none-match": etag })).status, 401);
+});
+
+test("a course document opens only for a signed-in user and only from its own folder", async (t) => {
+  const { file, get, signedIn } = await serve(t, JSON.stringify(DATA));
+  const folder = path.join(path.dirname(file), "trainer-documents");
+  fs.mkdirSync(folder);
+  fs.writeFileSync(path.join(folder, "plan.pdf"), "%PDF-1.4 test");
+  assert.equal((await get({}, "/documents/plan.pdf")).status, 401);
+  const response = await signedIn({}, "/documents/plan.pdf");
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("content-type"), "application/pdf");
+  assert.equal(await response.text(), "%PDF-1.4 test");
+  for (const name of ["other.pdf", "..%2Ftrainer.json", "..%2Ftrainer.pdf", "Plan.pdf"]) {
+    assert.equal((await signedIn({}, `/documents/${name}`)).status, 404, name);
+  }
 });
 
 test("a missing or broken file is reported and read again later", async (t) => {

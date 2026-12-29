@@ -43,6 +43,14 @@ function createTrainerRouter(pool, config, { file = process.env.TRAINER_DATA_FIL
     }
     res.type("application/json").send(body);
   }));
+  // Reference tables of the course, kept next to the data file.
+  router.get("/documents/:name", asyncHandler(async (req, res) => {
+    const missing = () => new HttpError(404, "document_not_found", "Документ не найден");
+    if (!/^[a-z0-9-]{1,60}\.pdf$/.test(req.params.name)) throw missing();
+    const body = await fs.readFile(path.join(path.dirname(file), "trainer-documents", req.params.name)).catch(() => { throw missing(); });
+    res.set({ "Content-Disposition": `inline; filename="${req.params.name}"`, "X-Content-Type-Options": "nosniff" });
+    res.type("application/pdf").send(body);
+  }));
   return router;
 }
 
