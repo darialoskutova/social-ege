@@ -6,7 +6,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 
-const SOURCES = ["topic-quizzes.js", "topic-quizzes-soc.js", "topic-quizzes-eco.js", "topic-quizzes-pol.js", "topic-quizzes-law.js", "second-part-course.js"];
+const SOURCES = ["topic-quizzes.js", "topic-quizzes-soc.js", "topic-quizzes-eco.js", "topic-quizzes-pol.js", "topic-quizzes-law.js", "second-part-course.js", "second-part-more-1.js", "second-part-more-2.js", "second-part-constitution.js"];
 
 function buildTrainerData(directory) {
   const window = {};

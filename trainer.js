@@ -21,7 +21,7 @@
         return copy;
     };
     const source = (page) => (page ? `<cite>Методические рекомендации, <span>с. ${esc(page)}</span></cite>` : "");
-    const page = (value) => `<cite>с. ${esc(value)}</cite>`;
+    const page = (value) => (value ? `<cite>с. ${esc(value)}</cite>` : "");
     /* A plan is written line by line, and its subpoints are moved to the right. */
     const lines = (text) => (Array.isArray(text)
         ? text.map((line) => `<span class="${/^[а-я]\) /.test(line) ? "is-sub" : "is-point"}">${esc(line)}</span>`).join("")
@@ -275,18 +275,74 @@
     }
 
     function sourceNote() {
-        return `<p class="course-source">Правила взяты из <a href="${window.EGE_SECOND_PART_COURSE.source}" target="_blank" rel="noopener noreferrer">методических материалов ФИПИ для экспертов, 2026</a>. Порядок работы, образцы записи и примеры ответов составлены для курса по этим правилам. Номера страниц указаны по этому документу.</p>`;
+        const course = window.EGE_SECOND_PART_COURSE;
+        return `<p class="course-source">${esc(course.about)} <a href="${course.source}" target="_blank" rel="noopener noreferrer">Открыть рекомендации ФИПИ</a></p>`;
     }
 
     /* The answer is shown the way it is written on the exam blank. Examples add a comment to every row. */
-    function blank(number, rows, className = "") {
-        return `<div class="course-blank ${className}"><header><b>Бланк ответов № 2</b><span>${number}</span></header><ol>${rows.map(([mark, text, note, sublines]) => `
-            <li><i>${esc(mark)}</i><p>${esc(text)}${sublines ? sublines.map((line) => `<span class="${/^[а-я]\) /.test(line) ? "is-sub" : "is-next"}">${esc(line)}</span>`).join("") : ""}</p>${note ? `<small>${esc(note)}</small>` : ""}</li>`).join("")}</ol></div>`;
+    const blankRows = (rows) => `<ol>${rows.map(([mark, text, note, sublines]) => `
+            <li><i>${esc(mark)}</i><p>${esc(text)}${sublines ? sublines.map((line) => `<span class="${/^[а-я]\) /.test(line) ? "is-sub" : "is-next"}">${esc(line)}</span>`).join("") : ""}</p>${note ? `<small>${esc(note)}</small>` : ""}</li>`).join("")}</ol>`;
+    const blank = (number, rows, className = "") => `<div class="course-blank ${className}"><header><b>Бланк ответов № 2</b><span>${number}</span></header>${blankRows(rows)}</div>`;
+
+    const cards = (items) => `<ul class="course-rules${items.length % 3 ? " is-four" : ""}">${items.map(([title, text]) => `<li><h3>${esc(title)}</h3><p>${esc(text)}</p></li>`).join("")}</ul>`;
+
+    function guideMarkup({ title, text, items }) {
+        return `<section class="panel"><h2>${esc(title)}</h2>${text ? `<p class="course-text">${esc(text)}</p>` : ""}${cards(items)}</section>`;
+    }
+
+    function termsMarkup(terms) {
+        const list = (words) => `<ul>${words.map((word) => `<li>${esc(word)}</li>`).join("")}</ul>`;
+        return `<section class="panel"><h2>${esc(terms.title)}</h2><p class="course-text">${esc(terms.text)}</p>
+                <div class="course-terms">${terms.ready.map((term) => `<article><h3>${esc(term.name)}</h3>${list(term.must)}
+                    ${term.more ? `<p><b>Ещё можно назвать:</b> ${esc(term.more.join(", "))}.</p>` : ""}${term.note ? `<p>${esc(term.note)}</p>` : ""}${source(term.page)}</article>`).join("")}</div></section>
+            <section class="panel"><h2>${esc(terms.wordsTitle)}</h2><p class="course-text">${esc(terms.wordsText)}</p>
+                <dl class="course-words">${terms.words.map(([title, words]) => `<div><dt>${esc(title)}</dt><dd>${esc(words)}</dd></div>`).join("")}</dl></section>`;
+    }
+
+    /* Every plan is a row of chips: the point, the number of its subpoints and what is wrong with it. */
+    function schemesMarkup({ title, text, legend, groups }) {
+        const chip = ([name, count, kind, problem]) => `<span class="is-${kind}${problem ? " is-bad" : ""}"><b>${count}</b>${esc(name)}${problem ? `<small>${esc(problem)}</small>` : ""}</span>`;
+        return `<section class="panel course-schemes"><h2>${esc(title)}</h2><p class="course-text">${esc(text)}</p>
+            <p class="course-legend"><span class="is-must">${esc(legend[0])}</span><span class="is-free">${esc(legend[1])}</span><span class="is-bad">${esc(legend[2])}</span></p>
+            ${groups.map((group) => `<h3>${esc(group.score)}<small>${esc(group.detail)}</small></h3>
+                <ul>${group.rows.map(([points, why]) => `<li><div>${points.map(chip).join("")}</div><p>${esc(why)}</p></li>`).join("")}</ul>`).join("")}</section>`;
+    }
+
+    function constitutionMarkup({ title, text, groups }) {
+        return `<section class="panel course-law"><h2>${esc(title)}</h2><p class="course-text">${esc(text)}</p>
+            <input type="search" placeholder="Например, светское государство" aria-label="Найти тему или статью" autocomplete="off" data-law-search>
+            <p class="muted" role="status" data-law-empty hidden>Такой темы нет. Попробуй написать одно слово, например «труд».</p>
+            ${groups.map((group) => `<div data-law-group><h3>${esc(group.title)}</h3>${group.topics.map(([name, when, items, note]) => `<details data-law-topic>
+                <summary><strong>${esc(name)}</strong>${when ? `<small>${esc(when)}</small>` : ""}</summary>
+                <ol>${items.map(([line, article]) => `<li>${esc(line)} <cite>ст. ${esc(article)}</cite></li>`).join("")}</ol>${note ? `<p>${esc(note)}</p>` : ""}</details>`).join("")}</div>`).join("")}</section>
+            <button class="button course-next" type="button" data-course-tab="examples">К примерам</button>`;
+    }
+
+    /* Long words lose their ending, so «светского» finds «светское». */
+    function searchLaw(root) {
+        const words = root.querySelector("[data-law-search]").value.toLowerCase().replaceAll("ё", "е").split(/\s+/).filter(Boolean)
+            .map((word) => (word.length > 5 ? word.slice(0, -2) : word));
+        const found = [];
+        root.querySelectorAll("[data-law-topic]").forEach((topic) => {
+            const text = topic.textContent.toLowerCase().replaceAll("ё", "е");
+            topic.hidden = !words.every((word) => text.includes(word));
+            topic.open = false;
+            if (!topic.hidden) found.push(topic);
+        });
+        if (words.length && found.length <= 3) found.forEach((topic) => { topic.open = true; });
+        root.querySelectorAll("[data-law-group]").forEach((group) => { group.hidden = !group.querySelector("[data-law-topic]:not([hidden])"); });
+        root.querySelector("[data-law-empty]").hidden = found.length > 0;
+    }
+
+    function gradedMarkup(block) {
+        return `<section class="panel course-graded"><h2>${esc(block.title)}</h2>${block.note ? `<p class="course-text">${esc(block.note)}</p>` : ""}
+            ${block.quote ? `<p class="course-quote">${esc(block.quote)}</p>` : ""}<div class="course-example-task">${block.chart ? chartBox(block.chart) : ""}<p><b>Задание</b>${esc(block.task)}</p></div>
+            ${block.answers.map((answer) => `<article><strong>${esc(answer.score)}</strong><div class="course-blank">${blankRows(answer.rows)}</div><p>${esc(answer.why)}${source(answer.page)}</p></article>`).join("")}</section>`;
     }
 
     function theoryMarkup(task) {
         const { theory } = task;
-        return `<section class="panel course-about"><h2>${esc(task.lead)}</h2><p>${esc(theory.about)}${source(theory.aboutPage)}</p></section>
+        return `<section class="panel course-about"><h2>${esc(task.lead)}</h2><p>${esc(theory.about)}${source(theory.aboutPage)}</p>${task.stat ? `<p>${esc(task.stat)}</p>` : ""}</section>
             <div class="course-how">
                 <section class="panel"><h2>Порядок работы</h2><ol class="course-steps">${theory.steps.map(([text, where], index) => `<li><span class="key">${index + 1}</span><p>${esc(text)} ${page(where)}</p></li>`).join("")}</ol></section>
                 <section class="panel"><h2>Как записать ответ</h2>
@@ -297,18 +353,20 @@
             ${theory.charts ? `<section class="panel"><h2>Четыре возможные ситуации</h2><ul class="course-charts">${theory.charts.map(([curve, to, cause, price]) => `<li>${chartBox({ curve, to })}<strong>${esc(cause)}</strong><span>${esc(price)}</span></li>`).join("")}</ul>${source(theory.chartsPage)}</section>` : ""}
             ${theory.lists ? `<section class="panel"><h2>${esc(theory.lists.title)}</h2><div class="course-lists">${theory.lists.items.map(([title, text]) => `<div><h3>${esc(title)}</h3><p>${esc(text)}</p></div>`).join("")}</div>${source(theory.lists.page)}</section>` : ""}
             <section class="panel"><h2>Что проверяет эксперт</h2><ul class="course-rules${task.parts.length === 4 ? " is-four" : ""}">${task.parts.map((part) => `<li><h3>${esc(part.title)}</h3><p>${esc(part.text)} ${page(part.page)}</p></li>`).join("")}</ul></section>
+            ${(task.guide || []).map(guideMarkup).join("")}${task.terms ? termsMarkup(task.terms) : ""}${task.schemes ? schemesMarkup(task.schemes) : ""}
             <div class="course-how is-even">
                 <section class="panel course-score"><h2>Сколько поставят</h2><ul>${task.score.map(([text, value]) => `<li><span class="key is-white">${value}</span>${esc(text)}</li>`).join("")}</ul>
                     <p>${esc(task.extra.text)}${source(task.extra.page)}</p></section>
                 <section class="panel course-check"><h2>Проверь перед сдачей</h2><ul>${theory.check.map((text) => `<li>${esc(text)}</li>`).join("")}</ul></section>
             </div>
-            <button class="button course-next" type="button" data-course-tab="examples">К примерам</button>${sourceNote()}`;
+            ${task.constitution ? '<button class="button course-next" type="button" data-course-tab="law">К статьям Конституции</button>' : '<button class="button course-next" type="button" data-course-tab="examples">К примерам</button>'}${sourceNote()}`;
     }
 
     function examplesMarkup(task) {
-        return `${task.examples.map((example) => `<section class="panel course-example"><h2>${esc(example.title)}</h2>
+        return `${task.examples.map((example, index) => `<details class="panel course-example"${index ? "" : " open"}><summary><h2>${esc(example.title)}</h2></summary>
                 ${example.quote ? `<p class="course-quote">${esc(example.quote)}</p>` : ""}<div class="course-example-task">${example.chart ? chartBox(example.chart) : ""}<p><b>Задание</b>${esc(example.task)}</p></div>
-                ${blank(task.number, example.answer, "has-notes")}${source(example.page)}</section>`).join("")}
+                ${blank(task.number, example.answer, "has-notes")}${source(example.page)}</details>`).join("")}
+            ${(task.graded || []).map(gradedMarkup).join("")}
             <section class="panel course-pairs"><h2>Сравни ответы</h2>
                 ${task.pairs.map((pair) => `<article><div class="is-bad"><b>Не засчитают</b><p>${lines(pair.bad)}</p></div><div class="is-good"><b>Засчитают</b><p>${lines(pair.good)}</p></div><p>${esc(pair.why)}${source(pair.page)}</p></article>`).join("")}</section>
             <button class="button course-next" type="button" data-course-tab="practice">К практике</button>${sourceNote()}`;
@@ -317,12 +375,13 @@
     function renderLesson(root, number, keyFor) {
         const task = window.EGE_SECOND_PART_COURSE?.tasks.find((item) => item.number === number);
         if (!task?.questions) return false;
-        const tabs = [["theory", "Теория"], ["examples", "Примеры"], ["practice", "Практика"]];
+        const tabs = [["theory", "Теория"], ...(task.constitution ? [["law", "Статьи"]] : []), ["examples", "Примеры"], ["practice", "Практика"]];
         root.innerHTML = `<header class="lesson-hero course-hero"><div class="lesson-hero-copy"><button class="back-button" type="button" data-back><span class="key" aria-hidden="true">←</span>Назад</button>
                 <p>${points(task.points)}</p><h1>Задание ${task.number}. ${esc(task.title)}</h1>
                 <div class="lesson-tabs" role="tablist" aria-label="Части урока">${tabs.map(([name, label], index) => `<button class="${index ? "" : "is-active"}" type="button" role="tab" aria-selected="${!index}" data-course-tab="${name}">${label}</button>`).join("")}</div></div>
                 <img src="assets/drawn/checked.svg" alt=""></header>
             <div class="lesson-panel" data-course-panel="theory">${theoryMarkup(task)}</div>
+            ${task.constitution ? `<div class="lesson-panel" data-course-panel="law" hidden>${constitutionMarkup(task.constitution)}</div>` : ""}
             <div class="lesson-panel" data-course-panel="examples" hidden>${examplesMarkup(task)}</div>
             <div class="lesson-panel" data-course-panel="practice" hidden><article class="panel trainer" data-course-trainer></article></div>`;
         const show = (name) => {
@@ -344,6 +403,7 @@
                 return { image: "assets/stickers/mood-sad.png", title: "Перечитай теорию", text: "Ошибок пока много. Посмотри теорию и примеры ещё раз, потом пройди практику заново.", actions };
             }
         });
+        root.querySelector("[data-law-search]")?.addEventListener("input", () => searchLaw(root));
         root.querySelectorAll("[data-course-panel], .lesson-tabs").forEach((part) => part.addEventListener("click", (event) => {
             const tab = event.target.closest("[data-course-tab]");
             if (tab) show(tab.dataset.courseTab);

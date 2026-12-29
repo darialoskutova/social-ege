@@ -1070,6 +1070,55 @@ html[data-theme="dark"] #appView .answer-sheet i:empty { background: #ddd6c2; }
 #appView .course-score .key { color: #8a3b47; }
 #appView .course-score cite { color: var(--on-wine); }
 #appView .course-next { justify-self: start; }
+#appView .course-about p + p { font-size: 16px; }
+#appView .course-text { max-width: 820px; margin-top: 7px; font-size: 16.5px; }
+#appView .course-terms { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
+#appView .course-terms article { padding: 15px 18px 17px; border-radius: 15px; background: var(--canvas); }
+#appView .course-terms ul { display: grid; gap: 5px; margin: 8px 0 0; padding-left: 19px; font-size: 16px; }
+#appView .course-terms p { margin-top: 9px; font-size: 15px; }
+#appView .course-words { display: grid; margin: 12px 0 0; }
+#appView .course-words > div { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 4px 20px; padding: 12px 0; }
+#appView .course-words > div + div { border-top: 1.5px solid var(--off); }
+#appView .course-words dt { font-weight: 650; }
+#appView .course-words dd { margin: 0; font-size: 16px; line-height: 1.5; }
+#appView .course-schemes h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 12px; margin-top: 26px; font-size: 21px; }
+#appView .course-schemes h3 small { color: var(--muted); font-size: 15px; font-weight: 400; letter-spacing: 0; }
+#appView .course-schemes ul { padding: 0; list-style: none; }
+#appView .course-schemes li { padding: 13px 0; }
+#appView .course-schemes li + li { border-top: 1.5px solid var(--off); }
+#appView .course-schemes li > div, #appView .course-legend { display: flex; flex-wrap: wrap; gap: 7px; }
+#appView .course-legend { margin-top: 14px; font-size: 14.5px; }
+#appView .course-schemes li p { margin-top: 8px; font-size: 16px; }
+#appView .course-schemes span { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 7px; border-radius: 11px; font-size: 15px; font-weight: 600; }
+#appView .course-schemes span b { font: 700 18px/1 var(--display); }
+#appView .course-schemes span small { font-size: 13.5px; font-weight: 400; }
+#appView .course-schemes .is-must { background: var(--sky); color: var(--deep); }
+#appView .course-schemes .is-free { box-shadow: inset 0 0 0 2px var(--control); }
+#appView .course-schemes .is-bad { background: var(--pink); color: var(--pink-ink); }
+#appView .course-schemes .is-free.is-bad { box-shadow: inset 0 0 0 2px var(--pink-ink); }
+#appView .course-example > summary h2 { min-width: 0; overflow-wrap: anywhere; }
+#appView .course-example > summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+#appView :is(.course-example > summary, .course-law summary)::after { content: ""; flex: none; width: 10px; height: 10px; margin: 0 6px 5px; border: solid var(--muted); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+#appView :is(.course-example, .course-law details)[open] > summary::after { margin-bottom: -5px; transform: rotate(225deg); }
+#appView .course-example > :not(summary, .course-example-task, .course-blank, .course-quote, cite) { margin-top: 12px; }
+#appView .course-graded article { margin-top: 20px; }
+#appView .course-graded article > strong { display: inline-block; padding: 6px 13px 8px; border-radius: 11px; background: var(--fill-wine); color: #fffcf2; font: 700 17px/1.1 var(--display); }
+#appView .course-graded .course-blank { margin-top: 9px; padding: 3px 19px 4px; }
+#appView .course-graded .course-blank li { padding: 9px 0 10px; }
+#appView .course-graded .course-blank li + li { border-top: 0; padding-top: 0; }
+#appView .course-graded article > p { max-width: 820px; margin-top: 10px; font-size: 16.5px; }
+#appView .course-graded > .course-quote { margin-top: 14px; font-size: 16px; line-height: 1.5; }
+#appView .course-law input { width: 100%; max-width: 520px; margin-top: 16px; }
+#appView .course-law h3 { margin: 27px 0 5px; font-size: 21px; }
+#appView .course-law details { border-top: 1.5px solid var(--off); }
+#appView .course-law summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 14px; align-items: center; padding: 12px 0 13px; }
+#appView .course-law summary strong { font-size: 16.5px; font-weight: 600; line-height: 1.35; }
+#appView .course-law summary small { grid-column: 1; color: var(--muted); font-size: 14px; }
+#appView .course-law summary::after { grid-row: 1 / span 2; grid-column: 2; }
+#appView .course-law ol { display: grid; gap: 10px; margin: 0; padding: 2px 0 15px 22px; font-size: 16.5px; line-height: 1.48; }
+#appView .course-law ol cite { display: inline; margin: 0; white-space: nowrap; }
+#appView .course-law details > p { margin: 0 0 16px; padding: 11px 15px 13px; border-radius: 12px; background: var(--sun); color: #2e3859; font-size: 16px; }
+#appView .course-law :is(details, [data-law-group])[hidden] { display: none; }
 #appView :is(.is-point, .is-sub) { display: block; }
 #appView .is-sub { padding-left: 17px; }
 #appView .is-point:has(+ .is-sub) { font-weight: 650; }
@@ -1444,6 +1493,9 @@ html[data-theme="dark"] body:has(#appView:not([hidden]), #loginView:not([hidden]
     #appView .practice-course img { position: absolute; top: 14px; right: 13px; width: 72px; margin: 0; }
     #appView .practice-course .button { width: 100%; }
     #appView .course-tasks { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    #appView .course-terms { grid-template-columns: minmax(0, 1fr); }
+    #appView .course-words > div { grid-template-columns: minmax(0, 1fr); }
+    #appView .lesson-tabs button:nth-child(-n + 4):nth-last-child(4), #appView .lesson-tabs button:nth-last-child(4) ~ button { padding: 0 8px 2px; font-size: 13.5px; }
     #appView .course-task { padding: 12px 14px; }
     #appView .course-hero > img { position: absolute; top: 14px; right: 12px; width: 78px; }
     #appView :is(.course-how, .course-lists, .course-rules, .course-rules.is-four) { grid-template-columns: minmax(0, 1fr); }
@@ -1482,6 +1534,8 @@ html[data-theme="dark"] body:has(#appView:not([hidden]), #loginView:not([hidden]
     #appView .lesson-hero { padding-inline: 13px; }
     #appView .lesson-tabs { gap: 3px; }
     #appView .lesson-tabs button { padding: 0 7px 2px; font-size: 14px; }
+    #appView .lesson-tabs button:nth-child(-n + 4):nth-last-child(4), #appView .lesson-tabs button:nth-last-child(4) ~ button { padding: 0 5px 2px; font-size: 12.5px; }
+    #appView .lesson-tabs button:nth-last-child(4) ~ .is-done::after { margin-left: 3px; }
     #appView .practice-games-head h2 { font-size: 25px; }
     #appView .practice-game-list button { padding-inline: 8px; font-size: 13.5px; }
     #appView .practice-games-head img { width: 62px; height: 62px; }
